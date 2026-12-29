@@ -106,6 +106,30 @@ int HostSmallInterface(void)
     return sSmallInterface && FrameScaleForWindow(sWindowW, sWindowH) >= 2;
 }
 
+int HostSmallInterfaceChosen(void)
+{
+    return sSmallInterface;
+}
+
+void HostSetWideView(int on)
+{
+    sWideView = on;
+}
+
+void HostSetSmallInterface(int on)
+{
+    sSmallInterface = on;
+}
+
+int HostReadSetting(const char *name, int fallback)
+{
+    return fallback;
+}
+
+void HostWriteSetting(const char *name, int value)
+{
+}
+
 void HostGetFrameSize(int *width, int *height)
 {
     FrameSizeForWindow(sWindowW, sWindowH, width, height);
@@ -295,9 +319,9 @@ static uint16_t GetKeys(void)
     return keys;
 }
 
-uint16_t HostGetKeys(void)
+uint16_t HostGetKeys(int useKeyboard)
 {
-    return GetKeys() & ~KEY_RUN;
+    return useKeyboard ? GetKeys() & ~KEY_RUN : 0;
 }
 
 int HostRunHeld(void)

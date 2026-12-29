@@ -295,6 +295,17 @@ void PpuFrameToScreen(int frameX, int frameY, int *x, int *y)
     }
 }
 
+int PpuFrameToMap(int frameX, int frameY, int *x, int *y)
+{
+    int mapping = sWideView ? MAP_WORLD : MAP_INTERFACE;
+
+    if (frameX < 0 || frameY < 0 || frameX >= sMappedW || frameY >= sMappedH)
+        return FALSE;
+    *x = sHalfX[mapping][frameX] >> 1;
+    *y = sHalfY[mapping][frameY] >> 1;
+    return sWideView || (*x >= 0 && *y >= 0 && *x < SCREEN_W && *y < SCREEN_H);
+}
+
 // Reads the given GBA line of a background.
 static void FetchTextBgLine(int bg, int line, u16 *out)
 {

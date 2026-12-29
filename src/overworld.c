@@ -5,6 +5,7 @@
 #include "berry.h"
 #include "bg.h"
 #include "cable_club.h"
+#include "click_to_move.h"
 #include "clock.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -1441,6 +1442,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
 
     UpdatePlayerAvatarTransitionState();
     FieldClearPlayerInput(&inputStruct);
+    ClickToMove(&newKeys, &heldKeys);
     FieldGetPlayerInput(&inputStruct, newKeys, heldKeys);
     if (!ArePlayerFieldControlsLocked())
     {

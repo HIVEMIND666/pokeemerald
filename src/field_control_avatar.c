@@ -113,9 +113,11 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         }
     }
 
-    // A right click opens the menu, once the player has finished their step.
-    if (PcMouseRightClicked(((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
-                         && GetPlayerSpeed() != PLAYER_SPEED_FASTEST))
+    // A right click opens the menu, once the player has finished their step. In a
+    // menu or a message it is the B Button.
+    if (!ArePlayerFieldControlsLocked()
+     && PcMouseRightClicked(((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
+                          && GetPlayerSpeed() != PLAYER_SPEED_FASTEST))
         input->pressedStartButton = TRUE;
 
     if (forcedMove == FALSE)

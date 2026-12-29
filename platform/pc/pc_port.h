@@ -29,6 +29,36 @@ int PcListResolutions(int *count);
 void PcGetResolution(int index, int *width, int *height);
 void PcSetResolution(int index);
 
+// Settings that belong to the PC port and are kept in pokeemerald.ini.
+enum
+{
+    PC_SETTING_CONTROLS,
+    PC_SETTING_ALWAYS_RUN,
+    PC_SETTING_MUSIC_VOLUME,
+    PC_SETTING_SOUND_VOLUME,
+    PC_SETTING_FAST_FORWARD, // 2, 4 or 8 times the normal speed
+    PC_SETTING_COUNT
+};
+
+enum
+{
+    PC_CONTROLS_KEYBOARD,
+    PC_CONTROLS_KEYS_AND_MOUSE,
+    PC_CONTROLS_MOUSE, // the player walks to where the mouse clicks
+    PC_CONTROLS_COUNT
+};
+
+#define PC_MAX_VOLUME 10
+
+void PcLoadSettings(void);
+int PcGetSetting(int setting);
+void PcSetSetting(int setting, int value);
+// These two also have their own keys, F7 and F8.
+int PcGetWideView(void);
+void PcSetWideView(int on);
+int PcGetSmallInterface(void);
+void PcSetSmallInterface(int on);
+
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
 
@@ -49,6 +79,11 @@ int PcMouseClicked(void);
 // Whether there was a right click, which then isn't also the B Button. If the game
 // isn't ready for it, it stays for later.
 int PcMouseRightClicked(int ready);
+// Whether the left button is held down.
+int PcMouseHeld(void);
+// Finds the place on the map under the mouse, in pixels from the corner of the GBA's
+// screen. It can be outside that screen. Returns FALSE if the mouse isn't on the map.
+int PcMouseGetMapPos(int *x, int *y);
 // Returns how far the wheel turned, positive for up. This uses it, so that it isn't
 // also the d-pad.
 int PcMouseWheel(void);

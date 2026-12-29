@@ -10,6 +10,7 @@
 #include "host.h"
 #include "main.h"
 #include "overworld.h"
+#include "script.h"
 #include "window.h"
 #include "pc_internal.h"
 
@@ -97,6 +98,14 @@ static u16 PressMouseButtons(void)
     return 0;
 }
 
+int PcMouseAllowsKeyboard(void)
+{
+    // With mouse controls, the keyboard only works in the few places that the
+    // mouse can't handle, so that nobody gets stuck there.
+    return PcGetSetting(PC_SETTING_CONTROLS) != PC_CONTROLS_MOUSE
+        || (!sMenuOpen && (gMain.callback2 != CB2_Overworld || ArePlayerFieldControlsLocked()));
+}
+
 // Runs between frames. Takes the buttons that are held, and adds the mouse's.
 u16 PcMouseRunFrame(u16 keys)
 {
@@ -110,6 +119,11 @@ u16 PcMouseRunFrame(u16 keys)
     sWait = sMenuOpen = sClickUsed = sRightClickUsed = FALSE;
 
     HostGetMouse(&sMouse);
+    if (PcGetSetting(PC_SETTING_CONTROLS) == PC_CONTROLS_KEYBOARD)
+    {
+        memset(&sMouse, 0, sizeof(sMouse));
+        sMouse.x = sMouse.y = -1;
+    }
     PpuFrameToScreen(sMouse.x, sMouse.y, &sX, &sY);
     if (sMouse.x != old.x || sMouse.y != old.y || sMouse.leftClicked || sMouse.rightClicked)
         sInUse = TRUE;
@@ -200,6 +214,16 @@ int PcMouseRightClicked(int ready)
     }
     sRightClickUsed = TRUE;
     return TRUE;
+}
+
+int PcMouseHeld(void)
+{
+    return sMouse.leftHeld;
+}
+
+int PcMouseGetMapPos(int *x, int *y)
+{
+    return PpuFrameToMap(sMouse.x, sMouse.y, x, y);
 }
 
 int PcMouseWheel(void)
