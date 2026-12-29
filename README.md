@@ -27,7 +27,7 @@ There is no download, so you need to build the game yourself. On Ubuntu, or Ubun
 
 ```bash
 sudo apt install build-essential git libpng-dev python3 gcc-mingw-w64-i686
-git clone https://github.com/mdc1998/pokeemerald
+git clone https://github.com/HIVEMIND666/pokeemerald
 cd pokeemerald
 make -j4
 ```
