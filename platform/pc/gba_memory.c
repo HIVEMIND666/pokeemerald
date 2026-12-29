@@ -2,6 +2,9 @@
 
 #include "global.h"
 #include "main.h"
+#include "global.fieldmap.h"
+#include "fieldmap.h"
+#include "field_view.h"
 #include "host.h"
 #include "pc_internal.h"
 
@@ -20,8 +23,8 @@ unsigned short gPcIntrCheck;
 void *gPcIntrVector;
 
 static u32 sFramebuffer[MAX_FRAME_W * MAX_FRAME_H];
-int gPcFrameW = MIN_FRAME_W;
-int gPcFrameH = MIN_FRAME_H;
+struct FrameLayout gPcFrameLayout;
+static struct FrameLayout sFieldLayout = {MIN_FRAME_W, MIN_FRAME_H, 1, FRAME_SCALE};
 int gPcViewExtraX = (MIN_FRAME_W - SCREEN_W) / 2;
 int gPcViewExtraY = (MIN_FRAME_H - SCREEN_H) / 2;
 
@@ -184,15 +187,21 @@ void PcRunFrame(void)
         RunLine(line);
 
     SetDispStatFlags(0, DISPSTAT_VBLANK);
+    // PcUpdateFieldView has chosen what to show by now.
+    if (gPcFieldView.smallPage)
+        HostGetFrameLayout(TRUE, &gPcFrameLayout);
+    else
+        gPcFrameLayout = sFieldLayout;
     PpuStartFrame(sFramebuffer);
     for (line = 0; line < SCREEN_H; line++)
         RunLine(line);
 
-    HostPresent(sFramebuffer, gPcFrameW, gPcFrameH);
+    HostPresent(sFramebuffer, &gPcFrameLayout);
     HostPace();
-    HostGetFrameSize(&gPcFrameW, &gPcFrameH);
-    gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
-    gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
+    // The game uses the size of the map view even while another screen shows.
+    HostGetFrameLayout(FALSE, &sFieldLayout);
+    gPcViewExtraX = (sFieldLayout.width - SCREEN_W) / 2;
+    gPcViewExtraY = (sFieldLayout.height - SCREEN_H) / 2;
     REG_KEYINPUT = KEYS_MASK & ~HostGetKeys();
 
     // Timer 1 seeds the random number generator and the trainer ID.

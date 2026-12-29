@@ -101,9 +101,9 @@ int HostSmallInterface(void)
     return sSmallInterface && FrameScaleForWindow(sWindowW, sWindowH) >= 2;
 }
 
-void HostGetFrameSize(int *width, int *height)
+void HostGetFrameLayout(int smallPage, struct FrameLayout *layout)
 {
-    FrameSizeForWindow(sWindowW, sWindowH, width, height);
+    FrameLayoutForWindow(sWindowW, sWindowH, smallPage, layout);
 }
 
 void HostGetMonitorSize(int *width, int *height)
@@ -225,8 +225,9 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
     sFramesToRun--;
 }
 
-void HostPresent(const uint32_t *pixels, int width, int height)
+void HostPresent(const uint32_t *pixels, const struct FrameLayout *layout)
 {
+    int width = layout->width, height = layout->height;
     int i;
 
     if (sInteractive)

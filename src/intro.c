@@ -1146,6 +1146,9 @@ static u8 SetUpCopyrightScreen(void)
 
 void CB2_InitCopyrightScreenAfterBootup(void)
 {
+#ifdef PC_PORT
+    PcSetMovie(TRUE);
+#endif
     if (!SetUpCopyrightScreen())
     {
         SetSaveBlocksPointers(GetSaveBlocksPointersBaseOffset());
@@ -1161,6 +1164,9 @@ void CB2_InitCopyrightScreenAfterBootup(void)
 
 void CB2_InitCopyrightScreenAfterTitleScreen(void)
 {
+#ifdef PC_PORT
+    PcSetMovie(TRUE);
+#endif
     SetUpCopyrightScreen();
 }
 

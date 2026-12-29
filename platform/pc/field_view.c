@@ -272,6 +272,11 @@ static void UseTilemap(int col, int row)
             gPcFieldView.tiles[bg][row * 2 + i / 2][col * 2 + i % 2].source = FIELD_SOURCE_TILEMAP;
 }
 
+void PcSetMovie(int isMovie)
+{
+    gPcFieldView.isMovie = isMovie;
+}
+
 void PcUpdateFieldView(void)
 {
     s32 mapWidth, mapHeight;
@@ -281,6 +286,8 @@ void PcUpdateFieldView(void)
                        && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_OverworldBasic)
                        && gOverworldTilemapBuffer_Bg1 != NULL
                        && gMapHeader.mapLayout != NULL;
+    gPcFieldView.smallPage = !gPcFieldView.isMovie && HostSmallInterface()
+                          && gMain.callback2 != CB2_Overworld && gMain.callback2 != CB2_OverworldBasic;
     if (!gPcFieldView.active)
         return;
 

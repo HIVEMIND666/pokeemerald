@@ -3,7 +3,8 @@
 // the game's per-scanline register tricks work, and draws the frame lines that
 // belong to each.
 //
-// Normally the GBA's picture is doubled in size and centered in the frame. In
+// Battles and full-screen pages are centered in the frame at "pageScale" times
+// their size. Around small pages the frame continues the page's background. In
 // the wide map view, the frame is filled using a different scale for each part:
 // - The map and the sprites on it keep their original size, so more map fits.
 // - Text and menus have the map's scale too, and each box moves to the edge of the
@@ -35,13 +36,28 @@ static u8 sObjWindow[MAX_FRAME_W];
 static u8 sWindowMask[MAX_FRAME_W];
 static bool32 sWideView; // for the current frame
 
+#define PAGE_W (SCREEN_W * gPcFrameLayout.pageScale)
+#define PAGE_H (SCREEN_H * gPcFrameLayout.pageScale)
+
+// The colors that continue the page's background on each side of a GBA line. They
+// repeat every 16 GBA pixels.
+#define FILL_W 16
+struct LineFill
+{
+    u32 colors[FILL_W];
+    bool32 isClean; // nothing touches this edge of the page
+};
+static struct LineFill sLineFill[SCREEN_H][2]; // left and right, from the rearmost layer
+static struct LineFill sFrontFill[SCREEN_H][2]; // from the frontmost layer
+static int sBackVisibleLines[2]; // where the rearmost layer shows at each edge of the page
+
 enum { MAP_INTERFACE, MAP_WORLD, MAP_COVER, NUM_MAPPINGS };
 
 // For each column and line of the frame, the position on the GBA's screen in
 // half pixels.
 static s16 sHalfX[NUM_MAPPINGS][MAX_FRAME_W];
 static s16 sHalfY[NUM_MAPPINGS][MAX_FRAME_H];
-static int sMappedW, sMappedH;
+static int sMappedW, sMappedH, sMappedPageScale;
 
 // The boxes on the interface's layer, for drawing them at the map's scale.
 #define MAX_PANELS 32
@@ -86,6 +102,7 @@ static void UpdateMappings(void)
 {
     // The cover scale is coverNum / coverDen frame pixels per GBA pixel.
     s32 coverNum = gPcFrameW, coverDen = SCREEN_W;
+    int pageScale = gPcFrameLayout.pageScale;
     int i;
 
     if (gPcFrameH * SCREEN_W > gPcFrameW * SCREEN_H)
@@ -98,7 +115,7 @@ static void UpdateMappings(void)
     {
         int fromCenter = i * 2 - gPcFrameW; // in half frame pixels
 
-        sHalfX[MAP_INTERFACE][i] = fromCenter / 2 + SCREEN_W;
+        sHalfX[MAP_INTERFACE][i] = fromCenter / pageScale + SCREEN_W;
         sHalfX[MAP_WORLD][i] = fromCenter + SCREEN_W;
         sHalfX[MAP_COVER][i] = FloorDiv(fromCenter * coverDen, coverNum) + SCREEN_W;
     }
@@ -106,12 +123,13 @@ static void UpdateMappings(void)
     {
         int fromCenter = i * 2 - gPcFrameH;
 
-        sHalfY[MAP_INTERFACE][i] = fromCenter / 2 + SCREEN_H;
+        sHalfY[MAP_INTERFACE][i] = fromCenter / pageScale + SCREEN_H;
         sHalfY[MAP_WORLD][i] = fromCenter + SCREEN_H;
         sHalfY[MAP_COVER][i] = FloorDiv(fromCenter * coverDen, coverNum) + SCREEN_H;
     }
     sMappedW = gPcFrameW;
     sMappedH = gPcFrameH;
+    sMappedPageScale = pageScale;
 }
 
 static void FindPanels(void);
@@ -121,14 +139,14 @@ void PpuStartFrame(u32 *frame)
     int i;
 
     sWideView = gPcFieldView.active;
-    if (sMappedW != gPcFrameW || sMappedH != gPcFrameH)
+    if (sMappedW != gPcFrameW || sMappedH != gPcFrameH || sMappedPageScale != gPcFrameLayout.pageScale)
         UpdateMappings();
     sSmallInterface = sWideView && !gPcFieldView.fillInterface && HostSmallInterface();
     if (sSmallInterface)
         FindPanels();
 
     // The normal view leaves a border.
-    if (!sWideView && (gPcFrameW != MIN_FRAME_W || gPcFrameH != MIN_FRAME_H))
+    if (!sWideView && !gPcFieldView.smallPage && (gPcFrameW != PAGE_W || gPcFrameH != PAGE_H))
         memset(frame, 0, gPcFrameW * gPcFrameH * sizeof(*frame));
 
     for (i = 0; i < 2; i++)
@@ -490,16 +508,17 @@ static void DrawAffineBg(int bg, int line, int half)
     u16 mosaic = IO16(REG_OFFSET_MOSAIC);
     int mosaicH = (cnt & 0x40) ? (mosaic & 0xF) + 1 : 1;
     int mosaicV = (cnt & 0x40) ? ((mosaic >> 4) & 0xF) + 1 : 1;
+    int step = 2 / gPcFrameLayout.pageScale;
     // In 1/512ths of a pixel, to step by half pixels.
     s32 x = (sAffine[n].x - pb * (line % mosaicV)) * 2 + (mosaicV > 1 ? 0 : pb * half);
     s32 y = (sAffine[n].y - pd * (line % mosaicV)) * 2 + (mosaicV > 1 ? 0 : pd * half);
-    u16 *out = &sBgLine[bg][(gPcFrameW - MIN_FRAME_W) / 2];
+    u16 *out = &sBgLine[bg][(gPcFrameW - PAGE_W) / 2];
     int i;
 
     for (i = 0; i < gPcFrameW; i++)
         sBgLine[bg][i] = TRANSPARENT;
 
-    for (i = 0; i < MIN_FRAME_W; i++, x += pa, y += pc)
+    for (i = 0; i < PAGE_W; i++, x += pa * step, y += pc * step)
     {
         s32 px = x >> 9;
         s32 py = y >> 9;
@@ -524,8 +543,8 @@ static void DrawAffineBg(int bg, int line, int half)
     }
 
     if (mosaicH > 1)
-        for (i = 0; i < MIN_FRAME_W; i++)
-            out[i] = out[i - i % (mosaicH * FRAME_SCALE)];
+        for (i = 0; i < PAGE_W; i++)
+            out[i] = out[i - i % (mosaicH * gPcFrameLayout.pageScale)];
 }
 
 static void UpdateAffineCounters(void)
@@ -667,8 +686,8 @@ static void DrawObjs(int frameLine, u16 dispcnt)
         end = FindColumn(halfX, (x + boxW) * 2);
         if (mapping == MAP_INTERFACE)
         {
-            sx = max(sx, (gPcFrameW - MIN_FRAME_W) / 2);
-            end = min(end, (gPcFrameW + MIN_FRAME_W) / 2);
+            sx = max(sx, (gPcFrameW - PAGE_W) / 2);
+            end = min(end, (gPcFrameW + PAGE_W) / 2);
         }
         else if (inPanel)
         {
@@ -865,6 +884,156 @@ static u32 ToRgb888(u16 c)
     return (r << 16) | (g << 8) | b;
 }
 
+// Returns the color of the rearmost or frontmost background at a column of the frame.
+static u32 GetBgColor(const int *order, int numBgs, int column, bool32 rearmost)
+{
+    u16 bldcnt = IO16(REG_OFFSET_BLDCNT);
+    u32 effect = (bldcnt >> 6) & 3;
+    u32 evy = min(IO16(REG_OFFSET_BLDY) & 0x1F, 16);
+    u32 mask = sWindowMask[column];
+    u16 color = BG_PALETTE[0] & 0x7FFF;
+    int layer = LAYER_BACKDROP;
+    int n;
+
+    for (n = 0; n < numBgs; n++)
+    {
+        int k = rearmost ? numBgs - 1 - n : n;
+
+        if ((mask & (1 << order[k])) && sBgLine[order[k]][column] != TRANSPARENT)
+        {
+            layer = order[k];
+            color = sBgLine[layer][column];
+            break;
+        }
+    }
+    if ((mask & WIN_EFFECTS) && (bldcnt & (1 << layer)))
+    {
+        if (effect == 2)
+            color = BlendBrighten(color, evy);
+        else if (effect == 3)
+            color = BlendDarken(color, evy);
+    }
+    return ToRgb888(color);
+}
+
+// Finds colors that continue a line. "outer" is the outermost column of the line,
+// and "step" leads inward from it. A pattern along the edge is repeated.
+static void FindFill(const u32 *line, int outer, int step, struct LineFill *fill)
+{
+    int period, i;
+
+    fill->isClean = TRUE;
+    for (period = 8; period <= FILL_W; period *= 2)
+    {
+        for (i = 0; i < period; i++)
+            if (line[outer + i * step] != line[outer + (i + period) * step])
+                break;
+        if (i == period)
+        {
+            for (i = 0; i < FILL_W; i++)
+            {
+                int column = outer + (i % period) * step;
+
+                fill->colors[column % FILL_W] = line[column];
+                fill->colors[(column + period) % FILL_W] = line[column];
+            }
+            return;
+        }
+    }
+
+    // Many boxes start 8 pixels from the edge.
+    for (i = 1; i < 8; i++)
+        if (line[outer + i * step] != line[outer])
+            fill->isClean = FALSE;
+    for (i = 0; i < FILL_W; i++)
+        fill->colors[i] = line[outer];
+}
+
+static bool32 IsSameFill(const struct LineFill *a, const struct LineFill *b)
+{
+    return memcmp(a->colors, b->colors, sizeof(a->colors)) == 0;
+}
+
+// Where the sides of a line differ, a box or picture touches one of them. Uses
+// the other side for both: the clean one, or else the more common one.
+static void MatchSides(void)
+{
+    bool32 useRight[SCREEN_H], differs[SCREEN_H];
+    int line, other, side;
+
+    for (line = 0; line < SCREEN_H; line++)
+    {
+        const struct LineFill *fill = sLineFill[line];
+        int counts[2] = {0, 0};
+
+        differs[line] = !IsSameFill(&fill[0], &fill[1]);
+        if (!differs[line])
+            continue;
+        if (fill[0].isClean != fill[1].isClean)
+        {
+            useRight[line] = fill[1].isClean;
+            continue;
+        }
+        for (other = 0; other < SCREEN_H; other++)
+            for (side = 0; side < 2; side++)
+                if (IsSameFill(&fill[side], &sLineFill[other][0]) || IsSameFill(&fill[side], &sLineFill[other][1]))
+                    counts[side]++;
+        useRight[line] = counts[1] > counts[0];
+    }
+    for (line = 0; line < SCREEN_H; line++)
+        if (differs[line])
+            sLineFill[line][!useRight[line]] = sLineFill[line][useRight[line]];
+}
+
+static void FillFrameLine(int line, int start, int end, u32 *out)
+{
+    int scale = gPcFrameLayout.pageScale;
+    int left = (gPcFrameW - PAGE_W) / 2;
+    int i;
+
+    for (i = start; i < end; i++)
+        out[i] = sLineFill[line][0].colors[((i - left + FILL_W * scale * 64) / scale) % FILL_W];
+}
+
+// Continues the page's background around it. Above and below, a pattern of 8 lines
+// is repeated if there is one, and the outermost line otherwise.
+static void FillAroundPage(u32 *frame)
+{
+    int scale = gPcFrameLayout.pageScale;
+    int left = (gPcFrameW - PAGE_W) / 2;
+    int top = (gPcFrameH - PAGE_H) / 2;
+    bool32 repeatTop = TRUE, repeatBottom = TRUE;
+    int y, side;
+
+    // The rearmost layer leaves out boxes and pictures, but some pages hide it.
+    for (side = 0; side < 2; side++)
+        if (sBackVisibleLines[side] < SCREEN_H / 4)
+            for (y = 0; y < SCREEN_H; y++)
+                sLineFill[y][side] = sFrontFill[y][side];
+    MatchSides();
+    for (y = 0; y < 8; y++)
+    {
+        repeatTop &= IsSameFill(sLineFill[y], sLineFill[y + 8]);
+        repeatBottom &= IsSameFill(sLineFill[SCREEN_H - 1 - y], sLineFill[SCREEN_H - 9 - y]);
+    }
+
+    for (y = 0; y < gPcFrameH; y++)
+    {
+        u32 *out = &frame[y * gPcFrameW];
+        int line = (y - top + 8 * scale * 64) / scale - 8 * 64;
+
+        if (line < 0)
+            FillFrameLine(repeatTop ? (line + 8 * 64) % 8 : 0, 0, gPcFrameW, out);
+        else if (line >= SCREEN_H)
+            FillFrameLine(SCREEN_H - 8 + (repeatBottom ? line % 8 : 7), 0, gPcFrameW, out);
+        else
+        {
+            FillFrameLine(line, 0, left, out);
+            FillFrameLine(line, left + PAGE_W, gPcFrameW, out);
+        }
+    }
+}
+
 // Draws one line of the frame using the registers as they are on a GBA line.
 // "half" is 1 for the second frame line of a GBA line in the normal view.
 static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
@@ -885,6 +1054,8 @@ static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
     {
         for (i = 0; i < gPcFrameW; i++)
             out[i] = 0xF8F8F8;
+        for (i = 0; i < FILL_W; i++)
+            sLineFill[line][0].colors[i] = sLineFill[line][1].colors[i] = 0xF8F8F8;
         return;
     }
 
@@ -923,6 +1094,27 @@ static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
     if (dispcnt & DISPCNT_OBJ_ON)
         DrawObjs(frameLine, dispcnt);
     BuildWindowMask(line, dispcnt);
+
+    if (gPcFieldView.smallPage && half == 0)
+    {
+        u32 back[SCREEN_W], front[SCREEN_W];
+
+        for (i = 0; i < SCREEN_W; i++)
+        {
+            int column = (gPcFrameW - PAGE_W) / 2 + i * gPcFrameLayout.pageScale;
+
+            back[i] = GetBgColor(order, numBgs, column, TRUE);
+            front[i] = GetBgColor(order, numBgs, column, FALSE);
+        }
+        FindFill(back, 0, 1, &sLineFill[line][0]);
+        FindFill(back, SCREEN_W - 1, -1, &sLineFill[line][1]);
+        FindFill(front, 0, 1, &sFrontFill[line][0]);
+        FindFill(front, SCREEN_W - 1, -1, &sFrontFill[line][1]);
+        if (line == 0)
+            sBackVisibleLines[0] = sBackVisibleLines[1] = 0;
+        sBackVisibleLines[0] += (back[0] == front[0]);
+        sBackVisibleLines[1] += (back[SCREEN_W - 1] == front[SCREEN_W - 1]);
+    }
 
     for (i = 0; i < gPcFrameW; i++)
     {
@@ -1002,18 +1194,22 @@ void PpuDrawLine(int line, u32 *frame)
     }
     else
     {
-        // The border on the left and right is drawn too, as empty black.
-        int left = (gPcFrameW - MIN_FRAME_W) / 2;
+        int left = (gPcFrameW - PAGE_W) / 2;
 
-        for (y = 0; y < FRAME_SCALE; y++)
+        for (y = 0; y < gPcFrameLayout.pageScale; y++)
         {
-            int frameLine = (gPcFrameH - MIN_FRAME_H) / 2 + line * FRAME_SCALE + y;
+            int frameLine = (gPcFrameH - PAGE_H) / 2 + line * gPcFrameLayout.pageScale + y;
             u32 *out = &frame[frameLine * gPcFrameW];
 
             DrawFrameLine(line, y, frameLine, out);
-            memset(out, 0, left * sizeof(*out));
-            memset(&out[left + MIN_FRAME_W], 0, left * sizeof(*out));
+            if (!gPcFieldView.smallPage)
+            {
+                memset(out, 0, left * sizeof(*out));
+                memset(&out[left + PAGE_W], 0, left * sizeof(*out));
+            }
         }
+        if (gPcFieldView.smallPage && line == SCREEN_H - 1)
+            FillAroundPage(frame);
     }
     AdvanceAffineCounters();
 }

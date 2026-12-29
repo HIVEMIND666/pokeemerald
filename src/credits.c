@@ -408,6 +408,9 @@ static void PrintCreditsText(const u8 *string, u8 y, bool8 isTitle)
 
 void CB2_StartCreditsSequence(void)
 {
+#ifdef PC_PORT
+    PcSetMovie(TRUE);
+#endif
     u8 taskId;
     s16 bikeTaskId;
     u8 pageTaskId;

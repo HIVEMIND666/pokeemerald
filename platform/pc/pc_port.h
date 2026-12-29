@@ -23,6 +23,9 @@ extern int gPcViewExtraY;
 // Records which part of the map to draw in the next frame. Called at VBlank.
 void PcUpdateFieldView(void);
 
+// Marks the intro, title screen and credits, which are always drawn large.
+void PcSetMovie(int isMovie);
+
 // The window sizes offered in the option menu. PcListResolutions makes the list,
 // returns the index of the current size and sets the length.
 int PcListResolutions(int *count);

@@ -18,17 +18,26 @@
 #define HOST_SAMPLE_RATE 48000
 #define GBA_FRAME_RATE 59.7275
 
-// Returns the size the next frame should have. Both are even numbers.
-void HostGetFrameSize(int *width, int *height);
+struct FrameLayout
+{
+    int width; // in frame pixels; always even
+    int height;
+    int scale; // window pixels per frame pixel, or 0 to shrink the frame to fit
+    int pageScale; // frame pixels per GBA pixel for battles and full-screen pages
+};
+
+// Returns how the next frame should be laid out. "smallPage" asks for a
+// full-screen page that leaves some room around it.
+void HostGetFrameLayout(int smallPage, struct FrameLayout *layout);
 // Shows a finished XRGB8888 frame.
-void HostPresent(const uint32_t *pixels, int width, int height);
+void HostPresent(const uint32_t *pixels, const struct FrameLayout *layout);
 // Blocks until the next frame is due.
 void HostPace(void);
 // Returns the held buttons as GBA KEYINPUT bits, 1 = held.
 uint16_t HostGetKeys(void);
 // Whether to show more of the map while walking around.
 int HostWideView(void);
-// Whether the wide map view draws text and menus at the map's scale, not doubled.
+// Whether to draw text, menus and full-screen pages small.
 int HostSmallInterface(void);
 // The sizes, in pixels, of the monitor and of the picture area of the window.
 void HostGetMonitorSize(int *width, int *height);

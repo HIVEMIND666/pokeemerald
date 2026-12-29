@@ -35,8 +35,15 @@ While the player walks around, the map is drawn at its original size and fills
 the frame. Text and menus on the map have the same scale: `FindPanels` in
 `gba_ppu.c` finds each box and moves it to the edge of the frame it belongs to, or
 keeps it with the message box if there is one. F8, or a window under 960x640,
-doubles them instead. Weather, the darkness of caves and battle transitions are stretched to cover the frame. Battles and
-full-screen menus are doubled and centered, with black borders on wide windows.
+doubles them instead. Weather, the darkness of caves and battle transitions are
+stretched to cover the frame.
+Battles and full-screen pages are centered at about two thirds of the largest size
+that fits, using their own frame size (`smallPage` in `frame_size.h`).
+`FillAroundPage` in `gba_ppu.c` continues the page's background around them. It
+takes the colors at the edges of the rearmost layer, and repeats patterns. F8, or
+a small window, makes pages large with black borders. The intro, title screen and
+credits are always large; `PcSetMovie` marks them.
+
 F7 switches the wide view off and on.
 
 The game's own logic still works on the original 240x160 area, which sits in the
