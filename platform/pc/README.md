@@ -2,7 +2,8 @@
 
 The game is a normal 32-bit program. The code in `src/` still draws, plays sound and
 saves through the GBA's memory and registers, and this folder stands in for that
-hardware.
+hardware. [How the port works](../../HOW_IT_WORKS.md) explains the whole design. These
+are the notes for changing the code.
 
 ## Building
 
