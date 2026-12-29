@@ -9,8 +9,11 @@
 #define IO32(off) (*(volatile uint32_t *)&gPcIoRegs[off])
 #define IO8(off)  (*(volatile uint8_t *)&gPcIoRegs[off])
 
-void PpuStartFrame(void);
-void PpuDrawLine(int line, uint32_t *out);
+void PpuStartFrame(uint32_t *frame);
+void PpuDrawLine(int line, uint32_t *frame);
+
+extern int gPcFrameW; // size of the frame being drawn
+extern int gPcFrameH;
 
 // Takes the PCM block SoundMain just mixed. NULL-safe: skipped blocks are silent.
 void PcAudioPushPcm(const int8_t *left, const int8_t *right, int count);

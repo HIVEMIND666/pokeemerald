@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "host.h"
+#include "frame_size.h"
 #include "gba_faults.h"
 
 #define WINDOW_CLASS "PokemonEmeraldPC"
@@ -24,10 +24,15 @@
 #define KEY_R      0x100
 #define KEY_L      0x200
 
+#define WM_SET_SIZE (WM_APP + 0)
+
 static HWND sWindow;
 static CRITICAL_SECTION sFrameLock;
 static CRITICAL_SECTION sSaveLock;
-static uint32_t sFrame[FRAME_W * FRAME_H];
+static uint32_t sFrame[MAX_FRAME_W * MAX_FRAME_H];
+static int sFrameW = MIN_FRAME_W;
+static int sFrameH = MIN_FRAME_H;
+static volatile LONG sClientSize = MAKELONG(MIN_FRAME_W, MIN_FRAME_H);
 static char sSavePath[MAX_PATH];
 static char sSettingsPath[MAX_PATH];
 static char sCrashPath[MAX_PATH];
@@ -39,96 +44,191 @@ static DWORD sGameThreadId;
 
 // Video
 
-void HostPresent(const uint32_t *pixels)
+void HostGetFrameSize(int *width, int *height)
+{
+    LONG size = sClientSize;
+
+    FrameSizeForWindow(LOWORD(size), HIWORD(size), width, height);
+}
+
+void HostPresent(const uint32_t *pixels, int width, int height)
 {
     EnterCriticalSection(&sFrameLock);
-    memcpy(sFrame, pixels, sizeof(sFrame));
+    memcpy(sFrame, pixels, width * height * sizeof(*pixels));
+    sFrameW = width;
+    sFrameH = height;
     LeaveCriticalSection(&sFrameLock);
     InvalidateRect(sWindow, NULL, FALSE);
 }
 
-// Draws the frame as large as fits with square pixels, with black bars around it.
+// Draws the frame in the middle of the window, normally covering all of it.
 static void Paint(HDC dc)
 {
-    static uint32_t sPixels[FRAME_W * FRAME_H];
+    static uint32_t sPixels[MAX_FRAME_W * MAX_FRAME_H];
     BITMAPINFO info = {0};
     HBRUSH black = GetStockObject(BLACK_BRUSH);
     RECT client, bar;
-    int width, height, x, y;
+    int frameW, frameH, width, height, x, y, scale;
+
+    EnterCriticalSection(&sFrameLock);
+    frameW = sFrameW;
+    frameH = sFrameH;
+    memcpy(sPixels, sFrame, frameW * frameH * sizeof(*sPixels));
+    LeaveCriticalSection(&sFrameLock);
 
     GetClientRect(sWindow, &client);
-    width = client.right;
-    height = client.right * FRAME_H / FRAME_W;
-    if (height > client.bottom)
+    scale = min(client.right / MIN_FRAME_W, client.bottom / MIN_FRAME_H);
+    if (scale >= 1)
     {
-        height = client.bottom;
-        width = client.bottom * FRAME_W / FRAME_H;
+        width = frameW * scale;
+        height = frameH * scale;
     }
-    // Whole-number scales keep every pixel the same size, so use one unless the
-    // window is smaller than the frame.
-    if (width >= FRAME_W)
+    else
     {
-        width = width / FRAME_W * FRAME_W;
-        height = width / FRAME_W * FRAME_H;
+        // The window is smaller than the frame, so shrink it.
+        width = client.right;
+        height = client.right * frameH / frameW;
+        if (height > client.bottom)
+        {
+            height = client.bottom;
+            width = client.bottom * frameW / frameH;
+        }
     }
+    // These are slightly negative when the frame's edges are cut off.
     x = (client.right - width) / 2;
     y = (client.bottom - height) / 2;
 
-    SetRect(&bar, 0, 0, client.right, y);
-    FillRect(dc, &bar, black);
-    SetRect(&bar, 0, y + height, client.right, client.bottom);
-    FillRect(dc, &bar, black);
-    SetRect(&bar, 0, y, x, y + height);
-    FillRect(dc, &bar, black);
-    SetRect(&bar, x + width, y, client.right, y + height);
-    FillRect(dc, &bar, black);
-
-    EnterCriticalSection(&sFrameLock);
-    memcpy(sPixels, sFrame, sizeof(sPixels));
-    LeaveCriticalSection(&sFrameLock);
+    if (y > 0)
+    {
+        SetRect(&bar, 0, 0, client.right, y);
+        FillRect(dc, &bar, black);
+    }
+    if (y + height < client.bottom)
+    {
+        SetRect(&bar, 0, y + height, client.right, client.bottom);
+        FillRect(dc, &bar, black);
+    }
+    if (x > 0)
+    {
+        SetRect(&bar, 0, y, x, y + height);
+        FillRect(dc, &bar, black);
+    }
+    if (x + width < client.right)
+    {
+        SetRect(&bar, x + width, y, client.right, y + height);
+        FillRect(dc, &bar, black);
+    }
 
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
-    info.bmiHeader.biWidth = FRAME_W;
-    info.bmiHeader.biHeight = -FRAME_H; // top-down
+    info.bmiHeader.biWidth = frameW;
+    info.bmiHeader.biHeight = -frameH; // top-down
     info.bmiHeader.biPlanes = 1;
     info.bmiHeader.biBitCount = 32;
-    SetStretchBltMode(dc, width < FRAME_W ? HALFTONE : COLORONCOLOR);
+    SetStretchBltMode(dc, scale < 1 ? HALFTONE : COLORONCOLOR);
     SetBrushOrgEx(dc, 0, 0, NULL);
-    StretchDIBits(dc, x, y, width, height, 0, 0, FRAME_W, FRAME_H, sPixels, &info, DIB_RGB_COLORS, SRCCOPY);
+    StretchDIBits(dc, x, y, width, height, 0, 0, frameW, frameH, sPixels, &info, DIB_RGB_COLORS, SRCCOPY);
 }
 
-static void SetWindowScale(int scale)
-{
-    RECT rect = {0, 0, FRAME_W * scale, FRAME_H * scale};
-    DWORD style = GetWindowLongA(sWindow, GWL_STYLE);
+static WINDOWPLACEMENT sPlacement = {sizeof(sPlacement)}; // from before removing the border
 
-    AdjustWindowRect(&rect, style, FALSE);
-    SetWindowPos(sWindow, NULL, 0, 0, rect.right - rect.left, rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
+static BOOL HasBorder(void)
+{
+    return (GetWindowLongA(sWindow, GWL_STYLE) & WS_OVERLAPPEDWINDOW) != 0;
+}
+
+static void RemoveBorder(void)
+{
+    GetWindowPlacement(sWindow, &sPlacement);
+    SetWindowLongA(sWindow, GWL_STYLE, GetWindowLongA(sWindow, GWL_STYLE) & ~WS_OVERLAPPEDWINDOW);
+}
+
+static void RestoreBorder(void)
+{
+    SetWindowLongA(sWindow, GWL_STYLE, GetWindowLongA(sWindow, GWL_STYLE) | WS_OVERLAPPEDWINDOW);
+    SetWindowPlacement(sWindow, &sPlacement);
+    SetWindowPos(sWindow, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+}
+
+static MONITORINFO GetMonitor(void)
+{
+    MONITORINFO monitor = {sizeof(monitor)};
+
+    GetMonitorInfoA(MonitorFromWindow(sWindow, MONITOR_DEFAULTTOPRIMARY), &monitor);
+    return monitor;
 }
 
 static void ToggleFullscreen(void)
 {
-    static WINDOWPLACEMENT sPlacement = {sizeof(sPlacement)};
-    DWORD style = GetWindowLongA(sWindow, GWL_STYLE);
-
-    if (style & WS_OVERLAPPEDWINDOW)
+    if (HasBorder())
     {
-        MONITORINFO monitor = {sizeof(monitor)};
+        RECT screen = GetMonitor().rcMonitor;
 
-        if (!GetWindowPlacement(sWindow, &sPlacement)
-         || !GetMonitorInfoA(MonitorFromWindow(sWindow, MONITOR_DEFAULTTOPRIMARY), &monitor))
-            return;
-        SetWindowLongA(sWindow, GWL_STYLE, style & ~WS_OVERLAPPEDWINDOW);
-        SetWindowPos(sWindow, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top,
-                     monitor.rcMonitor.right - monitor.rcMonitor.left,
-                     monitor.rcMonitor.bottom - monitor.rcMonitor.top, SWP_FRAMECHANGED);
+        RemoveBorder();
+        SetWindowPos(sWindow, HWND_TOP, screen.left, screen.top, screen.right - screen.left,
+                     screen.bottom - screen.top, SWP_FRAMECHANGED);
     }
     else
     {
-        SetWindowLongA(sWindow, GWL_STYLE, style | WS_OVERLAPPEDWINDOW);
-        SetWindowPlacement(sWindow, &sPlacement);
-        SetWindowPos(sWindow, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+        RestoreBorder();
     }
+}
+
+// Gives the picture area this size, in the middle of the monitor. Sizes that
+// leave no room for the title bar or taskbar, such as the monitor's own size,
+// get a window without a border.
+static void SetWindowSize(int width, int height)
+{
+    MONITORINFO monitor = GetMonitor();
+    RECT area = monitor.rcWork;
+    RECT rect = {0, 0, width, height};
+
+    if (width > monitor.rcMonitor.right - monitor.rcMonitor.left
+     || height > monitor.rcMonitor.bottom - monitor.rcMonitor.top)
+        return;
+
+    if (!HasBorder())
+        RestoreBorder();
+    if (IsZoomed(sWindow))
+        ShowWindow(sWindow, SW_RESTORE);
+
+    AdjustWindowRect(&rect, GetWindowLongA(sWindow, GWL_STYLE), FALSE);
+    if (rect.right - rect.left > area.right - area.left || rect.bottom - rect.top > area.bottom - area.top)
+    {
+        RemoveBorder();
+        area = monitor.rcMonitor;
+        SetRect(&rect, 0, 0, width, height);
+    }
+    OffsetRect(&rect, -rect.left, -rect.top);
+    SetWindowPos(sWindow, HWND_TOP, area.left + (area.right - area.left - rect.right) / 2,
+                 area.top + (area.bottom - area.top - rect.bottom) / 2, rect.right, rect.bottom, SWP_FRAMECHANGED);
+}
+
+void HostGetMonitorSize(int *width, int *height)
+{
+    RECT screen = GetMonitor().rcMonitor;
+
+    *width = screen.right - screen.left;
+    *height = screen.bottom - screen.top;
+}
+
+void HostGetWindowSize(int *width, int *height)
+{
+    LONG size = sClientSize;
+
+    *width = LOWORD(size);
+    *height = HIWORD(size);
+}
+
+void HostSetWindowSize(int width, int height)
+{
+    char value[16];
+
+    snprintf(value, sizeof(value), "%d", width);
+    WritePrivateProfileStringA("Display", "Width", value, sSettingsPath);
+    snprintf(value, sizeof(value), "%d", height);
+    WritePrivateProfileStringA("Display", "Height", value, sSettingsPath);
+    // Only the window's own thread can resize it without waiting.
+    PostMessageA(sWindow, WM_SET_SIZE, 0, MAKELPARAM(width, height));
 }
 
 int HostWideView(void)
@@ -621,6 +721,13 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         EndPaint(window, &paint);
         return 0;
     }
+    case WM_SIZE:
+        if (wParam != SIZE_MINIMIZED)
+            sClientSize = lParam;
+        return 0;
+    case WM_SET_SIZE:
+        SetWindowSize(LOWORD(lParam), HIWORD(lParam));
+        return 0;
     case WM_ERASEBKGND:
         return 1;
     case WM_SETFOCUS:
@@ -638,12 +745,12 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         if (wParam == VK_F11)
             ToggleFullscreen();
         else if (wParam >= VK_F1 && wParam <= VK_F6)
-            SetWindowScale(wParam - VK_F1 + 1);
+            SetWindowSize(MIN_FRAME_W * (wParam - VK_F1 + 1), MIN_FRAME_H * (wParam - VK_F1 + 1));
         else if (wParam == VK_F7)
             ToggleWideView();
         else if (wParam == 'M')
             sMuted = !sMuted;
-        else if (wParam == VK_ESCAPE && !(GetWindowLongA(window, GWL_STYLE) & WS_OVERLAPPEDWINDOW))
+        else if (wParam == VK_ESCAPE && !HasBorder())
             ToggleFullscreen();
         return 0;
     case WM_KEYUP:
@@ -708,13 +815,23 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     if (sWindow == NULL)
         return 1;
 
-    // The largest whole-number size that leaves room on the screen.
+    // Start with the largest whole-number size that leaves room on the screen.
     {
-        int scale = (GetSystemMetrics(SM_CYSCREEN) * 3 / 4) / FRAME_H;
+        int scale = (GetSystemMetrics(SM_CYSCREEN) * 3 / 4) / MIN_FRAME_H;
 
-        SetWindowScale(scale < 1 ? 1 : scale);
+        if (scale < 1)
+            scale = 1;
+        SetWindowSize(MIN_FRAME_W * scale, MIN_FRAME_H * scale);
     }
-    ShowWindow(sWindow, SW_SHOWNORMAL);
+    // Then use the size chosen in the option menu, if there is one.
+    {
+        int width = GetPrivateProfileIntA("Display", "Width", 0, sSettingsPath);
+        int height = GetPrivateProfileIntA("Display", "Height", 0, sSettingsPath);
+
+        if (width > 0 && height > 0)
+            SetWindowSize(width, height);
+    }
+    ShowWindow(sWindow, SW_SHOW);
 
     // The game gets its own thread so that dragging the window doesn't pause it.
     CreateThread(NULL, 4 * 1024 * 1024, GameThread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, &sGameThreadId);

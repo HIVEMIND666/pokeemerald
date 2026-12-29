@@ -19,7 +19,11 @@ struct SoundInfo *gPcSoundInfoPtr;
 unsigned short gPcIntrCheck;
 void *gPcIntrVector;
 
-static u32 sFramebuffer[FRAME_W * FRAME_H];
+static u32 sFramebuffer[MAX_FRAME_W * MAX_FRAME_H];
+int gPcFrameW = MIN_FRAME_W;
+int gPcFrameH = MIN_FRAME_H;
+int gPcViewExtraX = (MIN_FRAME_W - SCREEN_W) / 2;
+int gPcViewExtraY = (MIN_FRAME_H - SCREEN_H) / 2;
 
 // DMA
 
@@ -149,7 +153,7 @@ static void RunLine(int line)
     }
 
     if (line < SCREEN_H)
-        PpuDrawLine(line, &sFramebuffer[line * FRAME_SCALE * FRAME_W]);
+        PpuDrawLine(line, sFramebuffer);
 
     SetDispStatFlags(DISPSTAT_HBLANK, 0);
     if (line < SCREEN_H)
@@ -180,12 +184,15 @@ void PcRunFrame(void)
         RunLine(line);
 
     SetDispStatFlags(0, DISPSTAT_VBLANK);
-    PpuStartFrame();
+    PpuStartFrame(sFramebuffer);
     for (line = 0; line < SCREEN_H; line++)
         RunLine(line);
 
-    HostPresent(sFramebuffer);
+    HostPresent(sFramebuffer, gPcFrameW, gPcFrameH);
     HostPace();
+    HostGetFrameSize(&gPcFrameW, &gPcFrameH);
+    gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
+    gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
     REG_KEYINPUT = KEYS_MASK & ~HostGetKeys();
 
     // Timer 1 seeds the random number generator and the trainer ID.

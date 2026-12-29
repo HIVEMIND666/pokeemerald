@@ -15,7 +15,18 @@ void PcRunFrame(void);
 // that such loops can finish.
 void PcPollVBlank(void);
 
+// How much more of the map than the GBA the game shows, in pixels past each edge
+// of the original screen area.
+extern int gPcViewExtraX;
+extern int gPcViewExtraY;
+
 // Records which part of the map to draw in the next frame. Called at VBlank.
 void PcUpdateFieldView(void);
+
+// The window sizes offered in the option menu. PcListResolutions makes the list,
+// returns the index of the current size and sets the length.
+int PcListResolutions(int *count);
+void PcGetResolution(int index, int *width, int *height);
+void PcSetResolution(int index);
 
 #endif // GUARD_PC_PORT_H

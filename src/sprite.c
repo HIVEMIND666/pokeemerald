@@ -292,7 +292,7 @@ EWRAM_DATA struct OamMatrix gOamMatrices[OAM_MATRIX_COUNT] = {0};
 EWRAM_DATA bool8 gAffineAnimsDisabled = FALSE;
 
 #ifdef PC_PORT
-enum { SPRITE_KIND_AUTO, SPRITE_KIND_WORLD, SPRITE_KIND_INTERFACE };
+enum { SPRITE_KIND_AUTO, SPRITE_KIND_WORLD, SPRITE_KIND_WEATHER };
 
 // OAM coordinates are too small for a view larger than the GBA's screen, so
 // world sprites also keep their full positions, in step with the OAM buffer.
@@ -324,9 +324,9 @@ u8 CreateWorldSpriteAtEnd(const struct SpriteTemplate *template, s16 x, s16 y, u
     return spriteId;
 }
 
-void SetInterfaceSprite(u8 spriteId)
+void SetWeatherSprite(u8 spriteId)
 {
-    sPcSpriteKinds[spriteId] = SPRITE_KIND_INTERFACE;
+    sPcSpriteKinds[spriteId] = SPRITE_KIND_WEATHER;
 }
 
 static void SetOamViews(u8 spriteId, u8 start, u8 end)
@@ -340,6 +340,7 @@ static void SetOamViews(u8 spriteId, u8 start, u8 end)
         // Subsprites are placed relative to the sprite. OAM keeps the low bits
         // of their positions, which is enough to recover the difference.
         view->isWorld = IsWorldSprite(spriteId);
+        view->isWeather = (sPcSpriteKinds[spriteId] == SPRITE_KIND_WEATHER);
         view->x = sPcSpriteX[spriteId] + ((s32)((gMain.oamBuffer[start].x - sprite->oam.x) << 23) >> 23);
         view->y = sPcSpriteY[spriteId] + (s8)(gMain.oamBuffer[start].y - sprite->oam.y);
     }
@@ -612,6 +613,7 @@ void AddSpritesToOamBuffer(void)
         gMain.oamBuffer[oamIndex] = gDummyOamData;
 #ifdef PC_PORT
         sPcOamViewBuffer[oamIndex].isWorld = FALSE;
+        sPcOamViewBuffer[oamIndex].isWeather = FALSE;
 #endif
         oamIndex++;
     }
@@ -756,6 +758,7 @@ void ResetOamRange(u8 start, u8 end)
         gMain.oamBuffer[i] = *(struct OamData *)&gDummyOamData;
 #ifdef PC_PORT
         sPcOamViewBuffer[i].isWorld = FALSE;
+        sPcOamViewBuffer[i].isWeather = FALSE;
 #endif
     }
 }

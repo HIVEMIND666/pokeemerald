@@ -4,10 +4,11 @@
 // The wide map view. The game keeps running as if its screen were 240x160, and
 // this supplies the map around that area to the picture processor.
 
-#define FIELD_COLS_LEFT 10 // metatiles to the left of the camera position
-#define FIELD_ROWS_ABOVE 8
-#define FIELD_COLS 40
-#define FIELD_ROWS 32
+// Enough for the largest frame, in metatiles
+#define FIELD_COLS_LEFT 36 // to the left of the camera position
+#define FIELD_ROWS_ABOVE 18
+#define FIELD_COLS 88
+#define FIELD_ROWS 50
 
 enum
 {
@@ -27,6 +28,7 @@ struct FieldTile
 struct FieldView
 {
     bool8 active;
+    bool8 fillInterface; // a full-screen effect is using the interface layer
     u8 tileOffsetX; // the tilemap position of the camera's corner
     u8 tileOffsetY;
     struct FieldTile tiles[3][FIELD_ROWS * 2][FIELD_COLS * 2]; // BG1 to BG3

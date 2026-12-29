@@ -5,12 +5,15 @@
 // can use tilesets and palettes that are not loaded in VRAM.
 
 #include "global.h"
+#include "battle_transition.h"
 #include "field_camera.h"
+#include "field_effect.h"
 #include "fieldmap.h"
 #include "global.fieldmap.h"
 #include "main.h"
 #include "overworld.h"
 #include "palette.h"
+#include "constants/field_effects.h"
 #include "field_view.h"
 #include "host.h"
 
@@ -272,7 +275,7 @@ static void UseTilemap(int col, int row)
 void PcUpdateFieldView(void)
 {
     s32 mapWidth, mapHeight;
-    int col, row;
+    int col, row, firstCol, lastCol, firstRow, lastRow, margin;
 
     gPcFieldView.active = HostWideView()
                        && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_OverworldBasic)
@@ -285,10 +288,20 @@ void PcUpdateFieldView(void)
     mapWidth = gBackupMapLayout.width - MAP_OFFSET_W;
     mapHeight = gBackupMapLayout.height - MAP_OFFSET_H;
     sNumLayouts = 0;
+    gPcFieldView.fillInterface = IsBattleTransitionActive()
+                              || FieldEffectActiveListContains(FLDEFF_FIELD_MOVE_SHOW_MON);
 
-    for (row = 0; row < FIELD_ROWS; row++)
+    // With some room for the camera shaking or panning. Battle transitions can
+    // slide lines of the map by a whole GBA screen.
+    margin = gPcFieldView.fillInterface ? SCREEN_W / 16 + 1 : 3;
+    firstCol = max(FIELD_COLS_LEFT - VIEW_EXTRA_X / 16 - margin, 0);
+    lastCol = min(FIELD_COLS_LEFT + (SCREEN_W + VIEW_EXTRA_X) / 16 + margin, FIELD_COLS - 1);
+    firstRow = max(FIELD_ROWS_ABOVE - VIEW_EXTRA_Y / 16 - 1, 0);
+    lastRow = min(FIELD_ROWS_ABOVE + (SCREEN_H + VIEW_EXTRA_Y) / 16 + 6, FIELD_ROWS - 1);
+
+    for (row = firstRow; row <= lastRow; row++)
     {
-        for (col = 0; col < FIELD_COLS; col++)
+        for (col = firstCol; col <= lastCol; col++)
         {
             s32 viewX = col - FIELD_COLS_LEFT;
             s32 viewY = row - FIELD_ROWS_ABOVE;

@@ -1,7 +1,7 @@
 // Backend without a window, for automated tests on Linux.
 //
 // usage: pokeemerald-headless [--frames N] [--keys SCRIPT] [--shots DIR]
-//                             [--view wide|normal] [--every N] [--commands -] [--wav FILE] [--save FILE]
+//                             [--view wide|normal] [--size WxH] [--every N] [--commands -] [--wav FILE] [--save FILE]
 //
 // SCRIPT holds lines of "FRAME BUTTONS DURATION", such as "600 A 4". BUTTONS
 // is a comma-separated list. "FRAME SHOT NAME" saves DIR/NAME.ppm.
@@ -9,13 +9,14 @@
 // With "--commands -" it instead reads commands from standard input:
 //   run N [BUTTONS]          runs N frames with the buttons held
 //   view wide|normal         turns the wide map view on or off
+//   size WxH                 sets the size of the imaginary window
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
 //   poke SYMBOL OFFSET BYTE...
 
 #define _GNU_SOURCE
-#include "host.h"
+#include "frame_size.h"
 #include "gba_faults.h"
 #include <dlfcn.h>
 #include <execinfo.h>
@@ -27,6 +28,8 @@
 #include <unistd.h>
 
 static int sWideView = 1;
+static int sWindowW = 960;
+static int sWindowH = 640;
 
 struct Event
 {
@@ -66,7 +69,7 @@ static void FinishWav(void)
     fclose(sWav);
 }
 
-static void SaveShot(const char *name, const uint32_t *pixels)
+static void SaveShot(const char *name, const uint32_t *pixels, int width, int height)
 {
     char path[512];
     FILE *file;
@@ -76,8 +79,8 @@ static void SaveShot(const char *name, const uint32_t *pixels)
     file = fopen(path, "wb");
     if (file == NULL)
         return;
-    fprintf(file, "P6 %d %d 255\n", FRAME_W, FRAME_H);
-    for (i = 0; i < FRAME_W * FRAME_H; i++)
+    fprintf(file, "P6 %d %d 255\n", width, height);
+    for (i = 0; i < width * height; i++)
     {
         fputc(pixels[i] >> 16, file);
         fputc(pixels[i] >> 8, file);
@@ -89,6 +92,29 @@ static void SaveShot(const char *name, const uint32_t *pixels)
 int HostWideView(void)
 {
     return sWideView;
+}
+
+void HostGetFrameSize(int *width, int *height)
+{
+    FrameSizeForWindow(sWindowW, sWindowH, width, height);
+}
+
+void HostGetMonitorSize(int *width, int *height)
+{
+    *width = 1920;
+    *height = 1080;
+}
+
+void HostGetWindowSize(int *width, int *height)
+{
+    *width = sWindowW;
+    *height = sWindowH;
+}
+
+void HostSetWindowSize(int width, int height)
+{
+    sWindowW = width;
+    sWindowH = height;
 }
 
 static uint16_t ParseKeys(char *list)
@@ -118,7 +144,7 @@ static unsigned FindSymbol(const char *name)
     return follow ? *symbol : (unsigned)symbol;
 }
 
-static void RunCommands(const uint32_t *pixels)
+static void RunCommands(const uint32_t *pixels, int width, int height)
 {
     char line[1024];
 
@@ -152,9 +178,13 @@ static void RunCommands(const uint32_t *pixels)
         {
             sWideView = (strcmp(words[1], "wide") == 0);
         }
+        else if (strcmp(words[0], "size") == 0 && count == 2)
+        {
+            sscanf(words[1], "%dx%d", &sWindowW, &sWindowH);
+        }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
-            SaveShot(words[1], pixels);
+            SaveShot(words[1], pixels, width, height);
         }
         else if (count >= 2 && (address = FindSymbol(words[1])) != 0)
         {
@@ -184,26 +214,26 @@ static void RunCommands(const uint32_t *pixels)
     sFramesToRun--;
 }
 
-void HostPresent(const uint32_t *pixels)
+void HostPresent(const uint32_t *pixels, int width, int height)
 {
     int i;
 
     if (sInteractive)
     {
-        RunCommands(pixels);
+        RunCommands(pixels, width, height);
         sFrame++;
         return;
     }
 
     for (i = 0; i < sNumEvents; i++)
         if (sEvents[i].frame == sFrame && sEvents[i].shot[0] != '\0')
-            SaveShot(sEvents[i].shot, pixels);
+            SaveShot(sEvents[i].shot, pixels, width, height);
     if (sShotInterval != 0 && sFrame % sShotInterval == 0)
     {
         char name[32];
 
         snprintf(name, sizeof(name), "f%06d", sFrame);
-        SaveShot(name, pixels);
+        SaveShot(name, pixels, width, height);
     }
     if (++sFrame >= sMaxFrames)
     {
@@ -363,6 +393,8 @@ int main(int argc, char **argv)
             sInteractive = 1;
         else if (strcmp(argv[i], "--view") == 0)
             sWideView = (strcmp(argv[i + 1], "wide") == 0);
+        else if (strcmp(argv[i], "--size") == 0)
+            sscanf(argv[i + 1], "%dx%d", &sWindowW, &sWindowH);
         else if (strcmp(argv[i], "--every") == 0)
             sShotInterval = atoi(argv[i + 1]);
         else if (strcmp(argv[i], "--save") == 0)

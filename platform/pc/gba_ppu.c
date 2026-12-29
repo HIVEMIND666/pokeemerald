@@ -1,11 +1,14 @@
 // Software version of the GBA's picture processor, drawing at twice the GBA's
-// resolution. Works through one GBA scanline at a time so that the game's
-// per-scanline register tricks work, and draws two lines of the frame for each.
+// resolution or more. Works through the GBA's scanlines one at a time so that
+// the game's per-scanline register tricks work, and draws the frame lines that
+// belong to each.
 //
-// Normally everything is doubled in size. In the wide map view, the map and the
-// sprites on it are drawn at their original size instead, so that more of the map
-// fits. The original screen area is then in the middle of the frame, and the
-// interface, windows and weather are still doubled so that they cover the frame.
+// Normally the GBA's picture is doubled in size and centered in the frame. In
+// the wide map view, the frame is filled using a different scale for each part:
+// - The map and the sprites on it keep their original size, so more map fits.
+// - Text and menus are doubled and centered, as in the normal view.
+// - Weather, windows and full-screen effects are stretched to cover the frame.
+// The middle of the GBA's screen is always in the middle of the frame.
 
 #include "global.h"
 #include "host.h"
@@ -22,13 +25,21 @@ enum { LAYER_BG0, LAYER_BG1, LAYER_BG2, LAYER_BG3, LAYER_OBJ, LAYER_BACKDROP };
 // Bit 5 of a window mask enables color effects, bits 0-4 the layers.
 #define WIN_EFFECTS 0x20
 
-static u16 sBgLine[4][FRAME_W];
-static u16 sObjLine[FRAME_W];
-static u8 sObjPriority[FRAME_W];
-static u8 sObjBlend[FRAME_W];
-static u8 sObjWindow[FRAME_W];
-static u8 sWindowMask[FRAME_W];
+static u16 sBgLine[4][MAX_FRAME_W];
+static u16 sObjLine[MAX_FRAME_W];
+static u8 sObjPriority[MAX_FRAME_W];
+static u8 sObjBlend[MAX_FRAME_W];
+static u8 sObjWindow[MAX_FRAME_W];
+static u8 sWindowMask[MAX_FRAME_W];
 static bool32 sWideView; // for the current frame
+
+enum { MAP_INTERFACE, MAP_WORLD, MAP_COVER, NUM_MAPPINGS };
+
+// For each column and line of the frame, the position on the GBA's screen in
+// half pixels.
+static s16 sHalfX[NUM_MAPPINGS][MAX_FRAME_W];
+static s16 sHalfY[NUM_MAPPINGS][MAX_FRAME_H];
+static int sMappedW, sMappedH;
 
 // Affine backgrounds keep internal position counters that advance every line
 // and reload when the registers are written.
@@ -46,11 +57,54 @@ static s32 SignExtend28(u32 value)
     return (s32)(value << 4) >> 4;
 }
 
-void PpuStartFrame(void)
+static s32 FloorDiv(s32 a, s32 b)
+{
+    return a >= 0 ? a / b : -((-a + b - 1) / b);
+}
+
+static void UpdateMappings(void)
+{
+    // The cover scale is coverNum / coverDen frame pixels per GBA pixel.
+    s32 coverNum = gPcFrameW, coverDen = SCREEN_W;
+    int i;
+
+    if (gPcFrameH * SCREEN_W > gPcFrameW * SCREEN_H)
+    {
+        coverNum = gPcFrameH;
+        coverDen = SCREEN_H;
+    }
+
+    for (i = 0; i < gPcFrameW; i++)
+    {
+        int fromCenter = i * 2 - gPcFrameW; // in half frame pixels
+
+        sHalfX[MAP_INTERFACE][i] = fromCenter / 2 + SCREEN_W;
+        sHalfX[MAP_WORLD][i] = fromCenter + SCREEN_W;
+        sHalfX[MAP_COVER][i] = FloorDiv(fromCenter * coverDen, coverNum) + SCREEN_W;
+    }
+    for (i = 0; i < gPcFrameH; i++)
+    {
+        int fromCenter = i * 2 - gPcFrameH;
+
+        sHalfY[MAP_INTERFACE][i] = fromCenter / 2 + SCREEN_H;
+        sHalfY[MAP_WORLD][i] = fromCenter + SCREEN_H;
+        sHalfY[MAP_COVER][i] = FloorDiv(fromCenter * coverDen, coverNum) + SCREEN_H;
+    }
+    sMappedW = gPcFrameW;
+    sMappedH = gPcFrameH;
+}
+
+void PpuStartFrame(u32 *frame)
 {
     int i;
 
     sWideView = gPcFieldView.active;
+    if (sMappedW != gPcFrameW || sMappedH != gPcFrameH)
+        UpdateMappings();
+
+    // The normal view leaves a border.
+    if (!sWideView && (gPcFrameW != MIN_FRAME_W || gPcFrameH != MIN_FRAME_H))
+        memset(frame, 0, gPcFrameW * gPcFrameH * sizeof(*frame));
 
     for (i = 0; i < 2; i++)
     {
@@ -61,7 +115,8 @@ void PpuStartFrame(void)
     }
 }
 
-static void DrawTextBg(int bg, int line, bool32 atMapScale)
+// Draws the given GBA line of a background, stretched across the frame.
+static void DrawTextBg(int bg, int line, int mapping)
 {
     u16 cnt = IO16(REG_OFFSET_BG0CNT + bg * 2);
     u32 hofs = IO16(REG_OFFSET_BG0HOFS + bg * 4) & 0x1FF;
@@ -81,7 +136,7 @@ static void DrawTextBg(int bg, int line, bool32 atMapScale)
 
     if (line < 0 || line >= SCREEN_H)
     {
-        for (i = 0; i < FRAME_W; i++)
+        for (i = 0; i < gPcFrameW; i++)
             sBgLine[bg][i] = TRANSPARENT;
         return;
     }
@@ -137,16 +192,11 @@ static void DrawTextBg(int bg, int line, bool32 atMapScale)
         for (i = 0; i < SCREEN_W; i++)
             out[i] = out[i - i % mosaicH];
 
-    if (atMapScale)
+    for (i = 0; i < gPcFrameW; i++)
     {
-        for (i = 0; i < FRAME_W; i++)
-            sBgLine[bg][i] = TRANSPARENT;
-        memcpy(&sBgLine[bg][VIEW_EXTRA_X], out, sizeof(out));
-    }
-    else
-    {
-        for (i = 0; i < FRAME_W; i++)
-            sBgLine[bg][i] = out[i / FRAME_SCALE];
+        int column = sHalfX[mapping][i] >> 1;
+
+        sBgLine[bg][i] = (column >= 0 && column < SCREEN_W) ? out[column] : TRANSPARENT;
     }
 }
 
@@ -173,13 +223,13 @@ static void DrawFieldBg(int bg, int frameLine)
 
     if (y < 0 || y >= FIELD_ROWS * 16)
     {
-        for (i = 0; i < FRAME_W; i++)
+        for (i = 0; i < gPcFrameW; i++)
             out[i] = TRANSPARENT;
         return;
     }
     tiles = gPcFieldView.tiles[bg - 1][y >> 3];
 
-    for (i = 0; i < FRAME_W;)
+    for (i = 0; i < gPcFrameW;)
     {
         s32 col = (x + i) >> 3;
         const u8 *row = NULL;
@@ -220,7 +270,7 @@ static void DrawFieldBg(int bg, int frameLine)
             row = &graphics[id * 32 + fy * 4];
         }
 
-        for (; i < FRAME_W && ((x + i) >> 3) == col; i++)
+        for (; i < gPcFrameW && ((x + i) >> 3) == col; i++)
         {
             u32 fx = (x + i) & 7;
             u32 pixel = 0;
@@ -252,10 +302,13 @@ static void DrawAffineBg(int bg, int line, int half)
     // In 1/512ths of a pixel, to step by half pixels.
     s32 x = (sAffine[n].x - pb * (line % mosaicV)) * 2 + (mosaicV > 1 ? 0 : pb * half);
     s32 y = (sAffine[n].y - pd * (line % mosaicV)) * 2 + (mosaicV > 1 ? 0 : pd * half);
-    u16 *out = sBgLine[bg];
+    u16 *out = &sBgLine[bg][(gPcFrameW - MIN_FRAME_W) / 2];
     int i;
 
-    for (i = 0; i < FRAME_W; i++, x += pa, y += pc)
+    for (i = 0; i < gPcFrameW; i++)
+        sBgLine[bg][i] = TRANSPARENT;
+
+    for (i = 0; i < MIN_FRAME_W; i++, x += pa, y += pc)
     {
         s32 px = x >> 9;
         s32 py = y >> 9;
@@ -280,7 +333,7 @@ static void DrawAffineBg(int bg, int line, int half)
     }
 
     if (mosaicH > 1)
-        for (i = 0; i < FRAME_W; i++)
+        for (i = 0; i < MIN_FRAME_W; i++)
             out[i] = out[i - i % (mosaicH * FRAME_SCALE)];
 }
 
@@ -317,6 +370,23 @@ static void AdvanceAffineCounters(void)
     }
 }
 
+// Returns the first column of the frame at or past a position.
+static int FindColumn(const s16 *halfX, s32 position)
+{
+    int low = 0, high = gPcFrameW;
+
+    while (low < high)
+    {
+        int middle = (low + high) / 2;
+
+        if (halfX[middle] < position)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    return low;
+}
+
 static void DrawObjs(int frameLine, u16 dispcnt)
 {
     static const u8 sWidths[4][4]  = {{8, 16, 32, 64}, {16, 32, 32, 64}, {8, 8, 16, 32}, {8, 8, 8, 8}};
@@ -330,17 +400,32 @@ static void DrawObjs(int frameLine, u16 dispcnt)
         u16 attr0 = oam[0], attr1 = oam[1], attr2 = oam[2];
         bool32 affine = (attr0 & 0x100) != 0;
         int mode = (attr0 >> 10) & 3;
-        int width, height, boxW, boxH, x, y, row, col, i;
+        int width, height, boxW, boxH, x, row, halfRow, sx, end;
         int mosaicH = 1, mosaicV = 1;
         s32 pa = 0x100, pb = 0, pc = 0, pd = 0x100;
         u32 tile = attr2 & 0x3FF;
         u32 priority = (attr2 >> 10) & 3;
         bool32 bpp8 = (attr0 & 0x2000) != 0;
         const struct PcOamView *view = &gPcOamView[n];
-        int scale = (sWideView && view->isWorld) ? 1 : FRAME_SCALE; // frame pixels per pixel
+        int mapping = MAP_INTERFACE;
+        const s16 *halfX;
+        int halfY;
 
         if (!affine && (attr0 & 0x200))
             continue; // hidden
+
+        if (sWideView)
+        {
+            if (view->isWorld)
+                mapping = MAP_WORLD;
+            else if (view->isWeather || gPcFieldView.fillInterface)
+                mapping = MAP_COVER;
+        }
+        halfX = sHalfX[mapping];
+        halfY = sHalfY[mapping][frameLine];
+        // Sprites waiting past the edges of the GBA's screen must not show.
+        if (mapping == MAP_INTERFACE && (halfY < 0 || halfY >= SCREEN_H * 2))
+            continue;
 
         width = sWidths[attr0 >> 14][attr1 >> 14];
         height = sHeights[attr0 >> 14][attr1 >> 14];
@@ -352,39 +437,40 @@ static void DrawObjs(int frameLine, u16 dispcnt)
             boxH *= 2;
         }
 
+        // Positions inside the object are in half pixels, to use the finer grid
+        // when it is enlarged.
         if (view->isWorld)
         {
-            x = view->x * scale;
-            y = view->y * scale;
-            if (sWideView)
-            {
-                x += VIEW_EXTRA_X;
-                y += VIEW_EXTRA_Y;
-            }
-            row = frameLine - y;
+            x = view->x;
+            halfRow = halfY - view->y * 2;
         }
         else
         {
             x = attr1 & 0x1FF;
             if (x >= SCREEN_W)
                 x -= 512;
-            x *= scale;
             // Objects wrap around the bottom of the 256-line space.
-            row = (frameLine - (attr0 & 0xFF) * scale) & (0x100 * scale - 1);
+            halfRow = (halfY - (attr0 & 0xFF) * 2) & 0x1FF;
         }
-        boxW *= scale;
-        boxH *= scale;
-        if (row < 0 || row >= boxH || x + boxW <= 0 || x >= FRAME_W)
+        if (halfRow < 0 || halfRow >= boxH * 2)
+            continue;
+        sx = FindColumn(halfX, x * 2);
+        end = FindColumn(halfX, (x + boxW) * 2);
+        if (mapping == MAP_INTERFACE)
+        {
+            sx = max(sx, (gPcFrameW - MIN_FRAME_W) / 2);
+            end = min(end, (gPcFrameW + MIN_FRAME_W) / 2);
+        }
+        if (sx >= end)
             continue;
 
         if (attr0 & 0x1000)
         {
-            mosaicH = (((mosaic >> 8) & 0xF) + 1) * scale;
-            mosaicV = ((mosaic >> 12) + 1) * scale;
-            row -= frameLine % mosaicV;
-            if (row < 0)
-                row = 0;
+            mosaicH = ((mosaic >> 8) & 0xF) + 1;
+            mosaicV = (mosaic >> 12) + 1;
+            halfRow = max((halfRow >> 1) - (halfY >> 1) % mosaicV, 0) * 2;
         }
+        row = halfRow >> 1;
 
         if (affine)
         {
@@ -396,28 +482,19 @@ static void DrawObjs(int frameLine, u16 dispcnt)
             pd = (s16)params[15];
         }
 
-        for (i = 0; i < boxW; i++)
+        for (; sx < end; sx++)
         {
-            int sx = x + i;
+            int halfCol = halfX[sx] - x * 2;
             int tx, ty;
             u32 addr, pixel;
 
-            if (sx < 0 || sx >= FRAME_W)
-                continue;
-
-            col = i;
             if (attr0 & 0x1000)
-            {
-                col -= sx % mosaicH;
-                if (col < 0)
-                    col = 0;
-            }
+                halfCol = max((halfCol >> 1) - (halfX[sx] >> 1) % mosaicH, 0) * 2;
 
             if (affine)
             {
-                // In half pixels, to use the finer grid when enlarged.
-                int dx = (col * 2 - boxW) / scale;
-                int dy = (row * 2 - boxH) / scale;
+                int dx = halfCol - boxW;
+                int dy = halfRow - boxH;
 
                 tx = ((pa * dx + pb * dy) >> 9) + width / 2;
                 ty = ((pc * dx + pd * dy) >> 9) + height / 2;
@@ -426,8 +503,12 @@ static void DrawObjs(int frameLine, u16 dispcnt)
             }
             else
             {
-                tx = (attr1 & 0x1000) ? width - 1 - col / scale : col / scale;
-                ty = (attr1 & 0x2000) ? height - 1 - row / scale : row / scale;
+                tx = halfCol >> 1;
+                ty = row;
+                if (attr1 & 0x1000)
+                    tx = width - 1 - tx;
+                if (attr1 & 0x2000)
+                    ty = height - 1 - ty;
             }
 
             if (dispcnt & DISPCNT_OBJ_1D_MAP)
@@ -470,30 +551,33 @@ static bool32 IsInWindowV(u16 v, int line)
         return line >= top || line < bottom;
 }
 
-static void FillWindowH(u16 h, u8 mask)
+static void FillWindowH(u8 *line, u16 h, u8 mask)
 {
-    int left = (h >> 8) * FRAME_SCALE;
-    int right = (h & 0xFF) * FRAME_SCALE;
+    int left = h >> 8;
+    int right = h & 0xFF;
     int i;
 
     if (left <= right)
     {
-        for (i = left; i < right && i < FRAME_W; i++)
-            sWindowMask[i] = mask;
+        for (i = left; i < right && i < SCREEN_W; i++)
+            line[i] = mask;
     }
     else
     {
-        for (i = 0; i < right && i < FRAME_W; i++)
-            sWindowMask[i] = mask;
-        for (i = left; i < FRAME_W; i++)
-            sWindowMask[i] = mask;
+        for (i = 0; i < right && i < SCREEN_W; i++)
+            line[i] = mask;
+        for (i = left; i < SCREEN_W; i++)
+            line[i] = mask;
     }
 }
 
 static void BuildWindowMask(int line, u16 dispcnt)
 {
+    #define NO_WINDOW 0xFF
+    const s16 *halfX = sHalfX[sWideView ? MAP_COVER : MAP_INTERFACE];
     u16 winIn = IO16(REG_OFFSET_WININ);
     u16 winOut = IO16(REG_OFFSET_WINOUT);
+    u8 windows[SCREEN_W];
     int i;
 
     if (!(dispcnt & (DISPCNT_WIN0_ON | DISPCNT_WIN1_ON | DISPCNT_OBJWIN_ON)))
@@ -502,17 +586,24 @@ static void BuildWindowMask(int line, u16 dispcnt)
         return;
     }
 
-    memset(sWindowMask, winOut & 0x3F, sizeof(sWindowMask));
-
-    if (dispcnt & DISPCNT_OBJWIN_ON)
-        for (i = 0; i < FRAME_W; i++)
-            if (sObjWindow[i])
-                sWindowMask[i] = (winOut >> 8) & 0x3F;
-
+    memset(windows, NO_WINDOW, sizeof(windows));
     if ((dispcnt & DISPCNT_WIN1_ON) && IsInWindowV(IO16(REG_OFFSET_WIN1V), line))
-        FillWindowH(IO16(REG_OFFSET_WIN1H), (winIn >> 8) & 0x3F);
+        FillWindowH(windows, IO16(REG_OFFSET_WIN1H), (winIn >> 8) & 0x3F);
     if ((dispcnt & DISPCNT_WIN0_ON) && IsInWindowV(IO16(REG_OFFSET_WIN0V), line))
-        FillWindowH(IO16(REG_OFFSET_WIN0H), winIn & 0x3F);
+        FillWindowH(windows, IO16(REG_OFFSET_WIN0H), winIn & 0x3F);
+
+    for (i = 0; i < gPcFrameW; i++)
+    {
+        int column = halfX[i] >> 1;
+
+        if (column >= 0 && column < SCREEN_W && windows[column] != NO_WINDOW)
+            sWindowMask[i] = windows[column];
+        else if ((dispcnt & DISPCNT_OBJWIN_ON) && sObjWindow[i])
+            sWindowMask[i] = (winOut >> 8) & 0x3F;
+        else
+            sWindowMask[i] = winOut & 0x3F;
+    }
+    #undef NO_WINDOW
 }
 
 static u16 BlendAlpha(u16 a, u16 b, u32 eva, u32 evb)
@@ -560,7 +651,9 @@ static u32 ToRgb888(u16 c)
     return (r << 16) | (g << 8) | b;
 }
 
-static void DrawFrameLine(int line, int half, u32 *out)
+// Draws one line of the frame using the registers as they are on a GBA line.
+// "half" is 1 for the second frame line of a GBA line in the normal view.
+static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
 {
     u16 dispcnt = IO16(REG_OFFSET_DISPCNT);
     int mode = dispcnt & 7;
@@ -576,7 +669,7 @@ static void DrawFrameLine(int line, int half, u32 *out)
 
     if (dispcnt & DISPCNT_FORCED_BLANK)
     {
-        for (i = 0; i < FRAME_W; i++)
+        for (i = 0; i < gPcFrameW; i++)
             out[i] = 0xF8F8F8;
         return;
     }
@@ -594,12 +687,16 @@ static void DrawFrameLine(int line, int half, u32 *out)
                 continue;
             if (mode != 0 && bg >= 2)
                 DrawAffineBg(bg, line, half);
-            else if (sWideView && bg != 0)
-                DrawFieldBg(bg, line * FRAME_SCALE + half);
-            else if (sWideView && priority >= 2)
-                DrawTextBg(bg, line * FRAME_SCALE + half - VIEW_EXTRA_Y, TRUE); // scenery on the interface's layer
-            else if (half == 0)
-                DrawTextBg(bg, line, FALSE);
+            else if (!sWideView)
+                DrawTextBg(bg, line, MAP_INTERFACE);
+            else if (bg != 0)
+                DrawFieldBg(bg, frameLine);
+            else if (gPcFieldView.fillInterface)
+                DrawTextBg(bg, line, MAP_COVER);
+            else if (priority >= 2)
+                DrawTextBg(bg, sHalfY[MAP_WORLD][frameLine] >> 1, MAP_WORLD); // scenery on the interface's layer
+            else
+                DrawTextBg(bg, sHalfY[MAP_INTERFACE][frameLine] >> 1, MAP_INTERFACE);
             order[numBgs++] = bg;
         }
     }
@@ -608,10 +705,10 @@ static void DrawFrameLine(int line, int half, u32 *out)
     memset(sObjBlend, 0, sizeof(sObjBlend));
     memset(sObjWindow, 0, sizeof(sObjWindow));
     if (dispcnt & DISPCNT_OBJ_ON)
-        DrawObjs(line * FRAME_SCALE + half, dispcnt);
+        DrawObjs(frameLine, dispcnt);
     BuildWindowMask(line, dispcnt);
 
-    for (i = 0; i < FRAME_W; i++)
+    for (i = 0; i < gPcFrameW; i++)
     {
         u32 mask = sWindowMask[i];
         u32 objPriority = (mask & (1 << LAYER_OBJ)) ? sObjPriority[i] : 4;
@@ -674,12 +771,33 @@ static void DrawFrameLine(int line, int half, u32 *out)
     }
 }
 
-void PpuDrawLine(int line, u32 *out)
+void PpuDrawLine(int line, u32 *frame)
 {
-    int half;
+    int y;
 
     UpdateAffineCounters();
-    for (half = 0; half < FRAME_SCALE; half++)
-        DrawFrameLine(line, half, out + half * FRAME_W);
+    if (sWideView)
+    {
+        const s16 *halfY = sHalfY[MAP_COVER];
+
+        for (y = 0; y < gPcFrameH; y++)
+            if (halfY[y] >> 1 == line)
+                DrawFrameLine(line, 0, y, &frame[y * gPcFrameW]);
+    }
+    else
+    {
+        // The border on the left and right is drawn too, as empty black.
+        int left = (gPcFrameW - MIN_FRAME_W) / 2;
+
+        for (y = 0; y < FRAME_SCALE; y++)
+        {
+            int frameLine = (gPcFrameH - MIN_FRAME_H) / 2 + line * FRAME_SCALE + y;
+            u32 *out = &frame[frameLine * gPcFrameW];
+
+            DrawFrameLine(line, y, frameLine, out);
+            memset(out, 0, left * sizeof(*out));
+            memset(&out[left + MIN_FRAME_W], 0, left * sizeof(*out));
+        }
+    }
     AdvanceAffineCounters();
 }

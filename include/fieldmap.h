@@ -22,8 +22,8 @@
 // How much more of the map than the GBA the game can show, past each edge of
 // the screen, in pixels and in metatiles.
 #ifdef PC_PORT
-#define VIEW_EXTRA_X 120
-#define VIEW_EXTRA_Y 80
+#define VIEW_EXTRA_X gPcViewExtraX
+#define VIEW_EXTRA_Y gPcViewExtraY
 #else
 #define VIEW_EXTRA_X 0
 #define VIEW_EXTRA_Y 0

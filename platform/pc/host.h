@@ -8,22 +8,31 @@
 
 #define SCREEN_W 240
 #define SCREEN_H 160
-// The picture is drawn at this many times the GBA's resolution. The wide map
-// view depends on it being 2: see VIEW_EXTRA_X and VIEW_EXTRA_Y.
+// The picture is at least twice the GBA's resolution. It gets wider or taller to
+// match the shape of the window, and the extra space shows more of the map.
 #define FRAME_SCALE 2
-#define FRAME_W (SCREEN_W * FRAME_SCALE)
-#define FRAME_H (SCREEN_H * FRAME_SCALE)
+#define MIN_FRAME_W (SCREEN_W * FRAME_SCALE)
+#define MIN_FRAME_H (SCREEN_H * FRAME_SCALE)
+#define MAX_FRAME_W 1280
+#define MAX_FRAME_H 640
 #define HOST_SAMPLE_RATE 48000
 #define GBA_FRAME_RATE 59.7275
 
-// Shows a finished FRAME_W x FRAME_H XRGB8888 frame.
-void HostPresent(const uint32_t *pixels);
+// Returns the size the next frame should have. Both are even numbers.
+void HostGetFrameSize(int *width, int *height);
+// Shows a finished XRGB8888 frame.
+void HostPresent(const uint32_t *pixels, int width, int height);
 // Blocks until the next frame is due.
 void HostPace(void);
 // Returns the held buttons as GBA KEYINPUT bits, 1 = held.
 uint16_t HostGetKeys(void);
 // Whether to show more of the map while walking around.
 int HostWideView(void);
+// The sizes, in pixels, of the monitor and of the picture area of the window.
+void HostGetMonitorSize(int *width, int *height);
+void HostGetWindowSize(int *width, int *height);
+// Resizes the window and remembers the size for next time.
+void HostSetWindowSize(int width, int height);
 // Queues interleaved stereo samples.
 void HostQueueAudio(const int16_t *samples, int numFrames);
 // Returns how many stereo samples to make for this frame.
