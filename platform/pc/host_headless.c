@@ -14,6 +14,7 @@
 //   mouse X Y                puts the mouse at a place in the frame
 //   click left|right [N]     clicks in the next frame, and holds for N frames
 //   wheel N                  turns the wheel, positive for up
+//   type TEXT                types text, with < for Backspace and > for Enter
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -37,6 +38,8 @@ static int sWindowW = 960;
 static int sWindowH = 640;
 static struct HostMouse sMouse = {-1, -1};
 static int sHoldFrames;
+static int sTyping;
+static char sTyped[256];
 
 struct Event
 {
@@ -178,6 +181,13 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
             exit(0);
         }
         alarm(5);
+        if (strncmp(line, "type ", 5) == 0)
+        {
+            line[strcspn(line, "\n")] = '\0';
+            if (sTyping)
+                snprintf(sTyped, sizeof(sTyped), "%s", line + 5);
+            continue;
+        }
         for (words[0] = strtok_r(line, " \n", &state); words[count] != NULL && count < 31;)
             words[++count] = strtok_r(NULL, " \n", &state);
         if (count == 0)
@@ -303,6 +313,22 @@ uint16_t HostGetKeys(void)
 int HostRunHeld(void)
 {
     return (GetKeys() & KEY_RUN) != 0;
+}
+
+void HostSetTyping(int on)
+{
+    if (on != sTyping)
+        sTyped[0] = '\0';
+    sTyping = on;
+}
+
+int HostGetTypedChar(void)
+{
+    int c = sTyped[0];
+
+    if (c != '\0')
+        memmove(sTyped, sTyped + 1, strlen(sTyped));
+    return c == '<' ? '\b' : c == '>' ? '\r' : c;
 }
 
 void HostGetMouse(struct HostMouse *mouse)

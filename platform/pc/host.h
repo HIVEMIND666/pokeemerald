@@ -29,6 +29,11 @@ uint16_t HostGetKeys(void);
 // Whether the key for running is held.
 int HostRunHeld(void);
 
+// While typing is on, the keys that type text are not buttons.
+void HostSetTyping(int on);
+// Returns the next typed character: ASCII, '\b' or '\r'. 0 if there is none.
+int HostGetTypedChar(void);
+
 struct HostMouse
 {
     int x, y; // in the frame, and may be outside it

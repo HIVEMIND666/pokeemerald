@@ -67,7 +67,7 @@ enough that the game can't tell the difference.
 | BIOS functions (decompression, square root, rotation) | Rewritten in C | `gba_bios.c` |
 | Flash chip that holds the save | A file | `game_devices.c` |
 | Battery-powered clock | The computer's clock | `game_devices.c` |
-| Buttons | Keyboard, mouse and gamepad | `host_win32.c`, `mouse.c` |
+| Buttons | Keyboard, mouse and gamepad | `host_win32.c`, `mouse.c`, `typing.c` |
 | Link cable and wireless adapter | Always reports that nothing is connected | `game_devices.c` |
 
 ## Compiling GBA code for a PC

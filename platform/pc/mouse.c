@@ -143,6 +143,11 @@ u16 PcMouseRunFrame(u16 keys)
     return keys | buttons;
 }
 
+void PcMouseRest(void)
+{
+    sInUse = FALSE;
+}
+
 int PcMouseInBox(int left, int top, int width, int height)
 {
     return sX >= left && sX < left + width && sY >= top && sY < top + height;

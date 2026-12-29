@@ -32,6 +32,12 @@ void PcSetResolution(int index);
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
 
+// Call these each frame that a screen takes typed text. While it does, the keys that
+// type are not the GBA's buttons. PcGetTypedChar returns the next character: ASCII,
+// '\b' for Backspace or '\r' for Enter. 0 if there is none.
+void PcKeepTyping(void);
+int PcGetTypedChar(void);
+
 // Mouse control. Positions are in pixels on the GBA's screen, and the functions
 // that return int return TRUE or FALSE, except PcMouseWheel.
 

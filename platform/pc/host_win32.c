@@ -46,6 +46,9 @@ static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
 static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
 static volatile LONG sMouseClicks;
 static volatile LONG sMouseWheel;
+static volatile LONG sTyping;
+static volatile char sTyped[64]; // a queue from the window's thread to the game's
+static volatile LONG sTypedStart, sTypedEnd;
 static DWORD sGameThreadId;
 
 // Video
@@ -455,8 +458,54 @@ int HostRunHeld(void)
     return sRunHeld;
 }
 
+// Typing
+
+void HostSetTyping(int on)
+{
+    if (on && !sTyping)
+        sTypedStart = sTypedEnd;
+    sTyping = on;
+}
+
+int HostGetTypedChar(void)
+{
+    LONG start = sTypedStart;
+    int c;
+
+    if (start == sTypedEnd)
+        return 0;
+    c = sTyped[start];
+    InterlockedExchange(&sTypedStart, (start + 1) % sizeof(sTyped));
+    return c;
+}
+
+static void QueueTypedChar(WPARAM c, int repeated)
+{
+    LONG end = sTypedEnd;
+    LONG next = (end + 1) % sizeof(sTyped);
+
+    // Only Backspace repeats. A letter held a little too long shouldn't fill the name.
+    if (!sTyping || next == sTypedStart || (repeated && c != '\b'))
+        return;
+    if (c != '\b' && c != '\r' && (c < ' ' || c > '~'))
+        return;
+    sTyped[end] = c;
+    InterlockedExchange(&sTypedEnd, next);
+}
+
+// Whether a key types text, or helps to.
+static int IsTypingKey(int key)
+{
+    if (key == VK_LSHIFT || key == VK_RSHIFT || key == VK_BACK || key == VK_RETURN)
+        return TRUE;
+    return (MapVirtualKeyA(key, MAPVK_VK_TO_CHAR) & 0xFFFF) >= ' ';
+}
+
 uint16_t HostGetKeys(void)
 {
+    // Keys held since typing. They stay off until they are released, so that the Enter
+    // that finishes a name doesn't also open the start menu.
+    static char sIgnored[sizeof(sBindings) / sizeof(sBindings[0])][2];
     uint16_t keys = 0;
     size_t i;
     int j;
@@ -467,8 +516,16 @@ uint16_t HostGetKeys(void)
 
     for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
         for (j = 0; j < 2; j++)
-            if (sBindings[i].keys[j] != 0 && (GetAsyncKeyState(sBindings[i].keys[j]) & 0x8000))
+        {
+            int key = sBindings[i].keys[j];
+
+            if (key == 0 || !(GetAsyncKeyState(key) & 0x8000))
+                sIgnored[i][j] = FALSE;
+            else if (sTyping && IsTypingKey(key))
+                sIgnored[i][j] = TRUE;
+            else if (!sIgnored[i][j])
                 keys |= sBindings[i].button;
+        }
     // Alt+Enter toggles fullscreen and shouldn't also press Start.
     if (GetAsyncKeyState(VK_MENU) & 0x8000)
         keys &= ~KEY_START;
@@ -865,10 +922,13 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             ToggleWideView();
         else if (wParam == VK_F8)
             ToggleSmallInterface();
-        else if (wParam == 'M')
+        else if (wParam == 'M' && !sTyping)
             sMuted = !sMuted;
         else if (wParam == VK_ESCAPE && !HasBorder())
             ToggleFullscreen();
+        return 0;
+    case WM_CHAR:
+        QueueTypedChar(wParam, (lParam & (1 << 30)) != 0);
         return 0;
     case WM_KEYUP:
         if (wParam == VK_TAB)

@@ -17,6 +17,9 @@ void PpuDrawLine(int line, uint32_t *frame);
 void PpuFrameToScreen(int frameX, int frameY, int *x, int *y);
 
 uint16_t PcMouseRunFrame(uint16_t keys);
+// Keeps the mouse from moving cursors until it is used again.
+void PcMouseRest(void);
+void PcTypingRunFrame(void);
 
 extern int gPcFrameW; // size of the frame being drawn
 extern int gPcFrameH;

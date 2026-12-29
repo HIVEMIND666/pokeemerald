@@ -171,6 +171,7 @@ struct NamingScreenData
     u8 cursorSpriteId;
     u8 swapBtnFrameSpriteId;
     u8 keyRepeatStartDelayCopy;
+    bool8 enterPicksKey; // the d-pad moved the cursor since the last typed key
     const struct NamingScreenTemplate *template;
     u8 templateNum;
     u8 *destBuffer;
@@ -367,6 +368,7 @@ static void CreateBackOkSprites(void);
 static void CreateTextEntrySprites(void);
 static void CreateInputTargetIcon(void);
 static u8 HandleKeyboardEvent(void);
+static bool8 HandleTypedChar(void);
 static u8 SwapKeyboardPage(void);
 static u8 GetInputEvent(void);
 static void SetInputState(u8);
@@ -384,6 +386,7 @@ static void NamingScreen_Dummy(u8, u8);
 static void DrawTextEntry(void);
 static void PrintKeyboardKeys(u8, u8);
 static void DrawKeyboardPageOnDeck(void);
+static void ShowKeyboardPage(u8);
 static void PrintControls(void);
 static void CB2_NamingScreen(void);
 static void ResetVHBlank(void);
@@ -471,6 +474,7 @@ static void NamingScreen_Init(void)
     sNamingScreen->bg2Priority = BGCNT_PRIORITY(2);
     sNamingScreen->bgToReveal = 0;
     sNamingScreen->bgToHide = 1;
+    sNamingScreen->enterPicksKey = FALSE;
     sNamingScreen->template = sNamingScreenTemplates[sNamingScreen->templateNum];
     sNamingScreen->currentPage = sNamingScreen->template->initialPage;
     sNamingScreen->inputCharBaseXPos = (DISPLAY_WIDTH - sNamingScreen->template->maxChars * 8) / 2 + 6;
@@ -542,6 +546,9 @@ static void CreateNamingScreenTask(void)
 
 static void Task_NamingScreen(u8 taskId)
 {
+    if (sNamingScreen->state >= STATE_HANDLE_INPUT && sNamingScreen->state <= STATE_WAIT_PAGE_SWAP)
+        PcKeepTyping();
+
     switch (sNamingScreen->state)
     {
     case STATE_FADE_IN:
@@ -652,6 +659,8 @@ static bool8 MainState_WaitFadeIn(void)
 
 static bool8 MainState_HandleInput(void)
 {
+    if (sNamingScreen->state == STATE_HANDLE_INPUT && GetInputEvent() == INPUT_NONE && HandleTypedChar())
+        return FALSE;
     return HandleKeyboardEvent();
 }
 
@@ -1241,6 +1250,11 @@ static void CreatePageSwapButtonSprites(void)
     gSprites[buttonSpriteId].invisible = TRUE;
 }
 
+static void UpdatePageSwapButton(void)
+{
+    gSprites[sNamingScreen->swapBtnFrameSpriteId].sState = 0; // go to PageSwapSprite_Init
+}
+
 static void StartPageSwapButtonAnim(void)
 {
     struct Sprite *sprite = &gSprites[sNamingScreen->swapBtnFrameSpriteId];
@@ -1527,6 +1541,120 @@ static bool8 SwapKeyboardPage(void)
 }
 
 //--------------------------------------------------
+// Typing on a real keyboard
+//--------------------------------------------------
+
+static u8 TypedCharToGameChar(s32 c)
+{
+    if (c >= 'A' && c <= 'Z')
+        return CHAR_A + c - 'A';
+    if (c >= 'a' && c <= 'z')
+        return CHAR_a + c - 'a';
+    if (c >= '0' && c <= '9')
+        return CHAR_0 + c - '0';
+
+    switch (c)
+    {
+    case ' ':
+        return CHAR_SPACE;
+    case '.':
+        return CHAR_PERIOD;
+    case ',':
+        return CHAR_COMMA;
+    case '!':
+        return CHAR_EXCL_MARK;
+    case '?':
+        return CHAR_QUESTION_MARK;
+    case '/':
+        return CHAR_SLASH;
+    case '-':
+        return CHAR_HYPHEN;
+    case 0x27: // single quote
+        return CHAR_SGL_QUOTE_RIGHT;
+    case 0x22: // double quote
+    {
+        // Opens a quote, or closes the one that is open.
+        bool32 isOpen = FALSE;
+        s32 i;
+
+        for (i = 0; sNamingScreen->textBuffer[i] != EOS; i++)
+        {
+            if (sNamingScreen->textBuffer[i] == CHAR_DBL_QUOTE_LEFT)
+                isOpen = TRUE;
+            else if (sNamingScreen->textBuffer[i] == CHAR_DBL_QUOTE_RIGHT)
+                isOpen = FALSE;
+        }
+        return isOpen ? CHAR_DBL_QUOTE_RIGHT : CHAR_DBL_QUOTE_LEFT;
+    }
+    }
+    return EOS;
+}
+
+// Moves the cursor to the key for a character, on another page if needed.
+static bool8 MoveCursorToChar(u8 ch)
+{
+    s32 i, x, y;
+
+    // Start with the current page, because some characters are on several.
+    for (i = 0; i < KBPAGE_COUNT; i++)
+    {
+        u8 page = (sNamingScreen->currentPage + i) % KBPAGE_COUNT;
+        u8 keyboardId = sPageToKeyboardId[page];
+
+        for (y = 0; y < KBROW_COUNT; y++)
+        {
+            for (x = 0; x < sPageColumnCounts[keyboardId]; x++)
+            {
+                if (sKeyboardChars[keyboardId][y][x] == ch)
+                {
+                    if (i != 0)
+                        ShowKeyboardPage(page);
+                    SetCursorPos(x, y);
+                    return TRUE;
+                }
+            }
+        }
+    }
+    return FALSE;
+}
+
+// The cursor follows the typed keys. Returns FALSE if nothing was typed.
+static bool8 HandleTypedChar(void)
+{
+    s32 typed = PcGetTypedChar();
+    u8 role = GetKeyRoleAtCursorPos();
+    u8 ch;
+
+    if (typed == 0)
+        return FALSE;
+
+    if (typed == '\r')
+    {
+        // Enter goes to the OK button and then presses it. After the d-pad moved
+        // the cursor, it presses the key that was picked instead.
+        if (role == KEY_ROLE_OK || sNamingScreen->enterPicksKey)
+            sKeyboardKeyHandlers[role](INPUT_A_BUTTON);
+        else
+            MoveCursorToOKButton();
+        return TRUE;
+    }
+
+    sNamingScreen->enterPicksKey = FALSE;
+    if (typed == '\b')
+    {
+        SetCursorPos(GetCurrentPageColumnCount(), BUTTON_BACK);
+        KeyboardKeyHandler_Backspace(INPUT_A_BUTTON);
+        return TRUE;
+    }
+
+    // The A Button would replace the last character of a full name.
+    ch = TypedCharToGameChar(typed);
+    if (ch != EOS && sNamingScreen->textBuffer[sNamingScreen->template->maxChars - 1] == EOS && MoveCursorToChar(ch))
+        KeyboardKeyHandler_Character(INPUT_A_BUTTON);
+    return TRUE;
+}
+
+//--------------------------------------------------
 // Input handling
 //--------------------------------------------------
 
@@ -1668,6 +1796,9 @@ static void HandleDpadMovement(struct Task *task)
         input = INPUT_DPAD_LEFT;
     if (JOY_REPEAT(DPAD_RIGHT))
         input = INPUT_DPAD_RIGHT;
+
+    if (input != INPUT_NONE)
+        sNamingScreen->enterPicksKey = TRUE;
 
     // Get new cursor position
     prevCursorX = cursorX;
@@ -2024,6 +2155,22 @@ static void DrawKeyboardPageOnDeck(void)
     PrintKeyboardKeys(windowId, CurrentPageToNextKeyboardId());
     NamingScreen_Dummy(bg, CurrentPageToNextKeyboardId());
     CopyBgTilemapBufferToVram(bg_);
+}
+
+// Changes the page at once, without the animation, to keep up with typing.
+static void ShowKeyboardPage(u8 page)
+{
+    u8 bg = (GetGpuReg(REG_OFFSET_BG1CNT) & 3) > (GetGpuReg(REG_OFFSET_BG2CNT) & 3) ? 2 : 1;
+
+    // Draw it in front, as the page that follows the one before it.
+    sNamingScreen->currentPage = (page + KBPAGE_COUNT - 1) % KBPAGE_COUNT;
+    DrawBgTilemap(bg, sNextKeyboardPageTilemaps[sNamingScreen->currentPage]);
+    PrintKeyboardKeys(sNamingScreen->windows[bg == 1 ? WIN_KB_PAGE_1 : WIN_KB_PAGE_2], CurrentPageToNextKeyboardId());
+    CopyBgTilemapBufferToVram(bg);
+
+    sNamingScreen->currentPage = page;
+    DrawKeyboardPageOnDeck();
+    UpdatePageSwapButton();
 }
 
 static void PrintControls(void)

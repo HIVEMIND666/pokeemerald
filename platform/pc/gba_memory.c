@@ -200,6 +200,7 @@ void PcRunFrame(void)
     HostGetFrameSize(&gPcFrameW, &gPcFrameH);
     gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
     gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
+    PcTypingRunFrame();
     REG_KEYINPUT = KEYS_MASK & ~PcMouseRunFrame(HostGetKeys());
     sRunHeld = HostRunHeld();
 
