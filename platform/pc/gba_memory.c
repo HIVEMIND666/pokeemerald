@@ -158,9 +158,21 @@ static void RunLine(int line)
         RaiseInterrupt(INTR_INDEX_HBLANK, INTR_FLAG_HBLANK);
 }
 
+static int sVBlankPolls;
+static bool8 sInFrame;
+
+void PcPollVBlank(void)
+{
+    if (!sInFrame && ++sVBlankPolls >= 1000)
+        PcRunFrame();
+}
+
 void PcRunFrame(void)
 {
     int line;
+
+    sInFrame = TRUE;
+    sVBlankPolls = 0;
 
     // The game waits for VBlank, so it always calls this with the "beam" on
     // line 160, just after the previous VBlank interrupt.
@@ -186,4 +198,5 @@ void PcRunFrame(void)
         RaiseInterrupt(INTR_INDEX_VBLANK, INTR_FLAG_VBLANK);
 
     PcAudioRunFrame();
+    sInFrame = FALSE;
 }

@@ -169,7 +169,12 @@ s16 CheckForSpaceForDma3Request(s16 index)
         while (i < MAX_DMA_REQUESTS)
         {
             if (sDma3Requests[i].size != 0)
+            {
+#ifdef PC_PORT
+                PcPollVBlank();
+#endif
                 return -1;
+            }
             i++;
         }
         return 0;
@@ -177,7 +182,12 @@ s16 CheckForSpaceForDma3Request(s16 index)
     else  // check the specified request
     {
         if (sDma3Requests[index].size != 0)
+        {
+#ifdef PC_PORT
+            PcPollVBlank();
+#endif
             return -1;
+        }
         return 0;
     }
 }

@@ -9,4 +9,10 @@
 // audio, polls input and waits until it is time for the next frame.
 void PcRunFrame(void);
 
+// Called when the game finds that work done by the VBlank interrupt is still
+// pending. Some code, such as map loading, checks in a loop without waiting
+// for VBlank itself. After many checks in one frame, this runs a frame so
+// that such loops can finish.
+void PcPollVBlank(void);
+
 #endif // GUARD_PC_PORT_H
