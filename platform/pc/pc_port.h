@@ -29,6 +29,26 @@ int PcListResolutions(int *count);
 void PcGetResolution(int index, int *width, int *height);
 void PcSetResolution(int index);
 
+// The autosave, a second save file. PcStartAutosave makes it a copy of the save
+// memory and directs reads and writes to it, as does PcUseAutosave(TRUE), until
+// PcFinishAutosave, which puts it in its file, or PcUseAutosave(FALSE).
+// PcFinishAutosave can keep the file that was there under another name, and returns
+// FALSE if writing failed.
+void PcStartAutosave(void);
+int PcFinishAutosave(int keepOld);
+void PcUseAutosave(int use);
+// Whether some sectors are the same in the autosave and the save memory.
+int PcAutosaveHasSameSectors(int first, int count);
+void PcDeleteAutosave(void);
+// The player's choice to have autosaves or not, kept in pokeemerald.ini.
+int PcGetAutosave(void);
+void PcSetAutosave(int on);
+
+// Shows a small picture in the top right corner, over everything else, until it is
+// called again with NULL. Shows only the lowest rows, so that it can slide in.
+#define PC_NOTICE_TRANSPARENT 0x8000
+void PcSetNotice(const unsigned short *pixels, int width, int height, int rows);
+
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
 
