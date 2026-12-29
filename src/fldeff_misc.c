@@ -24,7 +24,7 @@
 #include "constants/songs.h"
 
 
-EWRAM_DATA struct MapPosition gPlayerFacingPosition = {0};
+struct MapPosition gPlayerFacingPosition = {0};
 
 static void Task_ComputerScreenOpenEffect(u8);
 static void Task_ComputerScreenCloseEffect(u8);

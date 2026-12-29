@@ -29,18 +29,18 @@ struct LoadedSaveData
 };
 
 // EWRAM DATA
-EWRAM_DATA struct SaveBlock2ASLR gSaveblock2 = {0};
-EWRAM_DATA struct SaveBlock1ASLR gSaveblock1 = {0};
-EWRAM_DATA struct PokemonStorageASLR gPokemonStorage = {0};
+struct SaveBlock2ASLR gSaveblock2 = {0};
+struct SaveBlock1ASLR gSaveblock1 = {0};
+struct PokemonStorageASLR gPokemonStorage = {0};
 
-EWRAM_DATA struct LoadedSaveData gLoadedSaveData = {0};
-EWRAM_DATA u32 gLastEncryptionKey = 0;
+struct LoadedSaveData gLoadedSaveData = {0};
+u32 gLastEncryptionKey = 0;
 
 // IWRAM common
-COMMON_DATA bool32 gFlashMemoryPresent = 0;
-COMMON_DATA struct SaveBlock1 *gSaveBlock1Ptr = NULL;
-COMMON_DATA struct SaveBlock2 *gSaveBlock2Ptr = NULL;
-COMMON_DATA struct PokemonStorage *gPokemonStoragePtr = NULL;
+bool32 gFlashMemoryPresent = 0;
+struct SaveBlock1 *gSaveBlock1Ptr = NULL;
+struct SaveBlock2 *gSaveBlock2Ptr = NULL;
+struct PokemonStorage *gPokemonStoragePtr = NULL;
 
 // code
 void CheckForFlashMemory(void)

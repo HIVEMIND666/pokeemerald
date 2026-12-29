@@ -334,31 +334,31 @@ enum {
 };
 
 // EWRAM vars.
-EWRAM_DATA struct ContestPokemon gContestMons[CONTESTANT_COUNT] = {0};
-EWRAM_DATA s16 gContestMonRound1Points[CONTESTANT_COUNT] = {0}; // "Round 1" points are based on condition
-EWRAM_DATA s16 gContestMonTotalPoints[CONTESTANT_COUNT] = {0}; // Round 1 points + Round 2 points
-EWRAM_DATA s16 gContestMonAppealPointTotals[CONTESTANT_COUNT] = {0};
-EWRAM_DATA s16 gContestMonRound2Points[CONTESTANT_COUNT] = {0}; // "Round 2" points are just appeal points * 2
-EWRAM_DATA u8 gContestFinalStandings[CONTESTANT_COUNT] = {0};
-EWRAM_DATA u8 gContestMonPartyIndex = 0;
-EWRAM_DATA u8 gContestPlayerMonIndex = 0;
-EWRAM_DATA u8 gContestantTurnOrder[CONTESTANT_COUNT] = {0};
-EWRAM_DATA u8 gLinkContestFlags = 0;
+struct ContestPokemon gContestMons[CONTESTANT_COUNT] = {0};
+s16 gContestMonRound1Points[CONTESTANT_COUNT] = {0}; // "Round 1" points are based on condition
+s16 gContestMonTotalPoints[CONTESTANT_COUNT] = {0}; // Round 1 points + Round 2 points
+s16 gContestMonAppealPointTotals[CONTESTANT_COUNT] = {0};
+s16 gContestMonRound2Points[CONTESTANT_COUNT] = {0}; // "Round 2" points are just appeal points * 2
+u8 gContestFinalStandings[CONTESTANT_COUNT] = {0};
+u8 gContestMonPartyIndex = 0;
+u8 gContestPlayerMonIndex = 0;
+u8 gContestantTurnOrder[CONTESTANT_COUNT] = {0};
+u8 gLinkContestFlags = 0;
 // Bit 0: Is a link contest
 // Bit 1: Link contest uses wireless adapter
-EWRAM_DATA u8 gContestLinkLeaderIndex = 0;
-EWRAM_DATA u16 gSpecialVar_ContestCategory = 0;
-EWRAM_DATA u16 gSpecialVar_ContestRank = 0;
-EWRAM_DATA u8 gNumLinkContestPlayers = 0;
-EWRAM_DATA u8 gHighestRibbonRank = 0;
-EWRAM_DATA struct ContestResources *gContestResources = NULL;
-static EWRAM_DATA u8 sContestBgCopyFlags = 0;
-EWRAM_DATA struct ContestWinner gCurContestWinner = {0};
-EWRAM_DATA bool8 gCurContestWinnerIsForArtist = 0;
-EWRAM_DATA u8 gCurContestWinnerSaveIdx = 0;
+u8 gContestLinkLeaderIndex = 0;
+u16 gSpecialVar_ContestCategory = 0;
+u16 gSpecialVar_ContestRank = 0;
+u8 gNumLinkContestPlayers = 0;
+u8 gHighestRibbonRank = 0;
+struct ContestResources *gContestResources = NULL;
+static u8 sContestBgCopyFlags = 0;
+struct ContestWinner gCurContestWinner = {0};
+bool8 gCurContestWinnerIsForArtist = 0;
+u8 gCurContestWinnerSaveIdx = 0;
 
 // IWRAM common vars.
-COMMON_DATA u32 gContestRngValue = 0;
+u32 gContestRngValue = 0;
 
 extern const u8 gText_LinkStandby4[];
 extern const u8 gText_BDot[];
@@ -1564,7 +1564,6 @@ static void Task_HandleMoveSelectInput(u8 taskId)
             numMoves++;
     }
 
-#ifdef PC_PORT
     s32 item = -1;
     s32 x, y;
 
@@ -1579,7 +1578,6 @@ static void Task_HandleMoveSelectInput(u8 taskId)
         PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[item]);
         PlaySE(SE_SELECT);
     }
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);

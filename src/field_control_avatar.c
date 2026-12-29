@@ -35,10 +35,10 @@
 #include "constants/songs.h"
 #include "constants/trainer_hill.h"
 
-static EWRAM_DATA u8 sWildEncounterImmunitySteps = 0;
-static EWRAM_DATA u16 sPrevMetatileBehavior = 0;
+static u8 sWildEncounterImmunitySteps = 0;
+static u16 sPrevMetatileBehavior = 0;
 
-COMMON_DATA u8 gSelectedObjectEvent = 0;
+u8 gSelectedObjectEvent = 0;
 
 static void GetPlayerPosition(struct MapPosition *);
 static void GetInFrontOfPlayerPosition(struct MapPosition *);
@@ -113,12 +113,10 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         }
     }
 
-#ifdef PC_PORT
     // A right click opens the menu, once the player has finished their step.
     if (PcMouseRightClicked(((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
                          && GetPlayerSpeed() != PLAYER_SPEED_FASTEST))
         input->pressedStartButton = TRUE;
-#endif
 
     if (forcedMove == FALSE)
     {

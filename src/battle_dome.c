@@ -159,10 +159,10 @@ static void BufferLastDomeWinnerName(void);
 static void InitRandomTourneyTreeResults(void);
 static void InitDomeTrainers(void);
 
-EWRAM_DATA u32 gPlayerPartyLostHP = 0; // never read
-static EWRAM_DATA u32 sPlayerPartyMaxHP = 0; // never read
-static EWRAM_DATA struct TourneyTreeInfoCard *sInfoCard = {0};
-static EWRAM_DATA u8 *sTilemapBuffer = NULL;
+u32 gPlayerPartyLostHP = 0; // never read
+static u32 sPlayerPartyMaxHP = 0; // never read
+static struct TourneyTreeInfoCard *sInfoCard = {0};
+static u8 *sTilemapBuffer = NULL;
 
 // Each move has an array of points for different move characteristics which contribute to a tourney trainers listed battle style (see sBattleStyleThresholds)
 // All move points are either 1 or 0, so theyre essentially flags saying whether or not the move has that characteristic
@@ -892,9 +892,7 @@ static const struct WindowTemplate sInfoCardWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 372,
     },
-    #ifdef UBFIX
     DUMMY_WIN_TEMPLATE,
-    #endif
 };
 
 static const struct ScanlineEffectParams sTourneyTreeScanlineEffectParams =

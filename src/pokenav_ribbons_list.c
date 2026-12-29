@@ -175,10 +175,8 @@ static u32 HandleRibbonsMonListInput_WaitListInit(struct Pokenav_RibbonsMonList 
 
 static u32 HandleRibbonsMonListInput(struct Pokenav_RibbonsMonList *list)
 {
-#ifdef PC_PORT
     if (PokenavList_FollowMouse())
         return RIBBONS_MON_LIST_FUNC_MOVE_UP;
-#endif
     if (JOY_REPEAT(DPAD_UP))
         return RIBBONS_MON_LIST_FUNC_MOVE_UP;
     if (JOY_REPEAT(DPAD_DOWN))

@@ -73,7 +73,7 @@ struct RayquazaScene
     u8 unused[12];
 };
 
-static EWRAM_DATA struct RayquazaScene *sRayScene = NULL;
+static struct RayquazaScene *sRayScene = NULL;
 
 static void CB2_InitRayquazaScene(void);
 static void CB2_RayquazaScene(void);

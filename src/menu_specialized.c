@@ -28,8 +28,8 @@
 
 extern const struct CompressedSpriteSheet gMonFrontPicTable[];
 
-EWRAM_DATA static u8 sMailboxWindowIds[MAILBOXWIN_COUNT] = {0};
-EWRAM_DATA static struct ListMenuItem *sMailboxList = NULL;
+static u8 sMailboxWindowIds[MAILBOXWIN_COUNT] = {0};
+static struct ListMenuItem *sMailboxList = NULL;
 
 static void MailboxMenu_MoveCursorFunc(s32, bool8, struct ListMenu *);
 static void ConditionGraph_CalcRightHalf(struct ConditionGraph *);

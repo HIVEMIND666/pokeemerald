@@ -25,13 +25,13 @@ struct ConnectionFlags
     u8 east:1;
 };
 
-EWRAM_DATA static u16 ALIGNED(4) sBackupMapData[MAX_MAP_DATA_SIZE] = {0};
-EWRAM_DATA struct MapHeader gMapHeader = {0};
-EWRAM_DATA struct Camera gCamera = {0};
-EWRAM_DATA static struct ConnectionFlags sMapConnectionFlags = {0};
-EWRAM_DATA static u32 UNUSED sFiller = 0; // without this, the next file won't align properly
+static u16 ALIGNED(4) sBackupMapData[MAX_MAP_DATA_SIZE] = {0};
+struct MapHeader gMapHeader = {0};
+struct Camera gCamera = {0};
+static struct ConnectionFlags sMapConnectionFlags = {0};
+static u32 UNUSED sFiller = 0; // without this, the next file won't align properly
 
-COMMON_DATA struct BackupMapLayout gBackupMapLayout = {0};
+struct BackupMapLayout gBackupMapLayout = {0};
 
 static const struct ConnectionFlags sDummyConnectionFlags = {0};
 
@@ -410,13 +410,8 @@ static bool32 SavedMapViewIsEmpty(void)
     u16 i;
     u32 marker = 0;
 
-#ifndef UBFIX
-    for (i = 0; i < sizeof(gSaveBlock1Ptr->mapView); i++)
-        marker |= gSaveBlock1Ptr->mapView[i];
-#else
     for (i = 0; i < ARRAY_COUNT(gSaveBlock1Ptr->mapView); i++)
         marker |= gSaveBlock1Ptr->mapView[i];
-#endif
 
 
     if (marker == 0)
@@ -638,10 +633,8 @@ static const struct MapConnection *GetIncomingConnection(u8 direction, s32 x, s3
     const struct MapConnection *connection;
     const struct MapConnections *connections = gMapHeader.connections;
 
-#ifdef UBFIX // UB: Multiple possible null dereferences
     if (connections == NULL || connections->connections == NULL)
         return NULL;
-#endif
     count = connections->count;
     connection = connections->connections;
     for (i = 0; i < count; i++, connection++)

@@ -4,7 +4,6 @@
 #include "gba/flash_internal.h"
 #include "agb_flash.h"
 #include "librfu.h"
-#include "libgcnmultiboot.h"
 #include "siirtc.h"
 #include "host.h"
 #include <stdio.h>
@@ -160,27 +159,6 @@ bool8 SiiRtcGetDateTime(struct SiiRtcInfo *rtc)
 u32 AgbRFU_checkID(u8 maxTries)
 {
     return 0; // no wireless adapter
-}
-
-void GameCubeMultiBoot_Main(struct GcmbStruct *pStruct)
-{
-}
-
-void GameCubeMultiBoot_ExecuteProgram(struct GcmbStruct *pStruct)
-{
-}
-
-void GameCubeMultiBoot_Init(struct GcmbStruct *pStruct)
-{
-    memset(pStruct, 0, sizeof(*pStruct));
-}
-
-void GameCubeMultiBoot_HandleSerialInterrupt(struct GcmbStruct *pStruct)
-{
-}
-
-void GameCubeMultiBoot_Quit(void)
-{
 }
 
 // Cartridge header fields the game reads back.

@@ -40,14 +40,14 @@ struct FloorTrainers
     u8 facilityClass[HILL_TRAINERS_PER_FLOOR];
 };
 
-static EWRAM_DATA struct {
+static struct {
     u8 floorId;
     struct TrainerHillChallenge challenge;
     struct TrainerHillFloor floors[NUM_TRAINER_HILL_FLOORS];
 } *sHillData = NULL;
 
-static EWRAM_DATA struct FloorTrainers *sFloorTrainers = NULL;
-EWRAM_DATA u32 *gTrainerHillVBlankCounter = NULL;
+static struct FloorTrainers *sFloorTrainers = NULL;
+u32 *gTrainerHillVBlankCounter = NULL;
 
 // This file's functions.
 static void TrainerHillStartChallenge(void);

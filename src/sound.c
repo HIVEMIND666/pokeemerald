@@ -14,8 +14,8 @@ struct Fanfare
     u16 duration;
 };
 
-EWRAM_DATA struct MusicPlayerInfo *gMPlay_PokemonCry = NULL;
-EWRAM_DATA u8 gPokemonCryBGMDuckingCounter = 0;
+struct MusicPlayerInfo *gMPlay_PokemonCry = NULL;
+u8 gPokemonCryBGMDuckingCounter = 0;
 
 static u16 sCurrentMapMusic;
 static u16 sNextMapMusic;
@@ -23,7 +23,7 @@ static u8 sMapMusicState;
 static u8 sMapMusicFadeInSpeed;
 static u16 sFanfareCounter;
 
-COMMON_DATA bool8 gDisableMusic = 0;
+bool8 gDisableMusic = 0;
 
 extern struct ToneData gCryTable[];
 extern struct ToneData gCryTable_Reverse[];

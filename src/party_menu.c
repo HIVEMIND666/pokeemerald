@@ -215,23 +215,23 @@ struct PartyMenuBox
 };
 
 // EWRAM vars
-static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
-EWRAM_DATA struct PartyMenu gPartyMenu = {0};
-static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
-static EWRAM_DATA u8 *sPartyBgGfxTilemap = NULL;
-static EWRAM_DATA u8 *sPartyBgTilemapBuffer = NULL;
-EWRAM_DATA bool8 gPartyMenuUseExitCallback = 0;
-EWRAM_DATA u8 gSelectedMonPartyId = 0;
-EWRAM_DATA MainCallback gPostMenuFieldCallback = NULL;
-static EWRAM_DATA u16 *sSlot1TilemapBuffer = 0; // for switching party slots
-static EWRAM_DATA u16 *sSlot2TilemapBuffer = 0; //
-EWRAM_DATA u8 gSelectedOrderFromParty[MAX_FRONTIER_PARTY_SIZE] = {0};
-static EWRAM_DATA u16 sPartyMenuItemId = 0;
-static EWRAM_DATA u16 sUnused = 0;
-EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are the current pos of Slot 1, 4-7 are Slot 2, and so on
+static struct PartyMenuInternal *sPartyMenuInternal = NULL;
+struct PartyMenu gPartyMenu = {0};
+static struct PartyMenuBox *sPartyMenuBoxes = NULL;
+static u8 *sPartyBgGfxTilemap = NULL;
+static u8 *sPartyBgTilemapBuffer = NULL;
+bool8 gPartyMenuUseExitCallback = 0;
+u8 gSelectedMonPartyId = 0;
+MainCallback gPostMenuFieldCallback = NULL;
+static u16 *sSlot1TilemapBuffer = 0; // for switching party slots
+static u16 *sSlot2TilemapBuffer = 0; //
+u8 gSelectedOrderFromParty[MAX_FRONTIER_PARTY_SIZE] = {0};
+static u16 sPartyMenuItemId = 0;
+static u16 sUnused = 0;
+u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are the current pos of Slot 1, 4-7 are Slot 2, and so on
 
 // IWRAM common
-COMMON_DATA void (*gItemUseCB)(u8, TaskFunc) = NULL;
+void (*gItemUseCB)(u8, TaskFunc) = NULL;
 
 static void ResetPartyMenu(void);
 static void CB2_InitPartyMenu(void);
@@ -1452,7 +1452,6 @@ static void Task_HandleCancelChooseMonYesNoInput(u8 taskId)
     }
 }
 
-#ifdef PC_PORT
 static void PartyMenuFollowMouse(s8 *slotPtr)
 {
     bool32 confirm = sPartyMenuInternal->chooseHalf;
@@ -1476,15 +1475,12 @@ static void PartyMenuFollowMouse(s8 *slotPtr)
         AnimatePartySlot(slot, 1);
     }
 }
-#endif
 
 static u16 PartyMenuButtonHandler(s8 *slotPtr)
 {
     s8 movementDir;
 
-#ifdef PC_PORT
     PartyMenuFollowMouse(slotPtr);
-#endif
     switch (gMain.newAndRepeatedKeys)
     {
     case DPAD_UP:

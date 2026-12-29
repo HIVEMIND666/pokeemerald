@@ -274,13 +274,13 @@ struct DodrioGame
     /*0x3308*/ struct DodrioGame_ScoreResults scoreResults[MAX_RFU_PLAYERS];
 }; // size = 0x3330
 
-EWRAM_DATA static struct DodrioGame *sGame = NULL;
-EWRAM_DATA static u16 *sDodrioSpriteIds[MAX_RFU_PLAYERS] = {NULL};
-EWRAM_DATA static u16 *sCloudSpriteIds[NUM_CLOUDS] = {NULL};
-EWRAM_DATA static u16 *sBerrySpriteIds[NUM_BERRY_COLUMNS] = {NULL};
-EWRAM_DATA static u16 *sBerryIconSpriteIds[NUM_BERRY_TYPES] = {NULL};
-EWRAM_DATA static struct StatusBar *sStatusBar = NULL;
-EWRAM_DATA static struct DodrioGame_Gfx *sGfx = NULL;
+static struct DodrioGame *sGame = NULL;
+static u16 *sDodrioSpriteIds[MAX_RFU_PLAYERS] = {NULL};
+static u16 *sCloudSpriteIds[NUM_CLOUDS] = {NULL};
+static u16 *sBerrySpriteIds[NUM_BERRY_COLUMNS] = {NULL};
+static u16 *sBerryIconSpriteIds[NUM_BERRY_TYPES] = {NULL};
+static struct StatusBar *sStatusBar = NULL;
+static struct DodrioGame_Gfx *sGfx = NULL;
 
 static bool32 sExitingGame;
 
@@ -1972,9 +1972,7 @@ static void HandlePickBerries(void)
                 sGame->inputState[playerIdPicked] = INPUTSTATE_ATE_BERRY;
                 sGame->berryEatenBy[column] = playerIdPicked;
                 sGame->players[playerIdPicked].comm.ateBerry = TRUE;
-#ifdef UBFIX
                 if (playerIdMissed != PLAYER_NONE)
-#endif
                     sGame->players[playerIdMissed].comm.missedBerry = TRUE; // UB: playerIdMissed can be PLAYER_NONE here, which is out of bounds
 
                 sGame->berriesEaten[playerIdPicked]++;
@@ -4266,11 +4264,7 @@ static void UNUSED UnusedSetSpritePos(u8 spriteId)
 
 // Gamefreak made a mistake there and goes out of bounds for the data array as it holds 8 elements
 // in turn overwriting sprite's subpriority and subsprites fields.
-#ifdef UBFIX
     #define sFrozen data[1]
-#else
-    #define sFrozen data[10]
-#endif // UBFIX
 
 static void SpriteCB_Cloud(struct Sprite *sprite)
 {

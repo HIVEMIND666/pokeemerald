@@ -155,10 +155,10 @@ struct FrontierMapData
     u8 tilemapBuff2[BG_SCREEN_SIZE * 2];
 };
 
-static EWRAM_DATA struct FrontierPassData *sPassData = NULL;
-static EWRAM_DATA struct FrontierPassGfx *sPassGfx = NULL;
-static EWRAM_DATA struct FrontierMapData *sMapData = NULL;
-static EWRAM_DATA struct FrontierPassSaved sSavedPassData = {0};
+static struct FrontierPassData *sPassData = NULL;
+static struct FrontierPassGfx *sPassGfx = NULL;
+static struct FrontierMapData *sMapData = NULL;
+static struct FrontierPassSaved sSavedPassData = {0};
 
 static u32 AllocateFrontierPassData(MainCallback callback);
 static void ShowFrontierMap(MainCallback callback);

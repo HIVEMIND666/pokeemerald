@@ -80,11 +80,11 @@ struct CreditsEntry
     const u8 *text;
 };
 
-static EWRAM_DATA s16 UNUSED sUnkVar = 0; // Never read, only set to 0
-static EWRAM_DATA u16 sSavedTaskId = 0;
-EWRAM_DATA bool8 gHasHallOfFameRecords = 0;
-static EWRAM_DATA bool8 sUsedSpeedUp = 0; // Never read
-static EWRAM_DATA struct CreditsData *sCreditsData = {0};
+static s16 UNUSED sUnkVar = 0; // Never read, only set to 0
+static u16 sSavedTaskId = 0;
+bool8 gHasHallOfFameRecords = 0;
+static bool8 sUsedSpeedUp = 0; // Never read
+static struct CreditsData *sCreditsData = {0};
 
 static const u16 sCredits_Pal[] = INCGFX_U16("graphics/credits/credits.pal", ".gbapal");
 static const u32 sCreditsCopyrightEnd_Gfx[] = INCGFX_U32("graphics/credits/the_end_copyright.png", ".4bpp.lz");

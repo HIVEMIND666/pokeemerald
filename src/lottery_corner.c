@@ -8,8 +8,8 @@
 #include "text.h"
 #include "pokemon_storage_system.h"
 
-static EWRAM_DATA u16 sWinNumberDigit = 0;
-static EWRAM_DATA u16 sOtIdDigit = 0;
+static u16 sWinNumberDigit = 0;
+static u16 sOtIdDigit = 0;
 
 static const u16 sLotteryPrizes[] =
 {

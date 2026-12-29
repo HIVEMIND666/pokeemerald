@@ -274,24 +274,23 @@ static struct AffineAnimState sAffineAnimStates[OAM_MATRIX_COUNT];
 static u16 sSpritePaletteTags[16];
 
 // iwram common
-COMMON_DATA u32 gOamMatrixAllocBitmap = 0;
-COMMON_DATA u8 gReservedSpritePaletteCount = 0;
+u32 gOamMatrixAllocBitmap = 0;
+u8 gReservedSpritePaletteCount = 0;
 
-EWRAM_DATA struct Sprite gSprites[MAX_SPRITES + 1] = {0};
-EWRAM_DATA static u16 sSpritePriorities[MAX_SPRITES] = {0};
-EWRAM_DATA static u8 sSpriteOrder[MAX_SPRITES] = {0};
-EWRAM_DATA static bool8 sShouldProcessSpriteCopyRequests = 0;
-EWRAM_DATA static u8 sSpriteCopyRequestCount = 0;
-EWRAM_DATA static struct SpriteCopyRequest sSpriteCopyRequests[MAX_SPRITE_COPY_REQUESTS] = {0};
-EWRAM_DATA u8 gOamLimit = 0;
-EWRAM_DATA u16 gReservedSpriteTileCount = 0;
-EWRAM_DATA static u8 sSpriteTileAllocBitmap[128] = {0};
-EWRAM_DATA s16 gSpriteCoordOffsetX = 0;
-EWRAM_DATA s16 gSpriteCoordOffsetY = 0;
-EWRAM_DATA struct OamMatrix gOamMatrices[OAM_MATRIX_COUNT] = {0};
-EWRAM_DATA bool8 gAffineAnimsDisabled = FALSE;
+struct Sprite gSprites[MAX_SPRITES + 1] = {0};
+static u16 sSpritePriorities[MAX_SPRITES] = {0};
+static u8 sSpriteOrder[MAX_SPRITES] = {0};
+static bool8 sShouldProcessSpriteCopyRequests = 0;
+static u8 sSpriteCopyRequestCount = 0;
+static struct SpriteCopyRequest sSpriteCopyRequests[MAX_SPRITE_COPY_REQUESTS] = {0};
+u8 gOamLimit = 0;
+u16 gReservedSpriteTileCount = 0;
+static u8 sSpriteTileAllocBitmap[128] = {0};
+s16 gSpriteCoordOffsetX = 0;
+s16 gSpriteCoordOffsetY = 0;
+struct OamMatrix gOamMatrices[OAM_MATRIX_COUNT] = {0};
+bool8 gAffineAnimsDisabled = FALSE;
 
-#ifdef PC_PORT
 enum { SPRITE_KIND_AUTO, SPRITE_KIND_WORLD, SPRITE_KIND_WEATHER };
 
 // OAM coordinates are too small for a view larger than the GBA's screen, so
@@ -345,7 +344,6 @@ static void SetOamViews(u8 spriteId, u8 start, u8 end)
         view->y = sPcSpriteY[spriteId] + (s8)(gMain.oamBuffer[start].y - sprite->oam.y);
     }
 }
-#endif
 
 void ResetSpriteData(void)
 {
@@ -410,7 +408,6 @@ void UpdateOamCoords(void)
                 sprite->oam.x = sprite->x + sprite->x2 + sprite->centerToCornerVecX;
                 sprite->oam.y = sprite->y + sprite->y2 + sprite->centerToCornerVecY;
             }
-#ifdef PC_PORT
             sPcSpriteX[i] = sprite->x + sprite->x2 + sprite->centerToCornerVecX;
             sPcSpriteY[i] = sprite->y + sprite->y2 + sprite->centerToCornerVecY;
             if (sprite->coordOffsetEnabled)
@@ -418,7 +415,6 @@ void UpdateOamCoords(void)
                 sPcSpriteX[i] += gSpriteCoordOffsetX;
                 sPcSpriteY[i] += gSpriteCoordOffsetY;
             }
-#endif
         }
     }
 }
@@ -434,7 +430,6 @@ void BuildSpritePriorities(void)
     }
 }
 
-#ifdef PC_PORT
 static s32 GetSpriteSortY(u8 spriteId)
 {
     const struct Sprite *sprite = &gSprites[spriteId];
@@ -478,100 +473,6 @@ void SortSprites(void)
         sSpriteOrder[j] = id;
     }
 }
-#else
-void SortSprites(void)
-{
-    u8 i;
-    for (i = 1; i < MAX_SPRITES; i++)
-    {
-        u8 j = i;
-        struct Sprite *sprite1 = &gSprites[sSpriteOrder[i - 1]];
-        struct Sprite *sprite2 = &gSprites[sSpriteOrder[i]];
-        u16 sprite1Priority = sSpritePriorities[sSpriteOrder[i - 1]];
-        u16 sprite2Priority = sSpritePriorities[sSpriteOrder[i]];
-        s16 sprite1Y = sprite1->oam.y;
-        s16 sprite2Y = sprite2->oam.y;
-
-        if (sprite1Y >= DISPLAY_HEIGHT)
-            sprite1Y = sprite1Y - 256;
-
-        if (sprite2Y >= DISPLAY_HEIGHT)
-            sprite2Y = sprite2Y - 256;
-
-        if (sprite1->oam.affineMode == ST_OAM_AFFINE_DOUBLE
-         && sprite1->oam.size == ST_OAM_SIZE_3)
-        {
-            if (sprite1->oam.shape == ST_OAM_SQUARE || sprite1->oam.shape == ST_OAM_V_RECTANGLE)
-            {
-                if (sprite1Y > 128)
-                    sprite1Y = sprite1Y - 256;
-            }
-        }
-
-        if (sprite2->oam.affineMode == ST_OAM_AFFINE_DOUBLE
-         && sprite2->oam.size == ST_OAM_SIZE_3)
-        {
-            if (sprite2->oam.shape == ST_OAM_SQUARE || sprite2->oam.shape == ST_OAM_V_RECTANGLE)
-            {
-                if (sprite2Y > 128)
-                    sprite2Y = sprite2Y - 256;
-            }
-        }
-
-        while (j > 0
-            && ((sprite1Priority > sprite2Priority)
-             || (sprite1Priority == sprite2Priority && sprite1Y < sprite2Y)))
-        {
-            u8 temp = sSpriteOrder[j];
-            sSpriteOrder[j] = sSpriteOrder[j - 1];
-            sSpriteOrder[j - 1] = temp;
-
-            // UB: If j equals 1, then j-- makes j equal 0.
-            // Then, sSpriteOrder[-1] gets accessed below.
-            // Although this doesn't result in a bug in the ROM,
-            // the behavior is undefined.
-            j--;
-#ifdef UBFIX
-            if (j == 0)
-                break;
-#endif
-
-            sprite1 = &gSprites[sSpriteOrder[j - 1]];
-            sprite2 = &gSprites[sSpriteOrder[j]];
-            sprite1Priority = sSpritePriorities[sSpriteOrder[j - 1]];
-            sprite2Priority = sSpritePriorities[sSpriteOrder[j]];
-            sprite1Y = sprite1->oam.y;
-            sprite2Y = sprite2->oam.y;
-
-            if (sprite1Y >= DISPLAY_HEIGHT)
-                sprite1Y = sprite1Y - 256;
-
-            if (sprite2Y >= DISPLAY_HEIGHT)
-                sprite2Y = sprite2Y - 256;
-
-            if (sprite1->oam.affineMode == ST_OAM_AFFINE_DOUBLE
-             && sprite1->oam.size == ST_OAM_SIZE_3)
-            {
-                if (sprite1->oam.shape == ST_OAM_SQUARE || sprite1->oam.shape == ST_OAM_V_RECTANGLE)
-                {
-                    if (sprite1Y > 128)
-                        sprite1Y = sprite1Y - 256;
-                }
-            }
-
-            if (sprite2->oam.affineMode == ST_OAM_AFFINE_DOUBLE
-             && sprite2->oam.size == ST_OAM_SIZE_3)
-            {
-                if (sprite2->oam.shape == ST_OAM_SQUARE || sprite2->oam.shape == ST_OAM_V_RECTANGLE)
-                {
-                    if (sprite2Y > 128)
-                        sprite2Y = sprite2Y - 256;
-                }
-            }
-        }
-    }
-}
-#endif
 
 void CopyMatricesToOamBuffer(void)
 {
@@ -594,27 +495,20 @@ void AddSpritesToOamBuffer(void)
     while (i < MAX_SPRITES)
     {
         struct Sprite *sprite = &gSprites[sSpriteOrder[i]];
-#ifdef PC_PORT
         u8 start = oamIndex;
         bool8 full = sprite->inUse && !sprite->invisible && AddSpriteToOamBuffer(sprite, &oamIndex);
 
         SetOamViews(sSpriteOrder[i], start, oamIndex);
         if (full)
             return;
-#else
-        if (sprite->inUse && !sprite->invisible && AddSpriteToOamBuffer(sprite, &oamIndex))
-            return;
-#endif
         i++;
     }
 
     while (oamIndex < gOamLimit)
     {
         gMain.oamBuffer[oamIndex] = gDummyOamData;
-#ifdef PC_PORT
         sPcOamViewBuffer[oamIndex].isWorld = FALSE;
         sPcOamViewBuffer[oamIndex].isWeather = FALSE;
-#endif
         oamIndex++;
     }
 }
@@ -756,10 +650,8 @@ void ResetOamRange(u8 start, u8 end)
     for (i = start; i < end; i++)
     {
         gMain.oamBuffer[i] = *(struct OamData *)&gDummyOamData;
-#ifdef PC_PORT
         sPcOamViewBuffer[i].isWorld = FALSE;
         sPcOamViewBuffer[i].isWeather = FALSE;
-#endif
     }
 }
 
@@ -768,9 +660,7 @@ void LoadOam(void)
     if (!gMain.oamLoadDisabled)
     {
         CpuCopy32(gMain.oamBuffer, (void *)OAM, sizeof(gMain.oamBuffer));
-#ifdef PC_PORT
         memcpy(gPcOamView, sPcOamViewBuffer, sizeof(gPcOamView));
-#endif
     }
 }
 
@@ -813,9 +703,7 @@ void SetOamMatrix(u8 matrixNum, u16 a, u16 b, u16 c, u16 d)
 void ResetSprite(struct Sprite *sprite)
 {
     *sprite = sDummySprite;
-#ifdef PC_PORT
     sPcSpriteKinds[sprite - gSprites] = SPRITE_KIND_AUTO;
-#endif
 }
 
 void CalcCenterToCornerVec(struct Sprite *sprite, u8 shape, u8 size, u8 affineMode)
@@ -993,10 +881,8 @@ void ResetAllSprites(void)
 void FreeSpriteTiles(struct Sprite *sprite)
 {
 // UB: template pointer may point to freed temporary storage
-#ifdef UBFIX
     if (!sprite || !sprite->template)
         return;
-#endif
 
     if (sprite->template->tileTag != TAG_NONE)
         FreeSpriteTilesByTag(sprite->template->tileTag);
@@ -1005,10 +891,8 @@ void FreeSpriteTiles(struct Sprite *sprite)
 void FreeSpritePalette(struct Sprite *sprite)
 {
 // UB: template pointer may point to freed temporary storage
-#ifdef UBFIX
     if (!sprite || !sprite->template)
         return;
-#endif
 
     FreeSpritePaletteByTag(sprite->template->paletteTag);
 }

@@ -285,7 +285,7 @@ static const union AnimCmd *const sAnims_MarkingCombo[] =
     sAnim_MarkingCombo_AllOn,
 };
 
-static EWRAM_DATA struct MonMarkingsMenu *sMenu = NULL;
+static struct MonMarkingsMenu *sMenu = NULL;
 
 void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr)
 {
@@ -394,7 +394,6 @@ bool8 HandleMonMarkingsMenuInput(void)
 {
     u16 i;
 
-#ifdef PC_PORT
     s32 item = -1;
     s32 x, y;
     s32 left = sMenu->cursorSprite->x - 12;
@@ -408,7 +407,6 @@ bool8 HandleMonMarkingsMenuInput(void)
         PlaySE(SE_SELECT);
         sMenu->cursorPos = item;
     }
-#endif
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);

@@ -1,149 +1,65 @@
-# GBA rom header
-TITLE       := POKEMON EMER
-GAME_CODE   := BPEE
-MAKER_CODE  := 01
-REVISION    := 0
-MODERN      ?= 0
-KEEP_TEMPS  ?= 0
+# Builds the game for Windows. "make headless" builds a Linux program without a
+# window instead, for tests. See README.md and platform/pc/README.md.
+#
+# Both are 32-bit because the game stores pointers in 32-bit fields.
 
-# `File name`.gba ('_modern' will be appended to the modern builds)
 FILE_NAME := pokeemerald
 BUILD_DIR := build
+PC_DIR := platform/pc
 
-# Builds the ROM using a modern compiler
-MODERN      ?= 0
-# Compares the ROM to a checksum of the original - only makes sense using when non-modern
-COMPARE     ?= 0
-
-ifeq (modern,$(MAKECMDGOALS))
-  MODERN := 1
-endif
-ifeq (compare,$(MAKECMDGOALS))
-  COMPARE := 1
-endif
-
-# Native PC builds (see platform/pc/README.md)
-PC_TARGET := 0
-ifeq (pc,$(MAKECMDGOALS))
-  PC_TARGET := win32
-endif
-ifeq (pc-headless,$(MAKECMDGOALS))
-  PC_TARGET := headless
-endif
-ifneq ($(PC_TARGET),0)
-  MODERN := 1
-endif
-
-# Default make rule
-all: rom
-
-# Toolchain selection
-TOOLCHAIN := $(DEVKITARM)
-# don't use dkP's base_tools anymore
-# because the redefinition of $(CC) conflicts
-# with when we want to use $(CC) to preprocess files
-# thus, manually create the variables for the bin
-# files, or use arm-none-eabi binaries on the system
-# if dkP is not installed on this system
-ifneq (,$(TOOLCHAIN))
-  ifneq ($(wildcard $(TOOLCHAIN)/bin),)
-    export PATH := $(TOOLCHAIN)/bin:$(PATH)
-  endif
-endif
-
-PREFIX := arm-none-eabi-
-OBJCOPY := $(PREFIX)objcopy
-OBJDUMP := $(PREFIX)objdump
-AS := $(PREFIX)as
-LD := $(PREFIX)ld
+all: game
+headless: game
 
 EXE :=
 ifeq ($(OS),Windows_NT)
   EXE := .exe
 endif
 
-# use arm-none-eabi-cpp for macOS
-# as macOS's default compiler is clang
-# and clang's preprocessor will warn on \u
-# when preprocessing asm files, expecting a unicode literal
-# we can't unconditionally use arm-none-eabi-cpp
-# as installations which install binutils-arm-none-eabi
-# don't come with it
-ifneq ($(MODERN),1)
-  ifeq ($(shell uname -s),Darwin)
-    CPP := $(PREFIX)cpp
-  else
-    CPP := $(CC) -E
-  endif
+ifeq (headless,$(filter headless,$(MAKECMDGOALS)))
+  OBJ_DIR := $(BUILD_DIR)/headless
+  TARGET_CC := $(CC) -m32
+  TARGET_AS := as --32 --divide
+  FIX_ASM := true
+  GAME := $(BUILD_DIR)/$(FILE_NAME)-headless
+  LDFLAGS := -no-pie -rdynamic -z noexecstack
+  LIBS := -lm
+  HOST := host_headless
 else
-  CPP := $(PREFIX)cpp
+  PREFIX ?= i686-w64-mingw32-
+  OBJ_DIR := $(BUILD_DIR)/windows
+  TARGET_CC := $(PREFIX)gcc
+  TARGET_AS := $(PREFIX)as
+  # C symbols get a leading underscore on 32-bit Windows
+  FIX_ASM = $(PREFIX)objcopy --prefix-symbols=_ $@
+  GAME := $(FILE_NAME).exe
+  LDFLAGS := -static -mwindows
+  LIBS := -lgdi32 -lwinmm -lm
+  HOST := host_win32
 endif
 
-ROM_NAME := $(FILE_NAME).gba
-OBJ_DIR_NAME := $(BUILD_DIR)/emerald
-MODERN_ROM_NAME := $(FILE_NAME)_modern.gba
-MODERN_OBJ_DIR_NAME := $(BUILD_DIR)/modern
 ASSETS_DIR_NAME := $(BUILD_DIR)/assets
-
-ELF_NAME := $(ROM_NAME:.gba=.elf)
-MAP_NAME := $(ROM_NAME:.gba=.map)
-MODERN_ELF_NAME := $(MODERN_ROM_NAME:.gba=.elf)
-MODERN_MAP_NAME := $(MODERN_ROM_NAME:.gba=.map)
-
-# Pick our active variables
-ifeq ($(MODERN),0)
-  ROM := $(ROM_NAME)
-  OBJ_DIR := $(OBJ_DIR_NAME)
-else
-  ROM := $(MODERN_ROM_NAME)
-  OBJ_DIR := $(MODERN_OBJ_DIR_NAME)
-endif
-ELF := $(ROM:.gba=.elf)
-MAP := $(ROM:.gba=.map)
-SYM := $(ROM:.gba=.sym)
 
 # Commonly used directories
 C_SUBDIR = src
-ASM_SUBDIR = asm
 DATA_SRC_SUBDIR = src/data
 DATA_ASM_SUBDIR = data
 MID_SUBDIR = sound/songs/midi
 
 C_BUILDDIR = $(OBJ_DIR)/$(C_SUBDIR)
-ASM_BUILDDIR = $(OBJ_DIR)/$(ASM_SUBDIR)
+PC_BUILDDIR = $(OBJ_DIR)/$(PC_DIR)
 DATA_ASM_BUILDDIR = $(OBJ_DIR)/$(DATA_ASM_SUBDIR)
 MID_BUILDDIR = $(OBJ_DIR)/$(MID_SUBDIR)
 
 SHELL := bash -o pipefail
 
-# Set flags for tools
-ASFLAGS := -mcpu=arm7tdmi --defsym MODERN=$(MODERN)
-
-INCLUDE_DIRS := include
-INCLUDE_CPP_ARGS := $(INCLUDE_DIRS:%=-iquote %)
-INCLUDE_SCANINC_ARGS := $(INCLUDE_DIRS:%=-I %)
-
-O_LEVEL ?= 2
-CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=$(MODERN)
-ifeq ($(MODERN),0)
-  CPPFLAGS += -I tools/agbcc/include -I tools/agbcc -nostdinc -undef -std=gnu89
-  CC1 := tools/agbcc/bin/agbcc$(EXE)
-  override CFLAGS += -mthumb-interwork -Wimplicit -Wparentheses -Werror -O$(O_LEVEL) -fhex-asm -g
-  LIBPATH := -L ../../tools/agbcc/lib
-  LIB := $(LIBPATH) -lgcc -lc -L../../libagbsyscall -lagbsyscall
-else
-  # Note: The makefile must be set up to not call these if modern == 0
-  MODERNCC := $(PREFIX)gcc
-  PATH_MODERNCC := PATH="$(PATH)" $(MODERNCC)
-  CC1 := $(shell $(PATH_MODERNCC) --print-prog-name=cc1) -quiet
-  override CFLAGS += -mthumb -mthumb-interwork -O$(O_LEVEL) -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -fno-toplevel-reorder -Wno-pointer-to-int-cast
-  LIBPATH := -L "$(dir $(shell $(PATH_MODERNCC) -mthumb -print-file-name=libgcc.a))" -L "$(dir $(shell $(PATH_MODERNCC) -mthumb -print-file-name=libnosys.a))" -L "$(dir $(shell $(PATH_MODERNCC) -mthumb -print-file-name=libc.a))"
-  LIB := $(LIBPATH) -lc -lnosys -lgcc -L../../libagbsyscall -lagbsyscall
-endif
-# Enable debug info if set
-ifeq ($(DINFO),1)
-  override CFLAGS += -g
-endif
+# -fwrapv, -fno-strict-aliasing, -fno-delete-null-pointer-checks: the game
+#   relies on behavior that the C standard leaves undefined.
+# -funsigned-char and -mno-ms-bitfields: match the data layout the game expects,
+#   which is the GBA's.
+CPPFLAGS := -iquote include -iquote $(PC_DIR) -Wno-trigraphs
+CFLAGS := -O2 -g -std=gnu17 -funsigned-char -mno-ms-bitfields -fwrapv \
+  -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-common -fno-pie -fno-toplevel-reorder -msse2 -mfpmath=sse \
+  -w $(EXTRA_CFLAGS)
 
 # Variable filled out in other make files
 AUTO_GEN_TARGETS :=
@@ -154,13 +70,13 @@ WAV2AGB   := $(TOOLS_DIR)/wav2agb/wav2agb$(EXE)
 MID       := $(TOOLS_DIR)/mid2agb/mid2agb$(EXE)
 SCANINC   := $(TOOLS_DIR)/scaninc/scaninc$(EXE)
 PREPROC   := $(TOOLS_DIR)/preproc/preproc$(EXE)
-RAMSCRGEN := $(TOOLS_DIR)/ramscrgen/ramscrgen$(EXE)
-FIX       := $(TOOLS_DIR)/gbafix/gbafix$(EXE)
 MAPJSON   := $(TOOLS_DIR)/mapjson/mapjson$(EXE)
 JSONPROC  := $(TOOLS_DIR)/jsonproc/jsonproc$(EXE)
+ALIGN     := python3 $(PC_DIR)/align_structs.py
+CONVERT_ASM := python3 $(PC_DIR)/convert_asm.py
 
-PERL := perl
-SHA1 := $(shell { command -v sha1sum || command -v shasum; } 2>/dev/null) -c
+ASSEMBLE_DATA = $(PREPROC) $< charmap.txt | $(TARGET_CC) -E -x assembler-with-cpp -I include - \
+  | $(PREPROC) -ie $< charmap.txt | $(CONVERT_ASM) | $(TARGET_AS) -o $@ && $(FIX_ASM)
 
 MAKEFLAGS += --no-print-directory
 
@@ -171,12 +87,8 @@ MAKEFLAGS += --no-print-directory
 # Delete files that weren't built properly
 .DELETE_ON_ERROR:
 
-ifneq ($(PC_TARGET),0)
-  include platform/pc/pc.mk
-endif
-
-RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidynonmodern generated clean-generated
-.PHONY: all rom modern compare
+RULES_NO_SCAN += clean clean-assets tidy generated clean-generated
+.PHONY: all game headless
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -210,18 +122,8 @@ ifeq ($(SETUP_PREREQS),1)
 endif
 
 # Collect sources
-C_SRCS_IN := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
-C_SRCS := $(foreach src,$(C_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
-C_ASM_SRCS := $(wildcard $(C_SUBDIR)/*.s $(C_SUBDIR)/*/*.s $(C_SUBDIR)/*/*/*.s)
-ifneq ($(PC_TARGET),0)
-  C_SRCS := $(filter-out $(PC_REPLACED_SRCS),$(C_SRCS))
-  C_ASM_SRCS :=
-endif
+C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
-C_ASM_OBJS := $(patsubst $(C_SUBDIR)/%.s,$(C_BUILDDIR)/%.o,$(C_ASM_SRCS))
-
-ASM_SRCS := $(wildcard $(ASM_SUBDIR)/*.s)
-ASM_OBJS := $(patsubst $(ASM_SUBDIR)/%.s,$(ASM_BUILDDIR)/%.o,$(ASM_SRCS))
 
 DATA_ASM_SRCS := $(wildcard $(DATA_ASM_SUBDIR)/*.s)
 DATA_ASM_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(DATA_ASM_BUILDDIR)/%.o,$(DATA_ASM_SRCS))
@@ -229,31 +131,26 @@ DATA_ASM_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(DATA_ASM_BUILDDIR)/%.o,$(DA
 MID_SRCS := $(wildcard $(MID_SUBDIR)/*.mid)
 MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 
-OBJS     := $(C_OBJS) $(C_ASM_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS)
-OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
+# The rest of "the GBA": its variables are reset by a soft reset, like the game's.
+PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o mouse.o field_view.o resolutions.o \
+  gba_audio.o m4a_engine.o game_devices.o)
+# The program around it, which keeps running through a soft reset.
+PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o $(HOST).o)
 
-SUBDIRS  := $(sort $(dir $(OBJS)))
-$(shell mkdir -p $(SUBDIRS))
+# The order matters: see PcGameMain in gba_bios.c.
+OBJS := $(PC_BUILDDIR)/data_start.o $(C_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS) $(PC_GAME_OBJS) \
+  $(PC_BUILDDIR)/data_end.o $(PC_HOST_OBJS)
 
-ifneq ($(PC_TARGET),0)
-pc pc-headless: $(PC_EXE)
-endif
-.PHONY: pc pc-headless
+$(shell mkdir -p $(sort $(dir $(OBJS))))
 
-# Pretend rules that are actually flags defer to `make all`
-modern: all
-compare: all
+game: $(GAME)
 
-# Other rules
-rom: $(ROM)
-ifeq ($(COMPARE),1)
-	@$(SHA1) rom.sha1
-endif
-
-syms: $(SYM)
+$(GAME): $(OBJS)
+	@echo "$(TARGET_CC) $(LDFLAGS) -o $@ <objs>"
+	$(file >$(OBJ_DIR)/objs.txt,$(OBJS))
+	@$(TARGET_CC) $(LDFLAGS) -o $@ @$(OBJ_DIR)/objs.txt $(LIBS)
 
 clean: tidy clean-tools clean-generated clean-assets
-	@$(MAKE) clean -C libagbsyscall
 
 clean-assets:
 	rm -rf $(ASSETS_DIR_NAME)
@@ -264,15 +161,9 @@ clean-assets:
 	find . \( -iname '*.1bpp' -o -iname '*.4bpp' -o -iname '*.8bpp' -o -iname '*.gbapal' -o -iname '*.lz' -o -iname '*.rl' -o -iname '*.latfont' -o -iname '*.hwjpnfont' -o -iname '*.fwjpnfont' \) -exec rm {} +
 	find $(DATA_ASM_SUBDIR)/maps \( -iname 'connections.inc' -o -iname 'events.inc' -o -iname 'header.inc' \) -exec rm {} +
 
-tidy: tidynonmodern tidymodern
-
-tidynonmodern:
-	rm -f $(ROM_NAME) $(ELF_NAME) $(MAP_NAME)
-	rm -rf $(OBJ_DIR_NAME)
-
-tidymodern:
-	rm -f $(MODERN_ROM_NAME) $(MODERN_ELF_NAME) $(MODERN_MAP_NAME)
-	rm -rf $(MODERN_OBJ_DIR_NAME)
+tidy:
+	rm -f $(FILE_NAME).exe $(BUILD_DIR)/$(FILE_NAME)-headless
+	rm -rf $(BUILD_DIR)/windows $(BUILD_DIR)/headless
 
 # Other rules
 include graphics_file_rules.mk
@@ -303,123 +194,33 @@ clean-generated:
 	@rm -f $(AUTO_GEN_TARGETS)
 	@echo "rm -f <AUTO_GEN_TARGETS>"
 
-ifeq ($(MODERN),0)
-$(C_BUILDDIR)/libc.o: CC1 := $(TOOLS_DIR)/agbcc/bin/old_agbcc$(EXE)
-$(C_BUILDDIR)/libc.o: CFLAGS := -O2
-$(C_BUILDDIR)/siirtc.o: CFLAGS := -mthumb-interwork
-$(C_BUILDDIR)/agb_flash.o: CFLAGS := -O -mthumb-interwork
-$(C_BUILDDIR)/agb_flash_1m.o: CFLAGS := -O -mthumb-interwork
-$(C_BUILDDIR)/agb_flash_mx.o: CFLAGS := -O -mthumb-interwork
-$(C_BUILDDIR)/m4a.o: CC1 := tools/agbcc/bin/old_agbcc$(EXE)
-$(C_BUILDDIR)/record_mixing.o: CFLAGS += -ffreestanding
-$(C_BUILDDIR)/librfu_intr.o: CC1 := $(TOOLS_DIR)/agbcc/bin/agbcc_arm$(EXE)
-$(C_BUILDDIR)/librfu_intr.o: CFLAGS := -O2 -mthumb-interwork -quiet
-else
-$(C_BUILDDIR)/librfu_intr.o: CFLAGS := -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -fno-toplevel-reorder -Wno-pointer-to-int-cast -fno-strict-aliasing
-endif
-
-# Dependency rules (for the *.c & *.s sources to .o files)
-# Have to be explicit or else missing files won't be reported.
-
-# As a side effect, they're evaluated immediately instead of when the rule is invoked.
-# It doesn't look like $(shell) can be deferred so there might not be a better way (Icedude_907: there is soon).
-
+# Compile the game
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c
-ifneq ($(KEEP_TEMPS),1)
-	@echo "$(CC1) <flags> -o $@ $<"
-	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
-else
-	@$(CPP) $(CPPFLAGS) $< -o $(C_BUILDDIR)/$*.i
-	@$(PREPROC) -g $(ASSETS_DIR_NAME) $(C_BUILDDIR)/$*.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/$*.s
-	@echo -e ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/$*.s
-	$(AS) $(ASFLAGS) -o $@ $(C_BUILDDIR)/$*.s
-endif
+	@echo "$(TARGET_CC) <flags> -o $@ $<"
+	@$(TARGET_CC) -E $(CPPFLAGS) $(CFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(ALIGN) | $(TARGET_CC) $(CFLAGS) -x cpp-output -c -o $@ -
 
-$(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.c
-	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I tools/agbcc/include $<
+# Compile the code that stands in for the GBA's hardware
+$(PC_BUILDDIR)/%.o: $(PC_DIR)/%.c $(wildcard $(PC_DIR)/*.h include/*.h include/gba/*.h)
+	@echo "$(TARGET_CC) <flags> -o $@ $<"
+	@$(TARGET_CC) -E $(CPPFLAGS) $(CFLAGS) $< | $(ALIGN) | $(TARGET_CC) $(filter-out -w,$(CFLAGS)) -Wall -x cpp-output -c -o $@ -
 
-ifneq ($(NODEP),1)
--include $(addprefix $(OBJ_DIR)/,$(C_SRCS:.c=.d))
-endif
+$(C_OBJS) $(PC_GAME_OBJS): $(PC_DIR)/align_structs.py
 
-$(ASM_BUILDDIR)/%.o: $(ASM_SUBDIR)/%.s
-	$(AS) $(ASFLAGS) -o $@ $<
-
-$(ASM_BUILDDIR)/%.d: $(ASM_SUBDIR)/%.s
-	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I "" $<
-
-ifneq ($(NODEP),1)
--include $(addprefix $(OBJ_DIR)/,$(ASM_SRCS:.s=.d))
-endif
-
-$(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.s
-	$(PREPROC) $< charmap.txt | $(CPP) $(INCLUDE_SCANINC_ARGS) - | $(PREPROC) -ie $< charmap.txt | $(AS) $(ASFLAGS) -o $@
-
-$(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.s
-	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I "" $<
-
-ifneq ($(NODEP),1)
--include $(addprefix $(OBJ_DIR)/,$(C_ASM_SRCS:.s=.d))
-endif
-
+# Assemble scripts, maps and other data
 $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s
-	$(PREPROC) $< charmap.txt | $(CPP) $(INCLUDE_SCANINC_ARGS) -DMODERN=$(MODERN) - | $(PREPROC) -ie $< charmap.txt | $(AS) $(ASFLAGS) -o $@
+	@echo "$(TARGET_AS) <flags> -o $@ $<"
+	@$(ASSEMBLE_DATA)
+
+$(DATA_ASM_OBJS) $(MID_OBJS): $(PC_DIR)/convert_asm.py
+
+# Dependencies on headers, graphics and other generated files (for the *.c & *.s sources to .o files)
+$(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.c
+	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) -I include -I $(PC_DIR) $<
 
 $(DATA_ASM_BUILDDIR)/%.d: $(DATA_ASM_SUBDIR)/%.s
-	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I "" $<
+	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) -I include -I "" $<
 
 ifneq ($(NODEP),1)
--include $(addprefix $(OBJ_DIR)/,$(DATA_ASM_SRCS:.s=.d))
+-include $(C_OBJS:.o=.d)
+-include $(DATA_ASM_OBJS:.o=.d)
 endif
-
-ifneq ($(PC_TARGET),0)
-include platform/pc/pc_rules.mk
-endif
-
-$(OBJ_DIR)/sym_bss.ld: sym_bss.txt
-	$(RAMSCRGEN) .bss $< ENGLISH > $@
-
-$(OBJ_DIR)/sym_common.ld: sym_common.txt $(C_OBJS) $(wildcard common_syms/*.txt)
-	$(RAMSCRGEN) COMMON $< ENGLISH -c $(C_BUILDDIR),common_syms > $@
-
-$(OBJ_DIR)/sym_ewram.ld: sym_ewram.txt
-	$(RAMSCRGEN) ewram_data $< ENGLISH > $@
-
-# HINT: The '-x' prevents GCC from erroring on '-E' being used with a
-# linker script.
-$(OBJ_DIR)/memory.ld: memory.txt
-	$(CPP) $(CPPFLAGS) -C -MMD -MP -MQ $@ -MF $(OBJ_DIR)/memory.d -x c-header $< | awk -f tools/cpp-toplevel-only.awk > $@
-
-ifneq ($(NODEP),1)
--include $(OBJ_DIR)/memory.d
-endif
-
-# Linker script
-ifeq ($(MODERN),0)
-LD_SCRIPT := ld_script.ld
-LD_SCRIPT_DEPS := $(OBJ_DIR)/sym_bss.ld $(OBJ_DIR)/sym_common.ld $(OBJ_DIR)/sym_ewram.ld $(OBJ_DIR)/memory.ld
-else
-LD_SCRIPT := ld_script_modern.ld
-LD_SCRIPT_DEPS := $(OBJ_DIR)/memory.ld
-endif
-
-# Final rules
-
-libagbsyscall:
-	@$(MAKE) -C libagbsyscall TOOLCHAIN=$(TOOLCHAIN) MODERN=$(MODERN)
-
-# Elf from object files
-LDFLAGS = -Map ../../$(MAP)
-$(ELF): $(LD_SCRIPT) $(LD_SCRIPT_DEPS) $(OBJS) libagbsyscall
-	@cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$< --print-memory-usage -o ../../$@ $(OBJS_REL) $(LIB) | grep -v '^ *_'
-	@echo "cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$< --print-memory-usage -o ../../$@ <objs> <libs>"
-	$(FIX) $@ -t"$(TITLE)" -c$(GAME_CODE) -m$(MAKER_CODE) -r$(REVISION) --silent
-
-# Builds the rom from the elf file
-$(ROM): $(ELF)
-	$(OBJCOPY) -O binary $< $@
-	$(FIX) $@ -p --silent
-
-# Symbol file (`make syms`)
-$(SYM): $(ELF)
-	$(OBJDUMP) -t $< | sort -u | grep -E "^0[2389]" | $(PERL) -p -e 's/^(\w{8}) (\w).{6} \S+\t(\w{8}) (\S+)$$/\1 \2 \3 \4/g' > $@

@@ -12,8 +12,8 @@
 
 #define MAX_MONEY 999999
 
-EWRAM_DATA static u8 sMoneyBoxWindowId = 0;
-EWRAM_DATA static u8 sMoneyLabelSpriteId = 0;
+static u8 sMoneyBoxWindowId = 0;
+static u8 sMoneyLabelSpriteId = 0;
 
 #define MONEY_LABEL_TAG 0x2722
 

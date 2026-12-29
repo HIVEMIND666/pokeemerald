@@ -42,7 +42,7 @@ static struct BgControl sGpuBgConfigs;
 static struct BgConfig2 sGpuBgConfigs2[NUM_BACKGROUNDS];
 static u32 sDmaBusyBitfield[NUM_BACKGROUNDS];
 
-COMMON_DATA u32 gWindowTileAutoAllocEnabled = 0;
+u32 gWindowTileAutoAllocEnabled = 0;
 
 static const struct BgConfig sZeroedBgControlStruct = { 0 };
 
@@ -1236,11 +1236,6 @@ bool32 IsInvalidBg32(u8 bg)
 
 bool32 IsTileMapOutsideWram(u8 bg)
 {
-#ifndef PC_PORT
-    if (sGpuBgConfigs2[bg].tilemap > (void *)IWRAM_END)
-        return TRUE;
-    else
-#endif
     if (sGpuBgConfigs2[bg].tilemap == NULL)
         return TRUE;
     else

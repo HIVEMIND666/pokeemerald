@@ -33,7 +33,7 @@ static void AnimTask_BlendMonInAndOut_Step(u8 taskId);
 static bool8 ShouldRotScaleSpeciesBeFlipped(void);
 static void CreateBattlerTrace(struct Task *task, u8 taskId);
 
-EWRAM_DATA static union AffineAnimCmd *sAnimTaskAffineAnim = NULL;
+static union AffineAnimCmd *sAnimTaskAffineAnim = NULL;
 
 static const struct UCoords8 sBattlerCoords[][MAX_BATTLERS_COUNT] =
 {

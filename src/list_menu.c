@@ -70,17 +70,17 @@ static void SpriteCallback_ScrollIndicatorArrow(struct Sprite *sprite);
 static void SpriteCallback_RedArrowCursor(struct Sprite *sprite);
 
 // EWRAM vars
-static EWRAM_DATA struct {
+static struct {
     s32 currItemId;
     u8 state;
     u8 windowId;
     u8 listTaskId;
 } sMysteryGiftLinkMenu = {0};
 
-EWRAM_DATA struct ScrollArrowsTemplate gTempScrollArrowTemplate = {0};
+struct ScrollArrowsTemplate gTempScrollArrowTemplate = {0};
 
 // IWRAM common
-COMMON_DATA struct {
+struct {
     u8 cursorPal:4;
     u8 fillValue:4;
     u8 cursorShadowPal:4;
@@ -90,7 +90,7 @@ COMMON_DATA struct {
     bool8 enabled:1;
 } gListMenuOverride = {0};
 
-COMMON_DATA struct ListMenuTemplate gMultiuseListMenuTemplate = {0};
+struct ListMenuTemplate gMultiuseListMenuTemplate = {0};
 
 // const rom data
 static const struct
@@ -391,7 +391,6 @@ u8 ListMenuInitInRect(struct ListMenuTemplate *listMenuTemplate, struct ListMenu
     return taskId;
 }
 
-#ifdef PC_PORT
 static void ListMenuErasePrintedCursor(struct ListMenu *list, u16 selectedRow);
 static void ListMenuScroll(struct ListMenu *list, u8 count, bool8 movingDown);
 
@@ -439,15 +438,12 @@ static void ListMenuFollowMouse(struct ListMenu *list)
         CopyWindowToVram(list->template.windowId, COPYWIN_GFX);
     }
 }
-#endif
 
 s32 ListMenu_ProcessInput(u8 listTaskId)
 {
     struct ListMenu *list = (void *) gTasks[listTaskId].data;
 
-#ifdef PC_PORT
     ListMenuFollowMouse(list);
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         return list->template.items[list->scrollOffset + list->selectedRow].id;
@@ -785,12 +781,10 @@ static u8 ListMenuUpdateSelectedRowIndexAndScrollOffset(struct ListMenu *list, b
             }
 
             newScroll = scrollOffset - 1;
-#ifdef PC_PORT
             // The mouse can select rows that the cursor normally doesn't reach
             // before the list scrolls. Stay there.
             if (selectedRow < newRow)
                 newRow = selectedRow;
-#endif
         }
     }
     else
@@ -827,10 +821,8 @@ static u8 ListMenuUpdateSelectedRowIndexAndScrollOffset(struct ListMenu *list, b
             }
 
             newScroll = scrollOffset + 1;
-#ifdef PC_PORT
             if (selectedRow > newRow)
                 newRow = selectedRow;
-#endif
         }
     }
 
@@ -1082,14 +1074,12 @@ static void SpriteCallback_ScrollIndicatorArrow(struct Sprite *sprite)
         sprite->tSinePos += sprite->tFrequency;
         break;
     }
-#ifdef PC_PORT
     if (!sprite->invisible)
     {
         static const u16 sButtons[] = {DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN}; // by animation
 
         PcMouseAddButton(sprite->x - 10, sprite->y - 10, 20, 20, sButtons[sprite->tAnimNum]);
     }
-#endif
 }
 
 static u8 AddScrollIndicatorArrowObject(u8 arrowDir, u8 x, u8 y, u16 tileTag, u16 palTag)

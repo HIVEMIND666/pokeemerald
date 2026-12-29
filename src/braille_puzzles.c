@@ -12,7 +12,7 @@
 #include "party_menu.h"
 #include "fldeff.h"
 
-EWRAM_DATA static bool8 sIsRegisteelPuzzle = 0;
+static bool8 sIsRegisteelPuzzle = 0;
 
 static const u8 sRegicePathCoords[][2] =
 {

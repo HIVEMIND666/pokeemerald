@@ -170,9 +170,7 @@ s16 CheckForSpaceForDma3Request(s16 index)
         {
             if (sDma3Requests[i].size != 0)
             {
-#ifdef PC_PORT
                 PcPollVBlank();
-#endif
                 return -1;
             }
             i++;
@@ -183,9 +181,7 @@ s16 CheckForSpaceForDma3Request(s16 index)
     {
         if (sDma3Requests[index].size != 0)
         {
-#ifdef PC_PORT
             PcPollVBlank();
-#endif
             return -1;
         }
         return 0;

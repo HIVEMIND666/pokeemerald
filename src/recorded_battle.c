@@ -62,37 +62,36 @@ struct RecordedBattleSave
     u32 checksum;
 };
 
-// Produce a link error if 'RecordedBattleSave' is larger than the space
-// allotted for it in the flash.
-__attribute__((section(".pseudo.recorded_battle_save"))) const struct RecordedBattleSave _recordedBattleSave = {0};
+// This must fit in the space it has in the save file.
+STATIC_ASSERT(sizeof(struct RecordedBattleSave) <= SECTOR_COUNTER_OFFSET, RecordedBattleSaveTooLarge)
 
-EWRAM_DATA u32 gRecordedBattleRngSeed = 0;
-EWRAM_DATA u32 gBattlePalaceMoveSelectionRngValue = 0;
-EWRAM_DATA static u8 sBattleRecords[MAX_BATTLERS_COUNT][BATTLER_RECORD_SIZE] = {0};
-EWRAM_DATA static u16 sBattlerRecordSizes[MAX_BATTLERS_COUNT] = {0};
-EWRAM_DATA static u16 sBattlerPrevRecordSizes[MAX_BATTLERS_COUNT] = {0};
-EWRAM_DATA static u16 sBattlerSavedRecordSizes[MAX_BATTLERS_COUNT] = {0};
-EWRAM_DATA static u8 sRecordMode = 0;
-EWRAM_DATA static u8 sLvlMode = 0;
-EWRAM_DATA static u8 sFrontierFacility = 0;
-EWRAM_DATA static u8 sFrontierBrainSymbol = 0;
-EWRAM_DATA static MainCallback sCallback2_AfterRecordedBattle = NULL;
-EWRAM_DATA u8 gRecordedBattleMultiplayerId = 0;
-EWRAM_DATA static u8 sFrontierPassFlag = 0;
-EWRAM_DATA static u8 sBattleScene = 0;
-EWRAM_DATA static u8 sTextSpeed = 0;
-EWRAM_DATA static u32 sBattleFlags = 0;
-EWRAM_DATA static u32 sAI_Scripts = 0;
-EWRAM_DATA static struct Pokemon sSavedPlayerParty[PARTY_SIZE] = {0};
-EWRAM_DATA static struct Pokemon sSavedOpponentParty[PARTY_SIZE] = {0};
-EWRAM_DATA static u16 sPlayerMonMoves[MAX_BATTLERS_COUNT / 2][MAX_MON_MOVES] = {0};
-EWRAM_DATA static struct PlayerInfo sPlayers[MAX_LINK_PLAYERS] = {0};
-EWRAM_DATA static bool8 sIsPlaybackFinished = 0;
-EWRAM_DATA static u8 sRecordMixFriendName[PLAYER_NAME_LENGTH + 1] = {0};
-EWRAM_DATA static u8 sRecordMixFriendClass = 0;
-EWRAM_DATA static u8 sApprenticeId = 0;
-EWRAM_DATA static u16 sEasyChatSpeech[EASY_CHAT_BATTLE_WORDS_COUNT] = {0};
-EWRAM_DATA static u8 sBattleOutcome = 0;
+u32 gRecordedBattleRngSeed = 0;
+u32 gBattlePalaceMoveSelectionRngValue = 0;
+static u8 sBattleRecords[MAX_BATTLERS_COUNT][BATTLER_RECORD_SIZE] = {0};
+static u16 sBattlerRecordSizes[MAX_BATTLERS_COUNT] = {0};
+static u16 sBattlerPrevRecordSizes[MAX_BATTLERS_COUNT] = {0};
+static u16 sBattlerSavedRecordSizes[MAX_BATTLERS_COUNT] = {0};
+static u8 sRecordMode = 0;
+static u8 sLvlMode = 0;
+static u8 sFrontierFacility = 0;
+static u8 sFrontierBrainSymbol = 0;
+static MainCallback sCallback2_AfterRecordedBattle = NULL;
+u8 gRecordedBattleMultiplayerId = 0;
+static u8 sFrontierPassFlag = 0;
+static u8 sBattleScene = 0;
+static u8 sTextSpeed = 0;
+static u32 sBattleFlags = 0;
+static u32 sAI_Scripts = 0;
+static struct Pokemon sSavedPlayerParty[PARTY_SIZE] = {0};
+static struct Pokemon sSavedOpponentParty[PARTY_SIZE] = {0};
+static u16 sPlayerMonMoves[MAX_BATTLERS_COUNT / 2][MAX_MON_MOVES] = {0};
+static struct PlayerInfo sPlayers[MAX_LINK_PLAYERS] = {0};
+static bool8 sIsPlaybackFinished = 0;
+static u8 sRecordMixFriendName[PLAYER_NAME_LENGTH + 1] = {0};
+static u8 sRecordMixFriendClass = 0;
+static u8 sApprenticeId = 0;
+static u16 sEasyChatSpeech[EASY_CHAT_BATTLE_WORDS_COUNT] = {0};
+static u8 sBattleOutcome = 0;
 
 static u8 sRecordMixFriendLanguage;
 static u8 sApprenticeLanguage;

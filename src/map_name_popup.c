@@ -34,7 +34,7 @@ static void ShowMapNamePopUpWindow(void);
 static void LoadMapNamePopUpWindowBg(void);
 
 // EWRAM
-static EWRAM_DATA u8 sPopupTaskId = 0;
+static u8 sPopupTaskId = 0;
 
 // .rodata
 static const u8 sMapPopUp_Table[][960] =
@@ -320,9 +320,7 @@ void HideMapNamePopUpWindow(void)
 {
     if (FuncIsActiveTask(Task_MapNamePopUpWindow))
     {
-    #ifdef UBFIX
         if (GetMapNamePopUpWindowId() != WINDOW_NONE)
-    #endif // UBFIX
         {
             ClearStdWindowAndFrame(GetMapNamePopUpWindowId(), TRUE);
             RemoveMapNamePopUpWindow();

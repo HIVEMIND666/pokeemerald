@@ -194,20 +194,20 @@ enum {
     PLIST_CONTACTED,
 };
 
-static EWRAM_DATA u8 sUnionRoomPlayerName[12] = {};
-EWRAM_DATA u8 gPlayerCurrActivity = 0;
-static EWRAM_DATA u8 sPlayerActivityGroupSize = 0;
-static EWRAM_DATA union
+static u8 sUnionRoomPlayerName[12] = {};
+u8 gPlayerCurrActivity = 0;
+static u8 sPlayerActivityGroupSize = 0;
+static union
 {
     struct WirelessLink_Leader *leader;
     struct WirelessLink_Group *group;
     struct WirelessLink_URoom *uRoom;
 } sWirelessLinkMain = {};
-static EWRAM_DATA u32 sUnused = 0;
-EWRAM_DATA struct RfuGameCompatibilityData gRfuPartnerCompatibilityData = {};
-EWRAM_DATA u16 gUnionRoomOfferedSpecies = 0;
-EWRAM_DATA u8 gUnionRoomRequestedMonType = 0;
-static EWRAM_DATA struct UnionRoomTrade sUnionRoomTrade = {};
+static u32 sUnused = 0;
+struct RfuGameCompatibilityData gRfuPartnerCompatibilityData = {};
+u16 gUnionRoomOfferedSpecies = 0;
+u8 gUnionRoomRequestedMonType = 0;
+static struct UnionRoomTrade sUnionRoomTrade = {};
 
 static struct WirelessLink_Leader *sLeader;
 static struct WirelessLink_Group *sGroup;
@@ -1357,11 +1357,7 @@ static bool32 IsPartnerActivityAcceptable(u32 activity, u32 linkGroup)
     if (linkGroup == 0xFF)
         return TRUE;
 
-    #ifdef UBFIX
     if (linkGroup < ARRAY_COUNT(sAcceptedActivityIds))
-    #else
-    if (linkGroup <= ARRAY_COUNT(sAcceptedActivityIds))
-    #endif
     {
         const u8 *bytes = sAcceptedActivityIds[linkGroup];
 

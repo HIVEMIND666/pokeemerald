@@ -30,7 +30,7 @@ struct RfuUnusedQueue
     vu8 full;
 };
 
-EWRAM_DATA u8 gWirelessStatusIndicatorSpriteId = 0;
+u8 gWirelessStatusIndicatorSpriteId = 0;
 
 static u8 sSequenceArrayValOffset;
 

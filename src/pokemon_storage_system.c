@@ -559,22 +559,22 @@ struct PokemonStorageSystemData
 
 static u32 sItemIconGfxBuffer[98];
 
-EWRAM_DATA static u8 sPreviousBoxOption = 0;
-EWRAM_DATA static struct ChooseBoxMenu *sChooseBoxMenu = NULL;
-EWRAM_DATA static struct PokemonStorageSystemData *sStorage = NULL;
-EWRAM_DATA static bool8 sInPartyMenu = 0;
-EWRAM_DATA static u8 sCurrentBoxOption = 0;
-EWRAM_DATA static u8 sDepositBoxId = 0;
-EWRAM_DATA static u8 sWhichToReshow = 0;
-EWRAM_DATA static u8 sLastUsedBox = 0;
-EWRAM_DATA static u16 sMovingItemId = 0;
-EWRAM_DATA static struct Pokemon sSavedMovingMon = {0};
-EWRAM_DATA static s8 sCursorArea = 0;
-EWRAM_DATA static s8 sCursorPosition = 0;
-EWRAM_DATA static bool8 sIsMonBeingMoved = 0;
-EWRAM_DATA static u8 sMovingMonOrigBoxId = 0;
-EWRAM_DATA static u8 sMovingMonOrigBoxPos = 0;
-EWRAM_DATA static bool8 sAutoActionOn = 0;
+static u8 sPreviousBoxOption = 0;
+static struct ChooseBoxMenu *sChooseBoxMenu = NULL;
+static struct PokemonStorageSystemData *sStorage = NULL;
+static bool8 sInPartyMenu = 0;
+static u8 sCurrentBoxOption = 0;
+static u8 sDepositBoxId = 0;
+static u8 sWhichToReshow = 0;
+static u8 sLastUsedBox = 0;
+static u16 sMovingItemId = 0;
+static struct Pokemon sSavedMovingMon = {0};
+static s8 sCursorArea = 0;
+static s8 sCursorPosition = 0;
+static bool8 sIsMonBeingMoved = 0;
+static u8 sMovingMonOrigBoxId = 0;
+static u8 sMovingMonOrigBoxPos = 0;
+static bool8 sAutoActionOn = 0;
 
 // Main tasks
 static void EnterPokeStorage(u8);
@@ -1561,11 +1561,9 @@ static void Task_PCMainMenu(u8 taskId)
         {
         case MENU_NOTHING_CHOSEN:
             task->tNextOption = task->tSelectedOption;
-#ifdef PC_PORT
             // The mouse can move the cursor to any option.
             if (!JOY_NEW(DPAD_UP | DPAD_DOWN))
                 task->tNextOption = Menu_GetCursorPos();
-#endif
             if (JOY_NEW(DPAD_UP) && --task->tNextOption < 0)
                 task->tNextOption = OPTIONS_COUNT - 1;
             if (JOY_NEW(DPAD_DOWN) && ++task->tNextOption > OPTIONS_COUNT - 1)
@@ -1810,14 +1808,12 @@ static void DestroyChooseBoxMenuSprites(void)
 // For the popout window when choosing a box to deposit in or jump to
 static u8 HandleChooseBoxMenuInput(void)
 {
-#ifdef PC_PORT
     s32 wheel = PcMouseWheel();
 
     if (wheel != 0)
         gMain.newKeys |= wheel > 0 ? DPAD_LEFT : DPAD_RIGHT;
     PcMouseAddButton(112, 76, 24, 24, DPAD_LEFT);
     PcMouseAddButton(184, 76, 24, 24, DPAD_RIGHT);
-#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -6126,7 +6122,7 @@ static void SetCursorBoxPosition(u8 cursorBoxPosition)
     SetCursorPosition(CURSOR_AREA_IN_BOX, cursorBoxPosition);
 }
 
-EWRAM_DATA static u8 sSavedCursorPosition = 0;
+static u8 sSavedCursorPosition = 0;
 
 static void ClearSavedCursorPos(void)
 {
@@ -7587,7 +7583,6 @@ static u8 HandleInput_OnButtons(void)
     return retVal;
 }
 
-#ifdef PC_PORT
 static u8 HandleInput_Mouse(void)
 {
     s32 area = sCursorArea;
@@ -7652,7 +7647,6 @@ static u8 HandleInput_Mouse(void)
     PcMouseWait();
     return INPUT_MOVE_CURSOR;
 }
-#endif
 
 static u8 HandleInput(void)
 {
@@ -7669,12 +7663,10 @@ static u8 HandleInput(void)
         {},
     };
 
-#ifdef PC_PORT
     u8 mouseInput = HandleInput_Mouse();
 
     if (mouseInput != INPUT_NONE)
         return mouseInput;
-#endif
     u16 i = 0;
     while (inputFuncs[i].func != NULL)
     {
@@ -8111,9 +8103,7 @@ static s16 HandleMenuInput(void)
 {
     s32 input = MENU_NOTHING_CHOSEN;
 
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     do
     {
         if (JOY_NEW(A_BUTTON))
@@ -8175,7 +8165,7 @@ static const struct WindowTemplate sWindowTemplate_MultiMove =
     .baseBlock = 0xA,
 };
 
-EWRAM_DATA static struct
+static struct
 {
     u8 funcId;
     u8 state;
@@ -8603,9 +8593,7 @@ static void MultiMove_GetMonsFromSelection(void)
         {
             struct BoxPokemon *boxMon = GetBoxedMonPtr(boxId, boxPosition);
             // UB: possible null dereference
-#ifdef UBFIX
             if (boxMon != NULL)
-#endif
                 sMultiMove->boxMons[monArrayId] = *boxMon;
 
             monArrayId++;
@@ -9855,8 +9843,8 @@ struct TilemapUtil
     bool8 active;
 };
 
-EWRAM_DATA static struct TilemapUtil *sTilemapUtil = NULL;
-EWRAM_DATA static u16 sNumTilemapUtilIds = 0;
+static struct TilemapUtil *sTilemapUtil = NULL;
+static u16 sNumTilemapUtilIds = 0;
 
 static void TilemapUtil_Init(u8 count)
 {
@@ -10066,7 +10054,7 @@ static void TilemapUtil_Draw(u8 id)
 //------------------------------------------------------------------------------
 
 
-EWRAM_DATA static struct UnkUtil *sUnkUtil = NULL;
+static struct UnkUtil *sUnkUtil = NULL;
 
 static void UnkUtil_Init(struct UnkUtil *util, struct UnkUtilData *data, u32 max)
 {

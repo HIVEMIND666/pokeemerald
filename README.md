@@ -25,10 +25,10 @@ There is no download, so you need to build the game yourself. On Ubuntu, or Ubun
 [WSL](https://learn.microsoft.com/windows/wsl/install) on Windows:
 
 ```bash
-sudo apt install build-essential git libpng-dev python3 binutils-arm-none-eabi gcc-mingw-w64-i686
+sudo apt install build-essential git libpng-dev python3 gcc-mingw-w64-i686
 git clone https://github.com/mdc1998/pokeemerald
 cd pokeemerald
-make pc -j4
+make -j4
 ```
 
 This makes `pokeemerald.exe`, which runs on Windows without any other files. It
@@ -62,13 +62,10 @@ wheel scrolls. To change the keys, edit `pokeemerald.ini`.
 ## Development
 
 The port is in [platform/pc](platform/pc), and its [README](platform/pc/README.md)
-explains how it works. Changes to the game itself are marked with `#ifdef PC_PORT`.
+explains how it works. The game's own code is in `src`, `data` and `graphics`.
 
-The original GBA ROM still builds, and `make compare` checks that it is identical to:
-
-* [**pokeemerald.gba**](https://datomatic.no-intro.org/index.php?page=show_record&s=23&n=1961) `sha1: f3ae088181bf583e55daf962a92bb46f4f1d07b7`
-
-See [INSTALL.md](INSTALL.md) for how to set that up.
+This project no longer builds a GBA ROM. For that, use
+[pret/pokeemerald](https://github.com/pret/pokeemerald).
 
 ## Credits
 

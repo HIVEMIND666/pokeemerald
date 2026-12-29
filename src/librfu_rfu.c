@@ -84,11 +84,11 @@ static void rfu_STC_NI_receive_Sender(u8, u8, const struct RfuSubframeHeader *, 
 static void rfu_STC_NI_initSlot_asRecvDataEntity(u8, struct NIComm *);
 static void rfu_STC_NI_initSlot_asRecvControllData(u8, struct NIComm *);
 
-COMMON_DATA struct RfuSlotStatusUNI *gRfuSlotStatusUNI[RFU_CHILD_MAX] = {0};
-COMMON_DATA struct RfuSlotStatusNI *gRfuSlotStatusNI[RFU_CHILD_MAX] = {0};
-COMMON_DATA struct RfuLinkStatus *gRfuLinkStatus = NULL;
-COMMON_DATA struct RfuStatic *gRfuStatic = NULL;
-COMMON_DATA struct RfuFixed *gRfuFixed = NULL;
+struct RfuSlotStatusUNI *gRfuSlotStatusUNI[RFU_CHILD_MAX] = {0};
+struct RfuSlotStatusNI *gRfuSlotStatusNI[RFU_CHILD_MAX] = {0};
+struct RfuLinkStatus *gRfuLinkStatus = NULL;
+struct RfuStatic *gRfuStatic = NULL;
+struct RfuFixed *gRfuFixed = NULL;
 
 static const struct RfuSubframeFormat llsf_struct[2] = {
     [MODE_CHILD] = {
@@ -1422,11 +1422,7 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
     u8 i;
     u8 slotIndex;
     u8 headerSize;
-#ifdef UBFIX
     u8 *remainingFrameSize = NULL;
-#else
-    u8 *remainingFrameSize;
-#endif
     u16 imeBak;
     u16 result;
     struct NIComm *niSend;
@@ -1456,11 +1452,7 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
     else if (gRfuLinkStatus->parentChild == MODE_CHILD)
         remainingFrameSize = &gRfuLinkStatus->remainLLFrameSizeChild[slotIndex];
     headerSize = llsf_struct[gRfuLinkStatus->parentChild].headerSize;
-#ifdef UBFIX
     if ((remainingFrameSize && subFrameSize > *remainingFrameSize) || subFrameSize <= headerSize)
-#else
-    if (subFrameSize > *remainingFrameSize || subFrameSize <= headerSize)
-#endif
         return ERR_SUBFRAME_SIZE;
     imeBak = REG_IME;
     REG_IME = 0;
@@ -1490,9 +1482,7 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
             if ((bmSendSlot >> slotIndex) & 1)
                 gRfuSlotStatusNI[slotIndex]->send.failCounter = 0;
         gRfuLinkStatus->sendSlotNIFlag |= bmSendSlot;
-#ifdef UBFIX
         if (remainingFrameSize)
-#endif
             *remainingFrameSize -= subFrameSize;
         niSend->state = SLOT_STATE_SEND_START;
     }
@@ -1502,9 +1492,7 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
         uniSend->bmSlot = bmSendSlot;
         uniSend->src = src;
         uniSend->payloadSize = subFrameSize - headerSize;
-#ifdef UBFIX
         if (remainingFrameSize)
-#endif
             *remainingFrameSize -= subFrameSize;
         uniSend->state = SLOT_STATE_SEND_UNI;
         gRfuLinkStatus->sendSlotUNIFlag |= bmSendSlot;

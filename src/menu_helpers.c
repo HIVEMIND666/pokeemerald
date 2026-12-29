@@ -22,8 +22,8 @@
 static void Task_ContinueTaskAfterMessagePrints(u8 taskId);
 static void Task_CallYesOrNoCallback(u8 taskId);
 
-EWRAM_DATA static struct YesNoFuncTable sYesNo = {0};
-EWRAM_DATA static u8 sMessageWindowId = 0;
+static struct YesNoFuncTable sYesNo = {0};
+static u8 sMessageWindowId = 0;
 
 static TaskFunc sMessageNextTask;
 
@@ -180,7 +180,6 @@ static void Task_CallYesOrNoCallback(u8 taskId)
 bool8 AdjustQuantityAccordingToDPadInput(s16 *quantity, u16 max)
 {
     s16 valBefore = *quantity;
-#ifdef PC_PORT
     s32 wheel = PcMouseWheel();
 
     if (wheel != 0)
@@ -191,7 +190,6 @@ bool8 AdjustQuantityAccordingToDPadInput(s16 *quantity, u16 max)
         PlaySE(SE_SELECT);
         return TRUE;
     }
-#endif
 
     if (JOY_REPEAT(DPAD_ANY) == DPAD_UP)
     {

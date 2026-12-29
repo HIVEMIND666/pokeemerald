@@ -68,7 +68,7 @@ struct WonderCardData
     /*045C*/ u8 bgTilemapBuffer[0x1000];
 };
 
-EWRAM_DATA static struct WonderCardData *sWonderCardData = NULL;
+static struct WonderCardData *sWonderCardData = NULL;
 
 static void BufferCardText(void);
 static void DrawCardWindow(u8 whichWindow);
@@ -569,7 +569,7 @@ struct WonderNewsData
     /*03a4*/ u8 bgTilemapBuffer[0x1000];
 };
 
-EWRAM_DATA static struct WonderNewsData *sWonderNewsData = NULL;
+static struct WonderNewsData *sWonderNewsData = NULL;
 
 static void BufferNewsText(void);
 static void DrawNewsWindows(void);

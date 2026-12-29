@@ -60,17 +60,17 @@ static void WindowFunc_DrawStdFrameWithCustomTileAndPalette(u8, u8, u8, u8, u8, 
 static void WindowFunc_ClearStdWindowAndFrameToTransparent(u8, u8, u8, u8, u8, u8);
 static void task_free_buf_after_copying_tile_data_to_vram(u8 taskId);
 
-static EWRAM_DATA u8 sStartMenuWindowId = 0;
-static EWRAM_DATA u8 sMapNamePopupWindowId = 0;
-static EWRAM_DATA struct Menu sMenu = {0};
-static EWRAM_DATA u16 sTileNum = 0;
-static EWRAM_DATA u8 sPaletteNum = 0;
-static EWRAM_DATA u8 sYesNoWindowId = 0;
-static EWRAM_DATA u8 sHofPCTopBarWindowId = 0;
-static EWRAM_DATA u16 sFiller = 0;  // needed to align
-static EWRAM_DATA bool8 sScheduledBgCopiesToVram[4] = {FALSE};
-static EWRAM_DATA u16 sTempTileDataBufferIdx = 0;
-static EWRAM_DATA void *sTempTileDataBuffer[0x20] = {NULL};
+static u8 sStartMenuWindowId = 0;
+static u8 sMapNamePopupWindowId = 0;
+static struct Menu sMenu = {0};
+static u16 sTileNum = 0;
+static u8 sPaletteNum = 0;
+static u8 sYesNoWindowId = 0;
+static u8 sHofPCTopBarWindowId = 0;
+static u16 sFiller = 0;  // needed to align
+static bool8 sScheduledBgCopiesToVram[4] = {FALSE};
+static u16 sTempTileDataBufferIdx = 0;
+static void *sTempTileDataBuffer[0x20] = {NULL};
 
 const u16 gStandardMenuPalette[] = INCGFX_U16("graphics/interface/std_menu.pal", ".gbapal");
 
@@ -911,9 +911,7 @@ static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 
     sMenu.fontId = fontId;
     sMenu.optionHeight = cursorHeight;
     sMenu.APressMuted = muteAPress;
-#ifdef PC_PORT
     sMenu.columns = 1;
-#endif
 
     pos = initialCursorPos;
 
@@ -948,7 +946,6 @@ void RedrawMenuCursor(u8 oldPos, u8 newPos)
     AddTextPrinterParameterized(sMenu.windowId, sMenu.fontId, gText_SelectorArrow3, sMenu.left, sMenu.optionHeight * newPos + sMenu.top, 0, 0);
 }
 
-#ifdef PC_PORT
 static void MoveMenuGridCursor(u8 oldCursorPos, u8 newCursorPos);
 
 // Returns the item that the mouse points at, or -1.
@@ -984,7 +981,6 @@ void Menu_FollowMouse(s32 item)
             RedrawMenuCursor(oldPos, item);
     }
 }
-#endif
 
 u8 Menu_MoveCursor(s8 cursorDelta)
 {
@@ -1025,9 +1021,7 @@ u8 Menu_GetCursorPos(void)
 
 s8 Menu_ProcessInput(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -1056,9 +1050,7 @@ s8 Menu_ProcessInput(void)
 
 s8 Menu_ProcessInputNoWrap(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))
@@ -1089,9 +1081,7 @@ s8 Menu_ProcessInputNoWrap(void)
 
 s8 ProcessMenuInput_other(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -1120,9 +1110,7 @@ s8 ProcessMenuInput_other(void)
 
 s8 Menu_ProcessInputNoWrapAround_other(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))
@@ -1488,9 +1476,7 @@ static s8 UNUSED Menu_ProcessGridInput_NoSoundLimit(void)
 
 s8 Menu_ProcessGridInput(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
-#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))

@@ -68,61 +68,61 @@ static u16 sRecvNonzeroCheck;
 static u8 sChecksumAvailable;
 static u8 sHandshakePlayerCount;
 
-COMMON_DATA u16 gLinkPartnersHeldKeys[6] = {0};
-COMMON_DATA u32 gLinkDebugSeed = 0;
-COMMON_DATA struct LinkPlayerBlock gLocalLinkPlayerBlock = {0};
-COMMON_DATA bool8 gLinkErrorOccurred = 0;
-COMMON_DATA u32 gLinkDebugFlags = 0;
-COMMON_DATA u32 gLinkFiller1 = 0;
-COMMON_DATA bool8 gRemoteLinkPlayersNotReceived[MAX_LINK_PLAYERS] = {0};
-COMMON_DATA u8 gBlockReceivedStatus[MAX_LINK_PLAYERS] = {0};
-COMMON_DATA u32 gLinkFiller2 = 0;
-COMMON_DATA u16 gLinkHeldKeys = 0;
-COMMON_DATA u16 ALIGNED(4) gRecvCmds[MAX_RFU_PLAYERS][CMD_LENGTH] = {0};
-COMMON_DATA u32 gLinkStatus = 0;
-COMMON_DATA bool8 gLinkDummy1 = 0; // Never read
-COMMON_DATA bool8 gLinkDummy2 = 0; // Never read
-COMMON_DATA bool8 gReadyToExitStandby[MAX_LINK_PLAYERS] = {0};
-COMMON_DATA bool8 gReadyToCloseLink[MAX_LINK_PLAYERS] = {0};
-COMMON_DATA u16 gReadyCloseLinkType = 0; // Never read
-COMMON_DATA u8 gSuppressLinkErrorMessage = 0;
-COMMON_DATA bool8 gWirelessCommType = 0;
-COMMON_DATA bool8 gSavedLinkPlayerCount = 0;
-COMMON_DATA u16 gSendCmd[CMD_LENGTH] = {0};
-COMMON_DATA u8 gSavedMultiplayerId = 0;
-COMMON_DATA bool8 gReceivedRemoteLinkPlayers = 0;
-COMMON_DATA struct LinkTestBGInfo gLinkTestBGInfo = {0};
-COMMON_DATA void (*gLinkCallback)(void) = NULL;
-COMMON_DATA u8 gShouldAdvanceLinkState = 0;
-COMMON_DATA u16 gLinkTestBlockChecksums[MAX_LINK_PLAYERS] = {0};
-COMMON_DATA u8 gBlockRequestType = 0;
-COMMON_DATA u32 gLinkFiller3 = 0;
-COMMON_DATA u32 gLinkFiller4 = 0;
-COMMON_DATA u32 gLinkFiller5 = 0;
-COMMON_DATA u8 gLastSendQueueCount = 0;
-COMMON_DATA struct Link gLink = {0};
-COMMON_DATA u8 gLastRecvQueueCount = 0;
-COMMON_DATA u16 gLinkSavedIme = 0;
+u16 gLinkPartnersHeldKeys[6] = {0};
+u32 gLinkDebugSeed = 0;
+struct LinkPlayerBlock gLocalLinkPlayerBlock = {0};
+bool8 gLinkErrorOccurred = 0;
+u32 gLinkDebugFlags = 0;
+u32 gLinkFiller1 = 0;
+bool8 gRemoteLinkPlayersNotReceived[MAX_LINK_PLAYERS] = {0};
+u8 gBlockReceivedStatus[MAX_LINK_PLAYERS] = {0};
+u32 gLinkFiller2 = 0;
+u16 gLinkHeldKeys = 0;
+u16 ALIGNED(4) gRecvCmds[MAX_RFU_PLAYERS][CMD_LENGTH] = {0};
+u32 gLinkStatus = 0;
+bool8 gLinkDummy1 = 0; // Never read
+bool8 gLinkDummy2 = 0; // Never read
+bool8 gReadyToExitStandby[MAX_LINK_PLAYERS] = {0};
+bool8 gReadyToCloseLink[MAX_LINK_PLAYERS] = {0};
+u16 gReadyCloseLinkType = 0; // Never read
+u8 gSuppressLinkErrorMessage = 0;
+bool8 gWirelessCommType = 0;
+bool8 gSavedLinkPlayerCount = 0;
+u16 gSendCmd[CMD_LENGTH] = {0};
+u8 gSavedMultiplayerId = 0;
+bool8 gReceivedRemoteLinkPlayers = 0;
+struct LinkTestBGInfo gLinkTestBGInfo = {0};
+void (*gLinkCallback)(void) = NULL;
+u8 gShouldAdvanceLinkState = 0;
+u16 gLinkTestBlockChecksums[MAX_LINK_PLAYERS] = {0};
+u8 gBlockRequestType = 0;
+u32 gLinkFiller3 = 0;
+u32 gLinkFiller4 = 0;
+u32 gLinkFiller5 = 0;
+u8 gLastSendQueueCount = 0;
+struct Link gLink = {0};
+u8 gLastRecvQueueCount = 0;
+u16 gLinkSavedIme = 0;
 
-static EWRAM_DATA u8 sLinkTestDebugValuesEnabled = 0;
-static EWRAM_DATA u8 sDummyFlag = FALSE;
-EWRAM_DATA u32 gBerryBlenderKeySendAttempts = 0;
-EWRAM_DATA u16 gBlockRecvBuffer[MAX_RFU_PLAYERS][BLOCK_BUFFER_SIZE / 2] = {};
-EWRAM_DATA u8 gBlockSendBuffer[BLOCK_BUFFER_SIZE] = {};
-static EWRAM_DATA bool8 sLinkOpen = FALSE;
-EWRAM_DATA u16 gLinkType = 0;
-static EWRAM_DATA u16 sTimeOutCounter = 0;
-EWRAM_DATA struct LinkPlayer gLocalLinkPlayer = {};
-EWRAM_DATA struct LinkPlayer gLinkPlayers[MAX_RFU_PLAYERS] = {};
-static EWRAM_DATA struct LinkPlayer sSavedLinkPlayers[MAX_RFU_PLAYERS] = {};
-static EWRAM_DATA struct {
+static u8 sLinkTestDebugValuesEnabled = 0;
+static u8 sDummyFlag = FALSE;
+u32 gBerryBlenderKeySendAttempts = 0;
+u16 gBlockRecvBuffer[MAX_RFU_PLAYERS][BLOCK_BUFFER_SIZE / 2] = {};
+u8 gBlockSendBuffer[BLOCK_BUFFER_SIZE] = {};
+static bool8 sLinkOpen = FALSE;
+u16 gLinkType = 0;
+static u16 sTimeOutCounter = 0;
+struct LinkPlayer gLocalLinkPlayer = {};
+struct LinkPlayer gLinkPlayers[MAX_RFU_PLAYERS] = {};
+static struct LinkPlayer sSavedLinkPlayers[MAX_RFU_PLAYERS] = {};
+static struct {
     u32 status;
     u8 lastRecvQueueCount;
     u8 lastSendQueueCount;
     bool8 disconnected;
 } sLinkErrorBuffer = {};
-static EWRAM_DATA u16 sReadyCloseLinkAttempts = 0; // never read
-static EWRAM_DATA void *sLinkErrorBgTilemapBuffer = NULL;
+static u16 sReadyCloseLinkAttempts = 0; // never read
+static void *sLinkErrorBgTilemapBuffer = NULL;
 
 static void InitLocalLinkPlayer(void);
 static void VBlankCB_LinkError(void);
@@ -1332,13 +1332,7 @@ void ClearSavedLinkPlayers(void)
     // The CpuSet loop below is incorrectly writing to NULL
     // instead of sSavedLinkPlayers.
     // Additionally it's using the wrong array size.
-#ifdef UBFIX
     memset(sSavedLinkPlayers, 0, sizeof(sSavedLinkPlayers));
-#else
-    int i;
-    for (i = 0; i < MAX_LINK_PLAYERS; i++)
-        CpuSet(&sSavedLinkPlayers[i], NULL, sizeof(struct LinkPlayer));
-#endif
 }
 
 void CheckLinkPlayersMatchSaved(void)
@@ -2183,9 +2177,7 @@ static bool8 DoHandshake(void)
     u8 i;
     u8 playerCount;
     u16 minRecv;
-#ifdef UBFIX
     u64 recvSiomlt;
-#endif
 
     playerCount = 0;
     minRecv = 0xFFFF;
@@ -2197,12 +2189,8 @@ static bool8 DoHandshake(void)
     {
         REG_SIOMLT_SEND = SLAVE_HANDSHAKE;
     }
-#ifdef UBFIX
     recvSiomlt = REG_SIOMLT_RECV;
     memcpy(gLink.handshakeBuffer, &recvSiomlt, sizeof(gLink.handshakeBuffer));
-#else
-    *(u64 *)gLink.handshakeBuffer = REG_SIOMLT_RECV;
-#endif
     REG_SIOMLT_RECV = 0;
     gLink.handshakeAsMaster = FALSE;
     for (i = 0; i < MAX_LINK_PLAYERS; i++)
@@ -2242,13 +2230,9 @@ static void DoRecv(void)
     u16 recv[4];
     u8 i;
     u8 index;
-#ifdef UBFIX
     u64 recvSiomlt = REG_SIOMLT_RECV;
 
     memcpy(recv, &recvSiomlt, sizeof(recv));
-#else
-    *(u64 *)recv = REG_SIOMLT_RECV;
-#endif
     if (gLink.sendCmdIndex == 0)
     {
         for (i = 0; i < gLink.playerCount; i++)

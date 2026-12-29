@@ -176,10 +176,10 @@ static void ItemStorage_EraseMainMenu(u8);
 static void ItemStorage_MoveCursor(s32, bool8, struct ListMenu *);
 static void ItemStorage_PrintMenuItem(u8, u32, u8);
 
-static EWRAM_DATA const u8 *sTopMenuOptionOrder = NULL;
-static EWRAM_DATA u8 sTopMenuNumOptions = 0;
-EWRAM_DATA struct PlayerPCItemPageStruct gPlayerPCItemPageInfo = {};
-static EWRAM_DATA struct ItemStorageMenu *sItemStorageMenu = NULL;
+static const u8 *sTopMenuOptionOrder = NULL;
+static u8 sTopMenuNumOptions = 0;
+struct PlayerPCItemPageStruct gPlayerPCItemPageInfo = {};
+static struct ItemStorageMenu *sItemStorageMenu = NULL;
 
 static const u8 *const sItemStorage_OptionDescriptions[] =
 {

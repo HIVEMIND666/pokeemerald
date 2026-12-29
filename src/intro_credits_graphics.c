@@ -717,9 +717,9 @@ const struct CompressedSpriteSheet gSpriteSheet_CreditsRivalMay[] =
     {}
 };
 
-EWRAM_DATA u16 gIntroCredits_MovingSceneryVBase = 0;
-EWRAM_DATA s16 gIntroCredits_MovingSceneryVOffset = 0;
-EWRAM_DATA s16 gIntroCredits_MovingSceneryState = 0;
+u16 gIntroCredits_MovingSceneryVBase = 0;
+s16 gIntroCredits_MovingSceneryVOffset = 0;
+s16 gIntroCredits_MovingSceneryState = 0;
 
 static void CreateCloudSprites(void);
 static void CreateTreeSprites(void);

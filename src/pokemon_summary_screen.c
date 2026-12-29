@@ -125,7 +125,7 @@ enum
 #define TILE_FILLED_JAM_HEART    0x103C
 #define TILE_EMPTY_JAM_HEART     0x103D
 
-static EWRAM_DATA struct PokemonSummaryScreenData
+static struct PokemonSummaryScreenData
 {
     /*0x00*/ union {
         struct Pokemon *mons;
@@ -187,9 +187,9 @@ static EWRAM_DATA struct PokemonSummaryScreenData
     s16 switchCounter; // Used for various switch statement cases that decompress/load graphics or Pokémon data
     u8 unk_filler4[6];
 } *sMonSummaryScreen = NULL;
-EWRAM_DATA u8 gLastViewedMonIndex = 0;
-static EWRAM_DATA u8 sMoveSlotToReplace = 0;
-ALIGNED(4) static EWRAM_DATA u8 sAnimDelayTaskId = 0;
+u8 gLastViewedMonIndex = 0;
+static u8 sMoveSlotToReplace = 0;
+ALIGNED(4) static u8 sAnimDelayTaskId = 0;
 
 // forward declarations
 static bool8 LoadGraphics(void);
@@ -1529,7 +1529,6 @@ static void CloseSummaryScreen(u8 taskId)
     }
 }
 
-#ifdef PC_PORT
 // The symbols at the top work as buttons that turn the page.
 static void MousePageButtons(void)
 {
@@ -1538,17 +1537,14 @@ static void MousePageButtons(void)
     PcMouseAddButton(88, 0, page * 16, 16, DPAD_LEFT);
     PcMouseAddButton(88 + (page + 1) * 16, 0, (PSS_PAGE_COUNT - 1 - page) * 16, 16, DPAD_RIGHT);
 }
-#endif
 
 static void Task_HandleInput(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
-#ifdef PC_PORT
         MousePageButtons();
         // Only the moves react to other clicks, and A shows them.
         PcMouseSelect(sMonSummaryScreen->currPageIndex >= PSS_PAGE_BATTLE_MOVES && PcMouseInBox(80, 32, 160, 64) ? 0 : -1, 0);
-#endif
         if (JOY_NEW(DPAD_UP))
         {
             ChangeSummaryPokemon(taskId, -1);
@@ -1924,7 +1920,6 @@ static void SwitchToMoveSelection(u8 taskId)
     gTasks[taskId].func = Task_HandleInput_MoveSelect;
 }
 
-#ifdef PC_PORT
 // lastMove is the index of the last thing that can be selected.
 static void MoveSelectFollowMouse(s16 *data, u32 lastMove, u8 *moveIndex)
 {
@@ -1942,7 +1937,6 @@ static void MoveSelectFollowMouse(s16 *data, u32 lastMove, u8 *moveIndex)
         ChangeSelectedMove(data, item - *moveIndex, moveIndex);
     }
 }
-#endif
 
 static void Task_HandleInput_MoveSelect(u8 taskId)
 {
@@ -1950,9 +1944,7 @@ static void Task_HandleInput_MoveSelect(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-#ifdef PC_PORT
         MoveSelectFollowMouse(data, MAX_MON_MOVES, &sMonSummaryScreen->firstMoveIndex);
-#endif
         if (JOY_NEW(DPAD_UP))
         {
             data[0] = 4;
@@ -2093,9 +2085,7 @@ static void Task_HandleInput_MovePositionSwitch(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-#ifdef PC_PORT
         MoveSelectFollowMouse(data, MAX_MON_MOVES - 1, &sMonSummaryScreen->secondMoveIndex);
-#endif
         if (JOY_NEW(DPAD_UP))
         {
             data[0] = 3;
@@ -2239,10 +2229,8 @@ static void Task_HandleReplaceMoveInput(u8 taskId)
     {
         if (gPaletteFade.active != TRUE)
         {
-#ifdef PC_PORT
             MoveSelectFollowMouse(data, MAX_MON_MOVES, &sMonSummaryScreen->firstMoveIndex);
             MousePageButtons();
-#endif
             if (JOY_NEW(DPAD_UP))
             {
                 data[0] = 4;

@@ -7,7 +7,7 @@
 #include "battle_transition.h"
 #include "fieldmap.h"
 
-static EWRAM_DATA struct {
+static struct {
     const u16 *src;
     u16 *dest;
     u16 size;

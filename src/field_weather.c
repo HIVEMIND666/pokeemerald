@@ -60,8 +60,8 @@ static void None_Init(void);
 static void None_Main(void);
 static u8 None_Finish(void);
 
-EWRAM_DATA struct Weather gWeather = {0};
-EWRAM_DATA static u8 ALIGNED(2) sFieldEffectPaletteColorMapTypes[32] = {0};
+struct Weather gWeather = {0};
+static u8 ALIGNED(2) sFieldEffectPaletteColorMapTypes[32] = {0};
 
 static const u8 *sPaletteColorMapTypes;
 

@@ -45,10 +45,10 @@ struct EvoInfo
     u16 savedPalette[48];
 };
 
-static EWRAM_DATA struct EvoInfo *sEvoStructPtr = NULL;
-static EWRAM_DATA u16 *sBgAnimPal = NULL;
+static struct EvoInfo *sEvoStructPtr = NULL;
+static u16 *sBgAnimPal = NULL;
 
-COMMON_DATA void (*gCB2_AfterEvolution)(void) = NULL;
+void (*gCB2_AfterEvolution)(void) = NULL;
 
 #define sEvoCursorPos           gBattleCommunication[1] // when learning a new move
 #define sEvoGraphicsTaskId      gBattleCommunication[2]
@@ -909,9 +909,7 @@ static void Task_EvolutionScene(u8 taskId)
             // This Yes/No is used for both the initial "delete move?" prompt
             // and for the "stop learning move?" prompt
             // What Yes/No do next is determined by tLearnMoveYesState / tLearnMoveNoState
-#ifdef PC_PORT
             BattleYesNoFollowMouse(sEvoCursorPos);
-#endif
             if (JOY_NEW(DPAD_UP) && sEvoCursorPos != 0)
             {
                 // Moved onto YES

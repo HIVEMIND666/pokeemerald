@@ -68,13 +68,13 @@ struct CableCar
     u16 *pylonPoleTilemap;
 };
 
-static EWRAM_DATA struct CableCar *sCableCar = NULL;
-static EWRAM_DATA u8 sGroundX_Up = 0;
-static EWRAM_DATA u8 sGroundY_Up = 0;
-static EWRAM_DATA u8 sGroundSegmentY_Up = 0;
-static EWRAM_DATA u8 sGroundX_Down = 0;
-static EWRAM_DATA u8 sGroundY_Down = 0;
-static EWRAM_DATA u8 sGroundSegmentY_Down = 0;
+static struct CableCar *sCableCar = NULL;
+static u8 sGroundX_Up = 0;
+static u8 sGroundY_Up = 0;
+static u8 sGroundSegmentY_Up = 0;
+static u8 sGroundX_Down = 0;
+static u8 sGroundY_Down = 0;
+static u8 sGroundSegmentY_Down = 0;
 
 static void CB2_LoadCableCar(void);
 static void SetBgRegs(bool8);

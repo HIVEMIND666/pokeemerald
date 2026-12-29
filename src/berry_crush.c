@@ -367,7 +367,7 @@ static u32 Cmd_StopGame(struct BerryCrushGame *, u8 *);
 static u32 Cmd_CloseLink(struct BerryCrushGame *, u8 *);
 static u32 Cmd_Quit(struct BerryCrushGame *, u8 *);
 
-static EWRAM_DATA struct BerryCrushGame *sGame = NULL;
+static struct BerryCrushGame *sGame = NULL;
 
 static const u8 sBitTable[] = {
     1 << 0,

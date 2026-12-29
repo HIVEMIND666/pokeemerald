@@ -15,8 +15,8 @@ enum
 };
 
 #define ROAMER (&gSaveBlock1Ptr->roamer)
-EWRAM_DATA static u8 sLocationHistory[3][2] = {0};
-EWRAM_DATA static u8 sRoamerLocation[2] = {0};
+static u8 sLocationHistory[3][2] = {0};
+static u8 sRoamerLocation[2] = {0};
 
 #define ___ MAP_NUM(MAP_UNDEFINED) // For empty spots in the location table
 

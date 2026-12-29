@@ -49,7 +49,7 @@ struct BerryTagScreenStruct
 };
 
 // EWRAM vars
-static EWRAM_DATA struct BerryTagScreenStruct *sBerryTag = NULL;
+static struct BerryTagScreenStruct *sBerryTag = NULL;
 
 // const rom data
 static const struct BgTemplate sBackgroundTemplates[] =

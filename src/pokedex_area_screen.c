@@ -89,7 +89,7 @@ struct
     /*0xF70*/ u8 charBuffer[64];
     /*0xFB0*/ struct Sprite *areaUnknownSprites[3];
     /*0xFBC*/ u8 areaUnknownGraphicsBuffer[0x600];
-} static EWRAM_DATA *sPokedexAreaScreen = NULL;
+} static *sPokedexAreaScreen = NULL;
 
 static void FindMapsWithMon(u16);
 static void BuildAreaGlowTilemap(void);
