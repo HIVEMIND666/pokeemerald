@@ -546,9 +546,6 @@ static void VBlankCB_MainMenu(void)
 
 void CB2_InitMainMenu(void)
 {
-#ifdef PC_PORT
-    PcSetMovie(FALSE);
-#endif
     InitMainMenu(FALSE);
 }
 

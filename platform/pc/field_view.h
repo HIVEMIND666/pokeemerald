@@ -28,8 +28,6 @@ struct FieldTile
 struct FieldView
 {
     bool8 active;
-    bool8 smallPage; // a battle or full-screen page is drawn small
-    bool8 isMovie;
     bool8 fillInterface; // a full-screen effect is using the interface layer
     u8 tileOffsetX; // the tilemap position of the camera's corner
     u8 tileOffsetY;

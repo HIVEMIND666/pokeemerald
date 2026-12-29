@@ -30,7 +30,8 @@ static HWND sWindow;
 static CRITICAL_SECTION sFrameLock;
 static CRITICAL_SECTION sSaveLock;
 static uint32_t sFrame[MAX_FRAME_W * MAX_FRAME_H];
-static struct FrameLayout sFrameLayout = {MIN_FRAME_W, MIN_FRAME_H, 1, FRAME_SCALE};
+static int sFrameW = MIN_FRAME_W;
+static int sFrameH = MIN_FRAME_H;
 static volatile LONG sClientSize = MAKELONG(MIN_FRAME_W, MIN_FRAME_H);
 static char sSavePath[MAX_PATH];
 static char sSettingsPath[MAX_PATH];
@@ -44,18 +45,19 @@ static DWORD sGameThreadId;
 
 // Video
 
-void HostGetFrameLayout(int smallPage, struct FrameLayout *layout)
+void HostGetFrameSize(int *width, int *height)
 {
     LONG size = sClientSize;
 
-    FrameLayoutForWindow(LOWORD(size), HIWORD(size), smallPage, layout);
+    FrameSizeForWindow(LOWORD(size), HIWORD(size), width, height);
 }
 
-void HostPresent(const uint32_t *pixels, const struct FrameLayout *layout)
+void HostPresent(const uint32_t *pixels, int width, int height)
 {
     EnterCriticalSection(&sFrameLock);
-    memcpy(sFrame, pixels, layout->width * layout->height * sizeof(*pixels));
-    sFrameLayout = *layout;
+    memcpy(sFrame, pixels, width * height * sizeof(*pixels));
+    sFrameW = width;
+    sFrameH = height;
     LeaveCriticalSection(&sFrameLock);
     InvalidateRect(sWindow, NULL, FALSE);
 }
@@ -70,13 +72,13 @@ static void Paint(HDC dc)
     int frameW, frameH, width, height, x, y, scale;
 
     EnterCriticalSection(&sFrameLock);
-    frameW = sFrameLayout.width;
-    frameH = sFrameLayout.height;
-    scale = sFrameLayout.scale;
+    frameW = sFrameW;
+    frameH = sFrameH;
     memcpy(sPixels, sFrame, frameW * frameH * sizeof(*sPixels));
     LeaveCriticalSection(&sFrameLock);
 
     GetClientRect(sWindow, &client);
+    scale = min(client.right / MIN_FRAME_W, client.bottom / MIN_FRAME_H);
     if (scale >= 1)
     {
         width = frameW * scale;

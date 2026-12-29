@@ -12,9 +12,8 @@
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
 
-extern struct FrameLayout gPcFrameLayout; // of the frame being drawn
-#define gPcFrameW gPcFrameLayout.width
-#define gPcFrameH gPcFrameLayout.height
+extern int gPcFrameW; // size of the frame being drawn
+extern int gPcFrameH;
 
 // Takes the PCM block SoundMain just mixed. NULL-safe: skipped blocks are silent.
 void PcAudioPushPcm(const int8_t *left, const int8_t *right, int count);
