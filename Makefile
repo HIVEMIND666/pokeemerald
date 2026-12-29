@@ -23,14 +23,14 @@ ifeq (compare,$(MAKECMDGOALS))
 endif
 
 # Native PC builds (see platform/pc/README.md)
-PC ?= 0
+PC_TARGET := 0
 ifeq (pc,$(MAKECMDGOALS))
-  PC := win32
+  PC_TARGET := win32
 endif
 ifeq (pc-headless,$(MAKECMDGOALS))
-  PC := headless
+  PC_TARGET := headless
 endif
-ifneq ($(PC),0)
+ifneq ($(PC_TARGET),0)
   MODERN := 1
 endif
 
@@ -171,7 +171,7 @@ MAKEFLAGS += --no-print-directory
 # Delete files that weren't built properly
 .DELETE_ON_ERROR:
 
-ifneq ($(PC),0)
+ifneq ($(PC_TARGET),0)
   include platform/pc/pc.mk
 endif
 
@@ -213,7 +213,7 @@ endif
 C_SRCS_IN := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_SRCS := $(foreach src,$(C_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
 C_ASM_SRCS := $(wildcard $(C_SUBDIR)/*.s $(C_SUBDIR)/*/*.s $(C_SUBDIR)/*/*/*.s)
-ifneq ($(PC),0)
+ifneq ($(PC_TARGET),0)
   C_SRCS := $(filter-out $(PC_REPLACED_SRCS),$(C_SRCS))
   C_ASM_SRCS :=
 endif
@@ -235,7 +235,7 @@ OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
 SUBDIRS  := $(sort $(dir $(OBJS)))
 $(shell mkdir -p $(SUBDIRS))
 
-ifneq ($(PC),0)
+ifneq ($(PC_TARGET),0)
 pc pc-headless: $(PC_EXE)
 endif
 .PHONY: pc pc-headless
@@ -372,7 +372,7 @@ ifneq ($(NODEP),1)
 -include $(addprefix $(OBJ_DIR)/,$(DATA_ASM_SRCS:.s=.d))
 endif
 
-ifneq ($(PC),0)
+ifneq ($(PC_TARGET),0)
 include platform/pc/pc_rules.mk
 endif
 

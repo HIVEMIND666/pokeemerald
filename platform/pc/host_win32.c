@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "host.h"
+#include "gba_faults.h"
 
 #define WINDOW_CLASS "PokemonEmeraldPC"
 #define WINDOW_TITLE "Pokemon Emerald"
@@ -33,6 +34,7 @@ static char sCrashPath[MAX_PATH];
 static volatile LONG sFastForward;
 static volatile LONG sHasFocus;
 static volatile LONG sMuted;
+static DWORD sGameThreadId;
 
 // Video
 
@@ -527,6 +529,39 @@ static void InitPaths(void)
 
 // Crashes
 
+// Sees every exception first, and lets the ones a GBA would ignore continue.
+static LONG CALLBACK FixException(EXCEPTION_POINTERS *exception)
+{
+    CONTEXT *context = exception->ContextRecord;
+    EXCEPTION_RECORD *record = exception->ExceptionRecord;
+    struct FaultState state =
+    {
+        {(uint32_t *)&context->Eax, (uint32_t *)&context->Ecx, (uint32_t *)&context->Edx, (uint32_t *)&context->Ebx,
+         (uint32_t *)&context->Esp, (uint32_t *)&context->Ebp, (uint32_t *)&context->Esi, (uint32_t *)&context->Edi},
+        (uint32_t *)&context->Eip,
+        (uint32_t *)&context->EFlags,
+    };
+    int fixed = 0;
+
+    if (GetCurrentThreadId() != sGameThreadId)
+        return EXCEPTION_CONTINUE_SEARCH;
+
+    switch (record->ExceptionCode)
+    {
+    case EXCEPTION_ACCESS_VIOLATION:
+        fixed = FixNullAccess(&state, record->ExceptionInformation[1]);
+        break;
+    case EXCEPTION_SINGLE_STEP:
+        fixed = FinishNullAccess(&state);
+        break;
+    case EXCEPTION_INT_DIVIDE_BY_ZERO:
+    case EXCEPTION_INT_OVERFLOW:
+        fixed = FixDivide(&state);
+        break;
+    }
+    return fixed ? EXCEPTION_CONTINUE_EXECUTION : EXCEPTION_CONTINUE_SEARCH;
+}
+
 static LONG WINAPI OnException(EXCEPTION_POINTERS *exception)
 {
     CONTEXT *context = exception->ContextRecord;
@@ -621,6 +656,7 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
 
 static DWORD WINAPI GameThread(LPVOID param)
 {
+    sGameThreadId = GetCurrentThreadId();
     PcGameMain();
     return 0;
 }
@@ -630,6 +666,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     WNDCLASSA windowClass = {0};
     MSG message;
 
+    AddVectoredExceptionHandler(1, FixException);
     SetUnhandledExceptionFilter(OnException);
     SetProcessDPIAware();
     timeBeginPeriod(1);
@@ -660,7 +697,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     ShowWindow(sWindow, SW_SHOWNORMAL);
 
     // The game gets its own thread so that dragging the window doesn't pause it.
-    CreateThread(NULL, 4 * 1024 * 1024, GameThread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+    CreateThread(NULL, 4 * 1024 * 1024, GameThread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, &sGameThreadId);
 
     while (GetMessageA(&message, NULL, 0, 0) > 0)
     {

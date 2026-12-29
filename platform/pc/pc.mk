@@ -4,7 +4,7 @@
 
 PC_DIR := platform/pc
 
-ifeq ($(PC),win32)
+ifeq ($(PC_TARGET),win32)
   PC_PREFIX  ?= i686-w64-mingw32-
   PC_CC      := $(PC_PREFIX)gcc
   PC_AS      := $(PC_PREFIX)as
@@ -30,13 +30,14 @@ PC_REPLACED_SRCS := $(addprefix src/, siirtc.c agb_flash.c agb_flash_1m.c \
 
 PC_CPPFLAGS := -iquote include -iquote $(PC_DIR) -DMODERN=1 -DPC_PORT=1 -Wno-trigraphs
 
-# -fwrapv and -fno-strict-aliasing: the game relies on both.
+# -fwrapv, -fno-strict-aliasing, -fno-delete-null-pointer-checks: the game
+#   relies on behavior that the C standard leaves undefined.
 # -funsigned-char and -mno-ms-bitfields: match the GBA compiler's data layout.
 PC_CFLAGS := -O2 -g -std=gnu17 -funsigned-char -mno-ms-bitfields -fwrapv \
-  -fno-strict-aliasing -fno-common -fno-pie -fno-toplevel-reorder -msse2 -mfpmath=sse \
+  -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-common -fno-pie -fno-toplevel-reorder -msse2 -mfpmath=sse \
   -w $(PC_EXTRA_CFLAGS)
 
-OBJ_DIR := $(BUILD_DIR)/pc-$(PC)
+OBJ_DIR := $(BUILD_DIR)/pc-$(PC_TARGET)
 C_BUILDDIR = $(OBJ_DIR)/$(C_SUBDIR)
 DATA_ASM_BUILDDIR = $(OBJ_DIR)/$(DATA_ASM_SUBDIR)
 MID_BUILDDIR = $(OBJ_DIR)/$(MID_SUBDIR)
@@ -47,7 +48,7 @@ $(shell mkdir -p $(PC_BUILDDIR))
 PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o \
   gba_audio.o m4a_engine.o game_devices.o)
 # The program around it, which keeps running through a soft reset.
-PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o $(PC_HOST).o)
+PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o $(PC_HOST).o)
 
 PC_ASSEMBLE_DATA = $(PREPROC) $< charmap.txt | $(PC_CC) -E -x assembler-with-cpp -I include -DMODERN=1 - \
   | $(PREPROC) -ie $< charmap.txt | python3 $(PC_DIR)/convert_asm.py | $(PC_AS) --defsym MODERN=1 -o $@ && $(PC_FIX_ASM)
