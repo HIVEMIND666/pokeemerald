@@ -1050,3 +1050,38 @@ void PpuDrawLine(int line, u32 *frame)
     }
     AdvanceAffineCounters();
 }
+
+static struct
+{
+    const u16 *pixels;
+    int width, height, rows;
+} sNotice;
+
+void PcSetNotice(const u16 *pixels, int width, int height, int rows)
+{
+    sNotice.pixels = pixels;
+    sNotice.width = width;
+    sNotice.height = height;
+    sNotice.rows = rows;
+}
+
+void PpuDrawNotice(u32 *frame)
+{
+    // It has the size of the text, and is in the corner of what the text is in.
+    int scale = sSmallInterface ? 1 : FRAME_SCALE;
+    int right = sSmallInterface ? gPcFrameW : (gPcFrameW + MIN_FRAME_W) / 2;
+    int top = sSmallInterface ? 0 : (gPcFrameH - MIN_FRAME_H) / 2;
+    int left = right - sNotice.width * scale;
+    int x, y;
+
+    if (sNotice.pixels == NULL)
+        return;
+    for (y = 0; y < sNotice.rows * scale; y++)
+    {
+        const u16 *row = &sNotice.pixels[(sNotice.height - sNotice.rows + y / scale) * sNotice.width];
+
+        for (x = 0; x < sNotice.width * scale; x++)
+            if (!(row[x / scale] & PC_NOTICE_TRANSPARENT))
+                frame[(top + y) * gPcFrameW + left + x] = ToRgb888(row[x / scale]);
+    }
+}

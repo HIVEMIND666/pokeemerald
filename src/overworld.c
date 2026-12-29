@@ -1,6 +1,7 @@
 #include "global.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
+#include "autosave.h"
 #include "battle_setup.h"
 #include "berry.h"
 #include "bg.h"
@@ -1451,6 +1452,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
         }
         else
         {
+            TryAutosave();
             PlayerStep(inputStruct.dpadDirection, newKeys, heldKeys);
         }
     }
@@ -1537,6 +1539,7 @@ void CB2_NewGame(void)
     NewGameInitData();
     ResetInitialPlayerAvatarState();
     PlayTimeCounter_Start();
+    ResetAutosaveTimer();
     ScriptContext_Init();
     UnlockPlayerFieldControls();
     gFieldCallback = ExecuteTruckSequence;
@@ -1733,6 +1736,7 @@ void CB2_ContinueSavedGame(void)
         InitMapFromSavedGame();
 
     PlayTimeCounter_Start();
+    ResetAutosaveTimer();
     ScriptContext_Init();
     UnlockPlayerFieldControls();
     InitMatchCallCounters();

@@ -11,6 +11,8 @@
 
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
+// Draws the picture of PcSetNotice, once the lines are done.
+void PpuDrawNotice(uint32_t *frame);
 
 // Finds what part of the GBA's screen is drawn at a place in the frame. Only
 // looks at the interface. Gives a place off the screen if there is none.

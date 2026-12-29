@@ -42,6 +42,7 @@ static volatile LONG sHasFocus;
 static volatile LONG sMuted;
 static volatile LONG sWideView = TRUE;
 static volatile LONG sSmallInterface = TRUE;
+static int sAutosave = TRUE;
 static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
 static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
 static volatile LONG sMouseClicks;
@@ -337,7 +338,9 @@ static void LoadSettings(void)
                       "[Display]\nWideView=1\n"
                       "; 1 draws text and menus at the size of the map, 0 twice as large.\n"
                       "; F8 switches while playing.\n"
-                      "SmallInterface=1\n");
+                      "SmallInterface=1\n"
+                      "\n; 1 saves the game by itself now and then, in a file of its own.\n"
+                      "[Game]\nAutosave=1\n");
         fclose(file);
         return;
     }
@@ -357,6 +360,7 @@ static void LoadSettings(void)
 
     sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
     sSmallInterface = GetPrivateProfileIntA("Display", "SmallInterface", 1, sSettingsPath) != 0;
+    sAutosave = GetPrivateProfileIntA("Game", "Autosave", 1, sSettingsPath) != 0;
 
     for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
     {
@@ -716,6 +720,22 @@ void HostLockSave(void)
 void HostUnlockSave(void)
 {
     LeaveCriticalSection(&sSaveLock);
+}
+
+int HostMoveFile(const char *from, const char *to)
+{
+    return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING);
+}
+
+int HostGetAutosave(void)
+{
+    return sAutosave;
+}
+
+void HostSetAutosave(int on)
+{
+    sAutosave = on;
+    WritePrivateProfileStringA("Game", "Autosave", on ? "1" : "0", sSettingsPath);
 }
 
 static void InitPaths(void)
