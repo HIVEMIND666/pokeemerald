@@ -5406,9 +5406,7 @@ static void Cmd_yesnoboxlearnmove(void)
         BattleCreateYesNoCursorAt(0);
         break;
     case 1:
-#ifdef PC_PORT
         BattleYesNoFollowMouse(gBattleCommunication[CURSOR_POSITION]);
-#endif
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
@@ -5523,9 +5521,7 @@ static void Cmd_yesnoboxstoplearningmove(void)
         BattleCreateYesNoCursorAt(0);
         break;
     case 1:
-#ifdef PC_PORT
         BattleYesNoFollowMouse(gBattleCommunication[CURSOR_POSITION]);
-#endif
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
@@ -5822,9 +5818,7 @@ static void Cmd_yesnobox(void)
         BattleCreateYesNoCursorAt(0);
         break;
     case 1:
-#ifdef PC_PORT
         BattleYesNoFollowMouse(gBattleCommunication[CURSOR_POSITION]);
-#endif
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
@@ -10206,7 +10200,6 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
     }
 }
 
-#ifdef PC_PORT
 // Turns the mouse's movement into the d-pad press that moves the cursor there.
 void BattleYesNoFollowMouse(u8 cursorPosition)
 {
@@ -10218,7 +10211,6 @@ void BattleYesNoFollowMouse(u8 cursorPosition)
     if (PcMouseSelect(item, cursorPosition))
         gMain.newKeys |= item == 0 ? DPAD_UP : DPAD_DOWN;
 }
-#endif
 
 void BattleCreateYesNoCursorAt(u8 cursorPosition)
 {
@@ -10252,9 +10244,7 @@ static void Cmd_trygivecaughtmonnick(void)
         BattleCreateYesNoCursorAt(0);
         break;
     case 1:
-#ifdef PC_PORT
         BattleYesNoFollowMouse(gBattleCommunication[CURSOR_POSITION]);
-#endif
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);

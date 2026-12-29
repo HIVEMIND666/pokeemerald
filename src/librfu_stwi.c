@@ -8,7 +8,7 @@ void STWI_stop_timer(void);
 s32 STWI_restart_Command(void);
 s32 STWI_reset_ClockCounter(void);
 
-COMMON_DATA struct STWIStatus *gSTWIStatus = NULL;
+struct STWIStatus *gSTWIStatus = NULL;
 
 void STWI_init_all(struct RfuIntrStruct *interruptStruct, IntrFunc *interrupt, bool8 copyInterruptToRam)
 {
@@ -67,10 +67,6 @@ void AgbRFU_SoftReset(void)
     *timerH = 0;
     *timerL = 0;
     *timerH = TIMER_ENABLE | TIMER_1024CLK;
-#ifndef PC_PORT // there is no adapter or running timer
-    while (*timerL <= 0x11)
-        REG_RCNT = R_DIRECT_MODE | R_SO_OUT | R_SD_OUT | R_SD;
-#endif
     *timerH = TIMER_1024CLK;
     REG_RCNT = R_DIRECT_MODE | R_SO_OUT | R_SD_OUT;
     REG_SIOCNT = SIO_INTR_ENABLE | SIO_32BIT_MODE | SIO_IN_SCK_2M | SIO_SCK_IN;

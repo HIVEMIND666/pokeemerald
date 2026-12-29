@@ -21,7 +21,7 @@ struct AnimStatsChangeData
     u16 species;
 };
 
-static EWRAM_DATA struct AnimStatsChangeData *sAnimStatsChangeData = {0};
+static struct AnimStatsChangeData *sAnimStatsChangeData = {0};
 
 static void StartBlendAnimSpriteColor(u8, u32);
 static void AnimTask_BlendSpriteColor_Step2(u8);
@@ -67,9 +67,7 @@ void AnimTask_BlendBattleAnimPalExclude(u8 taskId)
         selectedPalettes = 0;
         // fall through
     case ANIM_ATTACKER:
-#ifdef UBFIX
     default:
-#endif
         animBattlers[0] = gBattleAnimAttacker;
         break;
     case 3:
@@ -1100,7 +1098,7 @@ static void AnimTask_WaitAndRestoreVisibility(u8 taskId)
 
 void SetAnimBgAttribute(u8 bgId, u8 attributeId, u8 value)
 {
-    static EWRAM_DATA u16 sBgCnt = 0;
+    static u16 sBgCnt = 0;
     if (bgId < 4)
     {
         sBgCnt = GetGpuReg(sBattleAnimBgCntSet[bgId]);

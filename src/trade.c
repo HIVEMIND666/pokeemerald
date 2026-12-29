@@ -163,18 +163,18 @@ struct InGameTrade {
     u16 requestedSpecies;
 };
 
-static EWRAM_DATA u8 *sMenuTextTileBuffer = NULL;
+static u8 *sMenuTextTileBuffer = NULL;
 
 // Bytes 0-2 are used for the player's name text
 // Bytes 3-5 are used for the partner's name text
 // Bytes 6-7 are used for the Cancel text
 // Bytes 8-13 are used for the Choose a Pokémon text
 // See the corresponding GFXTAGs in src/data/trade.h
-static EWRAM_DATA u8 *sMenuTextTileBuffers[NUM_MENU_TEXT_SPRITES] = {NULL};
+static u8 *sMenuTextTileBuffers[NUM_MENU_TEXT_SPRITES] = {NULL};
 
-EWRAM_DATA struct Mail gTradeMail[PARTY_SIZE] = {0};
-EWRAM_DATA u8 gSelectedTradeMonPositions[2] = {0};
-static EWRAM_DATA struct {
+struct Mail gTradeMail[PARTY_SIZE] = {0};
+u8 gSelectedTradeMonPositions[2] = {0};
+static struct {
     u8 bg2hofs;
     u8 bg3hofs;
     u8 filler_2[38];
@@ -211,7 +211,7 @@ static EWRAM_DATA struct {
     u16 tilemapBuffer[BG_SCREEN_SIZE / 2];
 } *sTradeMenu = NULL;
 
-static EWRAM_DATA struct {
+static struct {
     struct Pokemon tempMon; // Used as a temp variable when swapping Pokémon
     u32 timer;
     u32 monPersonalities[2];

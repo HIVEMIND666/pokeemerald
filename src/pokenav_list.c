@@ -93,7 +93,7 @@ static u32 LoopedTask_PrintCheckPageInfo(s32);
 static const u16 sListArrow_Pal[] = INCGFX_U16("graphics/pokenav/list_arrows.png", ".gbapal");
 static const u32 sListArrow_Gfx[] = INCGFX_U32("graphics/pokenav/list_arrows.png", ".4bpp.lz");
 
-static EWRAM_DATA u32 sMoveWindowDownIndex = 0; // Read, but pointlessly
+static u32 sMoveWindowDownIndex = 0; // Read, but pointlessly
 
 bool32 CreatePokenavList(const struct BgTemplate *bgTemplate, struct PokenavListTemplate *listTemplate, u32 tileOffset)
 {
@@ -348,7 +348,6 @@ static struct PokenavListWindowState *GetPokenavListWindowState(void)
     return &list->windowState;
 }
 
-#ifdef PC_PORT
 // If this returns TRUE, PokenavList_MoveCursorUp will move the cursor to the item
 // that the mouse points at.
 bool32 PokenavList_FollowMouse(void)
@@ -369,7 +368,6 @@ bool32 PokenavList_FollowMouse(void)
     PcMouseWait();
     return TRUE;
 }
-#endif
 
 int PokenavList_MoveCursorUp(void)
 {

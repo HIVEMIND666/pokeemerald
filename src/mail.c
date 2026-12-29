@@ -75,7 +75,7 @@ struct MailRead
     /*0x122c*/ u8 bg2TilemapBuffer[0x1000];
 };
 
-static EWRAM_DATA struct MailRead *sMailRead = NULL;
+static struct MailRead *sMailRead = NULL;
 
 static void CB2_InitMailRead(void);
 static void BufferMailText(void);

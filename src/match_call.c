@@ -127,8 +127,8 @@ struct BattleFrontierStreakInfo
     u16 streak;
 };
 
-static EWRAM_DATA struct MatchCallState sMatchCallState = {0};
-static EWRAM_DATA struct BattleFrontierStreakInfo sBattleFrontierStreakInfo = {0};
+static struct MatchCallState sMatchCallState = {0};
+static struct BattleFrontierStreakInfo sBattleFrontierStreakInfo = {0};
 
 static u32 GetCurrentTotalMinutes(struct Time *);
 static u32 GetNumRegisteredTrainers(void);

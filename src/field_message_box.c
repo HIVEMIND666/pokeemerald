@@ -6,7 +6,7 @@
 #include "match_call.h"
 #include "field_message_box.h"
 
-static EWRAM_DATA u8 sFieldMessageBoxMode = 0;
+static u8 sFieldMessageBoxMode = 0;
 
 static void ExpandStringAndStartDrawFieldMessage(const u8 *, bool32);
 static void StartDrawFieldMessage(void);

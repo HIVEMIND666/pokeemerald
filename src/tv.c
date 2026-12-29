@@ -63,10 +63,10 @@ enum {
     ROULETTE,
 };
 
-COMMON_DATA s8 sCurTVShowSlot = 0;
-COMMON_DATA u16 sTV_SecretBaseVisitMovesTemp[8] = {0};
-COMMON_DATA u8 sTV_DecorationsBuffer[DECOR_MAX_SECRET_BASE] = {0};
-COMMON_DATA struct {
+s8 sCurTVShowSlot = 0;
+u16 sTV_SecretBaseVisitMovesTemp[8] = {0};
+u8 sTV_DecorationsBuffer[DECOR_MAX_SECRET_BASE] = {0};
+struct {
     u8 level;
     u16 species;
     u16 move;
@@ -76,13 +76,13 @@ static u8 sTVShowMixingNumPlayers;
 static u8 sTVShowNewsMixingNumPlayers;
 static s8 sTVShowMixingCurSlot;
 
-static EWRAM_DATA u16 sPokemonAnglerSpecies = 0;
-static EWRAM_DATA u16 sPokemonAnglerAttemptCounters = 0;
-static EWRAM_DATA u16 sFindThatGamerCoinsSpent = 0;
-static EWRAM_DATA u8 sFindThatGamerWhichGame = SLOT_MACHINE;
-static EWRAM_DATA ALIGNED(4) u8 sRecordMixingPartnersWithoutShowsToShare = 0;
-static EWRAM_DATA ALIGNED(4) u8 sTVShowState = 0;
-static EWRAM_DATA u8 sTVSecretBaseSecretsRandomValues[3] = {};
+static u16 sPokemonAnglerSpecies = 0;
+static u16 sPokemonAnglerAttemptCounters = 0;
+static u16 sFindThatGamerCoinsSpent = 0;
+static u8 sFindThatGamerWhichGame = SLOT_MACHINE;
+static ALIGNED(4) u8 sRecordMixingPartnersWithoutShowsToShare = 0;
+static ALIGNED(4) u8 sTVShowState = 0;
+static u8 sTVSecretBaseSecretsRandomValues[3] = {};
 
 static void ClearPokeNews(void);
 static u8 GetTVGroupByShowId(u8);

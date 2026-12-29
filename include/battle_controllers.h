@@ -308,9 +308,7 @@ void CB2_SetUpReshowBattleScreenAfterMenu2(void);
 void Task_PlayerController_RestoreBgmAfterCry(u8 taskId);
 void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum);
 void ActionSelectionDestroyCursorAt(u8 cursorPosition);
-#ifdef PC_PORT
 void ActionSelectionFollowMouse(void);
-#endif
 void InitMoveSelectionsVarsAndStrings(void);
 
 // recorded player controller

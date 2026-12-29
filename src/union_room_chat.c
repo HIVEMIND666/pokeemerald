@@ -310,9 +310,9 @@ static bool32 Display_AskConfirmLeaderLeave(u8 *state);
 static void SpriteCB_TextEntryCursor(struct Sprite *sprite);
 static void SpriteCB_TextEntryArrow(struct Sprite *sprite);
 
-static EWRAM_DATA struct UnionRoomChat *sChat = NULL;
-static EWRAM_DATA struct UnionRoomChatDisplay *sDisplay = NULL;
-static EWRAM_DATA struct UnionRoomChatSprites *sSprites = NULL;
+static struct UnionRoomChat *sChat = NULL;
+static struct UnionRoomChatDisplay *sDisplay = NULL;
+static struct UnionRoomChatSprites *sSprites = NULL;
 
 static void (*const sChatMainFunctions[])(void) = {
     [CHAT_FUNC_JOIN]          = Chat_Join,

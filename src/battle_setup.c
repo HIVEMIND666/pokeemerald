@@ -92,22 +92,22 @@ static void HandleRematchVarsOnBattleEnd(void);
 static const u8 *GetIntroSpeechOfApproachingTrainer(void);
 static const u8 *GetTrainerCantBattleSpeech(void);
 
-EWRAM_DATA static u16 sTrainerBattleMode = 0;
-EWRAM_DATA u16 gTrainerBattleOpponent_A = 0;
-EWRAM_DATA u16 gTrainerBattleOpponent_B = 0;
-EWRAM_DATA u16 gPartnerTrainerId = 0;
-EWRAM_DATA static u16 sTrainerObjectEventLocalId = 0;
-EWRAM_DATA static u8 *sTrainerAIntroSpeech = NULL;
-EWRAM_DATA static u8 *sTrainerBIntroSpeech = NULL;
-EWRAM_DATA static u8 *sTrainerADefeatSpeech = NULL;
-EWRAM_DATA static u8 *sTrainerBDefeatSpeech = NULL;
-EWRAM_DATA static u8 *sTrainerVictorySpeech = NULL;
-EWRAM_DATA static u8 *sTrainerCannotBattleSpeech = NULL;
-EWRAM_DATA static u8 *sTrainerBattleEndScript = NULL;
-EWRAM_DATA static u8 *sTrainerABattleScriptRetAddr = NULL;
-EWRAM_DATA static u8 *sTrainerBBattleScriptRetAddr = NULL;
-EWRAM_DATA static bool8 sShouldCheckTrainerBScript = FALSE;
-EWRAM_DATA static u8 sNoOfPossibleTrainerRetScripts = 0;
+static u16 sTrainerBattleMode = 0;
+u16 gTrainerBattleOpponent_A = 0;
+u16 gTrainerBattleOpponent_B = 0;
+u16 gPartnerTrainerId = 0;
+static u16 sTrainerObjectEventLocalId = 0;
+static u8 *sTrainerAIntroSpeech = NULL;
+static u8 *sTrainerBIntroSpeech = NULL;
+static u8 *sTrainerADefeatSpeech = NULL;
+static u8 *sTrainerBDefeatSpeech = NULL;
+static u8 *sTrainerVictorySpeech = NULL;
+static u8 *sTrainerCannotBattleSpeech = NULL;
+static u8 *sTrainerBattleEndScript = NULL;
+static u8 *sTrainerABattleScriptRetAddr = NULL;
+static u8 *sTrainerBBattleScriptRetAddr = NULL;
+static bool8 sShouldCheckTrainerBScript = FALSE;
+static u8 sNoOfPossibleTrainerRetScripts = 0;
 
 // The first transition is used if the enemy Pokémon are lower level than our Pokémon.
 // Otherwise, the second transition is used.

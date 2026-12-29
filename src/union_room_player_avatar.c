@@ -16,8 +16,8 @@
 // get the sprite index of that player.
 #define UR_PLAYER_SPRITE_ID(leaderId, memberId) (MAX_RFU_PLAYERS * leaderId + memberId)
 
-static EWRAM_DATA struct UnionRoomObject *sUnionObjWork = NULL;
-static EWRAM_DATA u32 sUnionObjRefreshTimer = 0;
+static struct UnionRoomObject *sUnionObjWork = NULL;
+static u32 sUnionObjRefreshTimer = 0;
 
 static u8 CreateTask_AnimateUnionRoomPlayers(void);
 static u32 IsUnionRoomPlayerInvisible(u32, u32);

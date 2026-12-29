@@ -33,9 +33,9 @@
 #define NUM_FORCED_MOVEMENTS 18
 #define NUM_ACRO_BIKE_COLLISIONS 5
 
-static EWRAM_DATA u8 sSpinStartFacingDir = 0;
-EWRAM_DATA struct ObjectEvent gObjectEvents[OBJECT_EVENTS_COUNT] = {};
-EWRAM_DATA struct PlayerAvatar gPlayerAvatar = {};
+static u8 sSpinStartFacingDir = 0;
+struct ObjectEvent gObjectEvents[OBJECT_EVENTS_COUNT] = {};
+struct PlayerAvatar gPlayerAvatar = {};
 
 // static declarations
 static u8 ObjectEventCB2_NoMovement2(void);
@@ -655,11 +655,7 @@ static void PlayerNotOnBikeMoving(u8 direction, u16 heldKeys)
         return;
     }
 
-#ifdef PC_PORT
     if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_UNDERWATER) && PcRunHeld() && FlagGet(FLAG_SYS_B_DASH)
-#else
-    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_UNDERWATER) && (heldKeys & B_BUTTON) && FlagGet(FLAG_SYS_B_DASH)
-#endif
      && IsRunningDisallowed(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior) == 0)
     {
         PlayerRun(direction);

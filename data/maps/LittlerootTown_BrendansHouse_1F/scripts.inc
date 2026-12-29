@@ -371,11 +371,7 @@ PlayersHouse_1F_Text_TheresAMovieOnTV:
 PlayersHouse_1F_Text_RunningShoesManual:
 	.string "It's the instruction booklet for the\n"
 	.string "RUNNING SHOES.\p"
-#ifdef PC_PORT
 	.string "“Hold SHIFT to run while\n"
-#else
-	.string "“Press the B Button to run while\n"
-#endif
 	.string "wearing your RUNNING SHOES.\p"
 	.string "“Lace up your RUNNING SHOES and hit\n"
 	.string "the road running!”$"

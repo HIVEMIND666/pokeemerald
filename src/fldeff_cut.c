@@ -65,7 +65,7 @@ static u8 sTileCountFromPlayer_Y;
 static bool8 sHyperCutTiles[CUT_HYPER_AREA];
 
 // EWRAM variables
-static EWRAM_DATA u8 *sCutGrassSpriteArrayPtr = NULL;
+static u8 *sCutGrassSpriteArrayPtr = NULL;
 
 // const rom data
 static const struct HyperCutterUnk sHyperCutStruct[] =

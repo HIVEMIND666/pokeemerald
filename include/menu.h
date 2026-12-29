@@ -67,10 +67,8 @@ void ScheduleBgCopyTilemapToVram(u8 bgId);
 void PrintMenuTable(u8 windowId, u8 itemCount, const struct MenuAction *menuActions);
 u8 InitMenuInUpperLeftCornerNormal(u8 windowId, u8 itemCount, u8 initialCursorPos);
 u8 Menu_GetCursorPos(void);
-#ifdef PC_PORT
 s32 Menu_GetMouseItem(void);
 void Menu_FollowMouse(s32 item);
-#endif
 s8 Menu_ProcessInput(void);
 s8 Menu_ProcessInputNoWrap(void);
 void BlitMenuInfoIcon(u8 windowId, u8 iconId, u16 x, u16 y);

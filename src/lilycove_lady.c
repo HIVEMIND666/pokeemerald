@@ -30,11 +30,11 @@ static u8 BufferQuizAuthorName(void);
 static bool8 IsQuizTrainerIdNotPlayer(void);
 static u8 GetPlayerNameLength(const u8 *);
 
-static EWRAM_DATA struct LilycoveLadyFavor *sFavorLadyPtr = NULL;
-static EWRAM_DATA struct LilycoveLadyQuiz *sQuizLadyPtr = NULL;
-static EWRAM_DATA struct LilycoveLadyContest *sContestLadyPtr = NULL;
+static struct LilycoveLadyFavor *sFavorLadyPtr = NULL;
+static struct LilycoveLadyQuiz *sQuizLadyPtr = NULL;
+static struct LilycoveLadyContest *sContestLadyPtr = NULL;
 
-extern EWRAM_DATA u16 gSpecialVar_ItemId;
+extern u16 gSpecialVar_ItemId;
 
 u8 GetLilycoveLadyId(void)
 {

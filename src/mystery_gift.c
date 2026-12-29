@@ -11,7 +11,7 @@
 #include "mystery_gift.h"
 #include "constants/mystery_gift.h"
 
-static EWRAM_DATA bool32 sStatsEnabled = FALSE;
+static bool32 sStatsEnabled = FALSE;
 
 static void ClearSavedWonderNewsMetadata(void);
 static void ClearSavedWonderNews(void);
@@ -478,7 +478,6 @@ u16 MysteryGift_GetCardStatFromLinkData(const struct MysteryGiftLinkGameData *da
     case CARD_STAT_MAX_STAMPS:
         return data->maxStamps;
     default:
-        AGB_ASSERT(0);
         return 0;
     }
 }
@@ -505,11 +504,7 @@ static void IncrementCardStat(u32 statType)
             break;
         }
 
-        if (stat == NULL)
-        {
-            AGB_ASSERT(0);
-        }
-        else if (++(*stat) > MAX_WONDER_CARD_STAT)
+        if (stat != NULL && ++(*stat) > MAX_WONDER_CARD_STAT)
         {
             *stat = MAX_WONDER_CARD_STAT;
         }
@@ -566,7 +561,6 @@ u16 MysteryGift_GetCardStat(u32 stat)
     }
     }
 
-    AGB_ASSERT(0);
     return 0;
 }
 
@@ -616,7 +610,6 @@ void MysteryGift_TryIncrementStat(u32 stat, u32 trainerId)
                                             ARRAY_COUNT(gSaveBlock1Ptr->mysteryGift.trainerIds[0]));
             break;
         default:
-            AGB_ASSERT(0);
             break;
         }
     }

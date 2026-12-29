@@ -86,9 +86,9 @@ static u8 setup##_callback(struct ObjectEvent *objectEvent, struct Sprite *sprit
     return 0;\
 }
 
-static EWRAM_DATA u8 sCurrentReflectionType = 0;
-static EWRAM_DATA u16 sCurrentSpecialObjectPaletteTag = 0;
-static EWRAM_DATA struct LockedAnimObjectEvents *sLockedAnimObjectEvents = {0};
+static u8 sCurrentReflectionType = 0;
+static u16 sCurrentSpecialObjectPaletteTag = 0;
+static struct LockedAnimObjectEvents *sLockedAnimObjectEvents = {0};
 
 static void MoveCoordsInDirection(u8, s16 *, s16 *, s16, s16);
 static bool8 ObjectEventExecSingleMovementAction(struct ObjectEvent *, struct Sprite *);
@@ -1642,7 +1642,6 @@ u8 CreateVirtualObject(u8 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevatio
     return spriteId;
 }
 
-#ifdef PC_PORT
 // The PC version also spawns the objects in the part of the map that only it can
 // show. There are few object slots, and scripts expect the usual objects to be
 // loaded, so the extra ones never use the last few slots.
@@ -1719,39 +1718,6 @@ void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
     TrySpawnObjectEventsWithin(cameraX, cameraY, 0, 0);
     TrySpawnObjectEventsWithin(cameraX, cameraY, VIEW_EXTRA_METATILES_X, VIEW_EXTRA_METATILES_Y);
 }
-#else
-void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
-{
-    u8 i;
-    u8 objectCount;
-
-    if (gMapHeader.events != NULL)
-    {
-        s16 left = gSaveBlock1Ptr->pos.x - 2;
-        s16 right = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2;
-        s16 top = gSaveBlock1Ptr->pos.y;
-        s16 bottom = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H + 2;
-
-        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)
-            objectCount = GetNumBattlePyramidObjectEvents();
-        else if (InTrainerHill())
-            objectCount = HILL_TRAINERS_PER_FLOOR;
-        else
-            objectCount = gMapHeader.events->objectEventCount;
-
-        for (i = 0; i < objectCount; i++)
-        {
-            struct ObjectEventTemplate *template = &gSaveBlock1Ptr->objectEventTemplates[i];
-            s16 npcX = template->x + MAP_OFFSET;
-            s16 npcY = template->y + MAP_OFFSET;
-
-            if (top <= npcY && bottom >= npcY && left <= npcX && right >= npcX
-                && !FlagGet(template->flagId))
-                TrySpawnObjectEventTemplate(template, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, cameraX, cameraY);
-        }
-    }
-}
-#endif
 
 void RemoveObjectEventsOutsideView(void)
 {
@@ -2394,10 +2360,8 @@ static u8 UNUSED CameraObjectGetFollowedSpriteId(void)
 void CameraObjectFreeze(void)
 {
     struct Sprite *camera = FindCameraSprite();
-#ifdef UBFIX // Possible null dereference
     if (camera == NULL)
         return;
-#endif
     camera->sCamera_State = CAMERA_STATE_FROZEN;
 }
 
@@ -2458,11 +2422,9 @@ const u8 *GetObjectEventScriptPointerByObjectEventId(u8 objectEventId)
 static u16 GetObjectEventFlagIdByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroup)
 {
     const struct ObjectEventTemplate *obj = GetObjectEventTemplateByLocalIdAndMap(localId, mapNum, mapGroup);
-#ifdef UBFIX
     // BUG: The function may return NULL, and attempting to read from NULL may freeze the game using modern compilers.
     if (obj == NULL)
         return 0;
-#endif // UBFIX
     return obj->flagId;
 }
 

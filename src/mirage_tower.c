@@ -248,12 +248,12 @@ static const struct SpriteTemplate sSpriteTemplate_CeilingCrumbleLarge =
     .callback = SpriteCB_CeilingCrumble
 };
 
-EWRAM_DATA static u8 *sMirageTowerGfxBuffer = NULL;
-EWRAM_DATA static u8 *sMirageTowerTilemapBuffer = NULL;
-EWRAM_DATA static struct FallAnim_Fossil *sFallingFossil = NULL;
-EWRAM_DATA static struct FallAnim_Tower *sFallingTower = NULL;
-EWRAM_DATA static struct BgRegOffsets *sBgShakeOffsets = NULL;
-EWRAM_DATA static struct MirageTowerPulseBlend *sMirageTowerPulseBlend = NULL;
+static u8 *sMirageTowerGfxBuffer = NULL;
+static u8 *sMirageTowerTilemapBuffer = NULL;
+static struct FallAnim_Fossil *sFallingFossil = NULL;
+static struct FallAnim_Tower *sFallingTower = NULL;
+static struct BgRegOffsets *sBgShakeOffsets = NULL;
+static struct MirageTowerPulseBlend *sMirageTowerPulseBlend = NULL;
 
 // Holds data about the disintegration effect for Mirage Tower / the unchosen fossil.
 // Never read, presumably for debugging

@@ -31,11 +31,11 @@ static void Storyteller_ResetFlag(void);
 
 static u8 sSelectedStory;
 
-COMMON_DATA struct BardSong gBardSong = {0};
+struct BardSong gBardSong = {0};
 
-static EWRAM_DATA u16 sUnusedPitchTableIndex = 0;
-static EWRAM_DATA struct MauvilleManStoryteller *sStorytellerPtr = NULL;
-static EWRAM_DATA u8 sStorytellerWindowId = 0;
+static u16 sUnusedPitchTableIndex = 0;
+static struct MauvilleManStoryteller *sStorytellerPtr = NULL;
+static u8 sStorytellerWindowId = 0;
 
 static const u16 sDefaultBardSongLyrics[NUM_BARD_SONG_WORDS] = {
     EC_WORD_SHAKE,

@@ -329,9 +329,7 @@ bool32 IsCreatePokenavListTaskActive(void);
 void DestroyPokenavList(void);
 u32 PokenavList_GetSelectedIndex(void);
 int PokenavList_MoveCursorUp(void);
-#ifdef PC_PORT
 bool32 PokenavList_FollowMouse(void);
-#endif
 int PokenavList_MoveCursorDown(void);
 int PokenavList_PageDown(void);
 int PokenavList_PageUp(void);

@@ -85,11 +85,7 @@ bool8 RunScriptCommand(struct ScriptContext *ctx)
             if (ctx->scriptPtr == (const u8 *)gNullScriptPtr)
             {
                 while (1)
-#ifdef PC_PORT
                     PcRunFrame();
-#else
-                    asm("svc 2"); // HALT
-#endif
             }
 
             cmdCode = *(ctx->scriptPtr++);

@@ -92,8 +92,8 @@ struct TrainerCardData
 };
 
 // EWRAM
-EWRAM_DATA struct TrainerCard gTrainerCards[4] = {0};
-EWRAM_DATA static struct TrainerCardData *sData = NULL;
+struct TrainerCard gTrainerCards[4] = {0};
+static struct TrainerCardData *sData = NULL;
 
 //this file's functions
 static void VblankCb_TrainerCard(void);

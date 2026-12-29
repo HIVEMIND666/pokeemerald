@@ -84,7 +84,7 @@ static const u8 sMovement_FaceUp[] =
 static void SaveRotatingTileObject(u8, u8);
 static void TurnUnsavedRotatingTileObject(u8, u8);
 
-EWRAM_DATA static struct RotatingTilePuzzle *sRotatingTilePuzzle = NULL;
+static struct RotatingTilePuzzle *sRotatingTilePuzzle = NULL;
 
 void InitRotatingTilePuzzle(bool8 isTrickHouse)
 {

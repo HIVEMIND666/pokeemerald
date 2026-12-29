@@ -13,11 +13,11 @@
 #include "util.h"
 #include "constants/abilities.h"
 
-static EWRAM_DATA u8 sLinkSendTaskId = 0;
-static EWRAM_DATA u8 sLinkReceiveTaskId = 0;
-static EWRAM_DATA u8 sUnused = 0; // Debug? Never read
-EWRAM_DATA struct UnusedControllerStruct gUnusedControllerStruct = {}; // Debug? Unused code that writes to it, never read
-static EWRAM_DATA u8 sBattleBuffersTransferData[0x100] = {};
+static u8 sLinkSendTaskId = 0;
+static u8 sLinkReceiveTaskId = 0;
+static u8 sUnused = 0; // Debug? Never read
+struct UnusedControllerStruct gUnusedControllerStruct = {}; // Debug? Unused code that writes to it, never read
+static u8 sBattleBuffersTransferData[0x100] = {};
 
 static void CreateTasksForSendRecvLinkBuffers(void);
 static void InitLinkBtlControllers(void);
@@ -59,9 +59,7 @@ void SetUpBattleVarsAndBirchZigzagoon(void)
     ClearBattleMonForms();
 // UB: at the start of a battle CheckMoveLimitations is called with gActiveBattler 
 // from the previous battle, which can lead to multiple arrays being accessed out of bounds
-#ifdef UBFIX
     gActiveBattler = 0;
-#endif
     BattleAI_HandleItemUseBeforeAISetup(0xF);
 
     if (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)

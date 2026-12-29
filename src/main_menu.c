@@ -168,8 +168,8 @@
 
 // Static RAM declarations
 
-static EWRAM_DATA bool8 sStartedPokeBallTask = 0;
-static EWRAM_DATA u16 sCurrItemAndOptionMenuCheck = 0;
+static bool8 sStartedPokeBallTask = 0;
+static u16 sCurrItemAndOptionMenuCheck = 0;
 
 static u8 sBirchSpeechMainTaskId;
 
@@ -881,7 +881,6 @@ static void Task_HighlightSelectedMainMenuItem(u8 taskId)
     gTasks[taskId].func = Task_HandleMainMenuInput;
 }
 
-#ifdef PC_PORT
 static void MainMenuFollowMouse(u8 taskId)
 {
     static const u8 sTops[] = {MENU_TOP_WIN2, MENU_TOP_WIN3, MENU_TOP_WIN4, MENU_TOP_WIN5, MENU_TOP_WIN6};
@@ -907,15 +906,12 @@ static void MainMenuFollowMouse(u8 taskId)
         HighlightSelectedMainMenuItem(tMenuType, tCurrItem, tIsScrolled);
     }
 }
-#endif
 
 static bool8 HandleMainMenuInput(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-#ifdef PC_PORT
     MainMenuFollowMouse(taskId);
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);

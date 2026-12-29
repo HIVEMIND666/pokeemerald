@@ -29,7 +29,7 @@ static void InitDiplomaBg(void);
 static void InitDiplomaWindow(void);
 static void PrintDiplomaText(u8 *, u8, u8);
 
-EWRAM_DATA static u8 *sDiplomaTilemapPtr = NULL;
+static u8 *sDiplomaTilemapPtr = NULL;
 
 static void VBlankCB(void)
 {

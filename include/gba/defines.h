@@ -6,27 +6,12 @@
 #define TRUE  1
 #define FALSE 0
 
-#ifdef PC_PORT
-// There is only one kind of RAM on PC.
-#define IWRAM_DATA
-#define EWRAM_DATA
-#define COMMON_DATA
-#else
-#define IWRAM_DATA __attribute__((section("iwram_data")))
-#define EWRAM_DATA __attribute__((section("ewram_data")))
-#define COMMON_DATA __attribute__((section("common_data")))
-#endif
 #define UNUSED __attribute__((unused))
 
-#if MODERN
 #define NOINLINE __attribute__((noinline))
-#else
-#define NOINLINE
-#endif
 
 #define ALIGNED(n) __attribute__((aligned(n)))
 
-#ifdef PC_PORT
 // Fixed GBA addresses become ordinary arrays (see platform/pc/gba_memory.c).
 extern unsigned char gPcEwram[], gPcIwram[], gPcPltt[], gPcVram[], gPcOam[];
 extern struct SoundInfo *gPcSoundInfoPtr;
@@ -42,17 +27,6 @@ extern void *gPcIntrVector;
 #define PLTT        ((unsigned int)gPcPltt)
 #define VRAM        ((unsigned int)gPcVram)
 #define OAM         ((unsigned int)gPcOam)
-#else
-#define SOUND_INFO_PTR (*(struct SoundInfo **)0x3007FF0)
-#define INTR_CHECK     (*(u16 *)0x3007FF8)
-#define INTR_VECTOR    (*(void **)0x3007FFC)
-
-#define EWRAM_START 0x02000000
-#define IWRAM_START 0x03000000
-#define PLTT        0x5000000
-#define VRAM        0x6000000
-#define OAM         0x7000000
-#endif
 
 #define EWRAM_SIZE  0x40000
 #define EWRAM_END   (EWRAM_START + EWRAM_SIZE)

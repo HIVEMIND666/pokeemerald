@@ -77,17 +77,17 @@ struct RfuDebug
     u8 unused4[88];
 };
 
-COMMON_DATA u32 gRfuAPIBuffer[RFU_API_BUFF_SIZE_RAM / 4] = {0};
-COMMON_DATA struct RfuManager gRfu = {0};
+u32 gRfuAPIBuffer[RFU_API_BUFF_SIZE_RAM / 4] = {0};
+struct RfuManager gRfu = {0};
 
 static u8 sHeldKeyCount;
 static u8 sResendBlock8[CMD_LENGTH * 2];
 static u16 sResendBlock16[CMD_LENGTH];
 
-EWRAM_DATA struct RfuGameData gHostRfuGameData = {};
-EWRAM_DATA u8 gHostRfuUsername[RFU_USER_NAME_LENGTH] = {};
-static EWRAM_DATA INIT_PARAM sRfuReqConfig = {};
-static EWRAM_DATA struct RfuDebug sRfuDebug = {};
+struct RfuGameData gHostRfuGameData = {};
+u8 gHostRfuUsername[RFU_USER_NAME_LENGTH] = {};
+static INIT_PARAM sRfuReqConfig = {};
+static struct RfuDebug sRfuDebug = {};
 
 static void ResetSendDataManager(struct RfuBlockSend *);
 static void InitChildRecvBuffers(void);

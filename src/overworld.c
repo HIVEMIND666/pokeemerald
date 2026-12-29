@@ -180,25 +180,25 @@ static u16 (*sPlayerKeyInterceptCallback)(u32);
 static bool8 sReceivingFromLink;
 static u8 sRfuKeepAliveTimer;
 
-COMMON_DATA u16 *gOverworldTilemapBuffer_Bg2 = NULL;
-COMMON_DATA u16 *gOverworldTilemapBuffer_Bg1 = NULL;
-COMMON_DATA u16 *gOverworldTilemapBuffer_Bg3 = NULL;
-COMMON_DATA u16 gHeldKeyCodeToSend = 0;
-COMMON_DATA void (*gFieldCallback)(void) = NULL;
-COMMON_DATA bool8 (*gFieldCallback2)(void) = NULL;
-COMMON_DATA u8 gLocalLinkPlayerId = 0; // This is our player id in a multiplayer mode.
-COMMON_DATA u8 gFieldLinkPlayerCount = 0;
+u16 *gOverworldTilemapBuffer_Bg2 = NULL;
+u16 *gOverworldTilemapBuffer_Bg1 = NULL;
+u16 *gOverworldTilemapBuffer_Bg3 = NULL;
+u16 gHeldKeyCodeToSend = 0;
+void (*gFieldCallback)(void) = NULL;
+bool8 (*gFieldCallback2)(void) = NULL;
+u8 gLocalLinkPlayerId = 0; // This is our player id in a multiplayer mode.
+u8 gFieldLinkPlayerCount = 0;
 
-EWRAM_DATA static u8 sObjectEventLoadFlag = 0;
-EWRAM_DATA struct WarpData gLastUsedWarp = {0};
-EWRAM_DATA static struct WarpData sWarpDestination = {0};  // new warp position
-EWRAM_DATA static struct WarpData sFixedDiveWarp = {0};
-EWRAM_DATA static struct WarpData sFixedHoleWarp = {0};
-EWRAM_DATA static mapsec_u16_t sLastMapSectionId = 0;
-EWRAM_DATA static struct InitialPlayerAvatarState sInitialPlayerAvatarState = {0};
-EWRAM_DATA static u16 sAmbientCrySpecies = 0;
-EWRAM_DATA static bool8 sIsAmbientCryWaterMon = FALSE;
-EWRAM_DATA struct LinkPlayerObjectEvent gLinkPlayerObjectEvents[4] = {0};
+static u8 sObjectEventLoadFlag = 0;
+struct WarpData gLastUsedWarp = {0};
+static struct WarpData sWarpDestination = {0};  // new warp position
+static struct WarpData sFixedDiveWarp = {0};
+static struct WarpData sFixedHoleWarp = {0};
+static mapsec_u16_t sLastMapSectionId = 0;
+static struct InitialPlayerAvatarState sInitialPlayerAvatarState = {0};
+static u16 sAmbientCrySpecies = 0;
+static bool8 sIsAmbientCryWaterMon = FALSE;
+struct LinkPlayerObjectEvent gLinkPlayerObjectEvents[4] = {0};
 
 static const struct WarpData sDummyWarpData =
 {

@@ -180,7 +180,7 @@ struct NamingScreenData
     MainCallback returnCallback;
 };
 
-EWRAM_DATA static struct NamingScreenData *sNamingScreen = NULL;
+static struct NamingScreenData *sNamingScreen = NULL;
 
 static const u8 sPCIconOff_Gfx[] = INCGFX_U8("graphics/naming_screen/pc_icon_off.png", ".4bpp");
 static const u8 sPCIconOn_Gfx[] = INCGFX_U8("graphics/naming_screen/pc_icon_on.png", ".4bpp");
@@ -1578,7 +1578,6 @@ static void Input_Disabled(struct Task *task)
     task->tKeyboardEvent = INPUT_NONE;
 }
 
-#ifdef PC_PORT
 static void NamingScreenFollowMouse(void)
 {
     s16 cursorX, cursorY;
@@ -1608,15 +1607,12 @@ static void NamingScreenFollowMouse(void)
     if (PcMouseSelect(key, cursorY * 16 + cursorX))
         SetCursorPos(key % 16, key / 16);
 }
-#endif
 
 static void Input_Enabled(struct Task *task)
 {
     task->tKeyboardEvent = INPUT_NONE;
 
-#ifdef PC_PORT
     NamingScreenFollowMouse();
-#endif
     if (JOY_NEW(A_BUTTON))
         task->tKeyboardEvent = INPUT_A_BUTTON;
     else if (JOY_NEW(B_BUTTON))

@@ -159,7 +159,7 @@ enum {
 
 #define MAX_RELEARNER_MOVES max(MAX_LEVEL_UP_MOVES, 25)
 
-static EWRAM_DATA struct
+static struct
 {
     u8 state;
     u8 heartSpriteIds[16];                               /*0x001*/
@@ -175,7 +175,7 @@ static EWRAM_DATA struct
     u16 scrollOffset;                                    /*0x116*/
 } *sMoveRelearnerStruct = {0};
 
-static EWRAM_DATA struct {
+static struct {
     u16 listOffset;
     u16 listRow;
     bool8 showContestInfo;

@@ -151,8 +151,8 @@ static void Cmd_if_flash_fired(void);
 static void Cmd_if_holds_item(void);
 
 // ewram
-EWRAM_DATA const u8 *gAIScriptPtr = NULL;
-EWRAM_DATA static u8 sBattler_AI = 0;
+const u8 *gAIScriptPtr = NULL;
+static u8 sBattler_AI = 0;
 
 // const rom data
 typedef void (*BattleAICmdFunc)(void);
@@ -1632,9 +1632,7 @@ static void Cmd_if_status_not_in_party(void)
         if (species != SPECIES_NONE && species != SPECIES_EGG && hp != 0 && status == statusToCompareTo)
         {
             gAIScriptPtr += 10;
-            #ifdef UBFIX
             return;
-            #endif
         }
     }
 

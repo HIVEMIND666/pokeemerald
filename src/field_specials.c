@@ -75,24 +75,24 @@
 #define ELEVATOR_WINDOW_HEIGHT 3
 #define ELEVATOR_LIGHT_STAGES  3
 
-EWRAM_DATA bool8 gBikeCyclingChallenge = FALSE;
-EWRAM_DATA u8 gBikeCollisions = 0;
-static EWRAM_DATA u32 sBikeCyclingTimer = 0;
-static EWRAM_DATA u8 sSlidingDoorNextFrameCounter = 0;
-static EWRAM_DATA u8 sSlidingDoorFrame = 0;
-static EWRAM_DATA u8 sTutorMoveAndElevatorWindowId = 0;
-static EWRAM_DATA u16 sLilycoveDeptStore_NeverRead = 0;
-static EWRAM_DATA u16 sLilycoveDeptStore_DefaultFloorChoice = 0;
-static EWRAM_DATA struct ListMenuItem *sScrollableMultichoice_ListMenuItem = NULL;
-static EWRAM_DATA u16 sScrollableMultichoice_ScrollOffset = 0;
-static EWRAM_DATA u16 sFrontierExchangeCorner_NeverRead = 0;
-static EWRAM_DATA u8 sScrollableMultichoice_ItemSpriteId = 0;
-static EWRAM_DATA u8 sBattlePointsWindowId = 0;
-static EWRAM_DATA u8 sFrontierExchangeCorner_ItemIconWindowId = 0;
-static EWRAM_DATA u8 sPCBoxToSendMon = 0;
-static EWRAM_DATA u32 sBattleTowerMultiBattleTypeFlags = 0;
+bool8 gBikeCyclingChallenge = FALSE;
+u8 gBikeCollisions = 0;
+static u32 sBikeCyclingTimer = 0;
+static u8 sSlidingDoorNextFrameCounter = 0;
+static u8 sSlidingDoorFrame = 0;
+static u8 sTutorMoveAndElevatorWindowId = 0;
+static u16 sLilycoveDeptStore_NeverRead = 0;
+static u16 sLilycoveDeptStore_DefaultFloorChoice = 0;
+static struct ListMenuItem *sScrollableMultichoice_ListMenuItem = NULL;
+static u16 sScrollableMultichoice_ScrollOffset = 0;
+static u16 sFrontierExchangeCorner_NeverRead = 0;
+static u8 sScrollableMultichoice_ItemSpriteId = 0;
+static u8 sBattlePointsWindowId = 0;
+static u8 sFrontierExchangeCorner_ItemIconWindowId = 0;
+static u8 sPCBoxToSendMon = 0;
+static u32 sBattleTowerMultiBattleTypeFlags = 0;
 
-COMMON_DATA struct ListMenuTemplate gScrollableMultichoice_ListMenuTemplate = {0};
+struct ListMenuTemplate gScrollableMultichoice_ListMenuTemplate = {0};
 
 void TryLoseFansFromPlayTime(void);
 void SetPlayerGotFirstFans(void);

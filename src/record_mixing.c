@@ -99,9 +99,9 @@ static u32 sRecordStructSize;
 static u8 sDaycareMailRandSum;
 static struct PlayerHallRecords *sPartnerHallRecords[HALL_RECORDS_COUNT];
 
-static EWRAM_DATA struct RecordMixingDaycareMail sRecordMixMail = {0};
-static EWRAM_DATA union PlayerRecord *sReceivedRecords = NULL;
-static EWRAM_DATA union PlayerRecord *sSentRecord = NULL;
+static struct RecordMixingDaycareMail sRecordMixMail = {0};
+static union PlayerRecord *sReceivedRecords = NULL;
+static union PlayerRecord *sSentRecord = NULL;
 
 static void Task_RecordMixing_Main(u8);
 static void Task_MixingRecordsRecv(u8);

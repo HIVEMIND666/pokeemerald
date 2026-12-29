@@ -54,13 +54,13 @@
 typedef u16 (*SpecialFunc)(void);
 typedef void (*NativeFunc)(void);
 
-EWRAM_DATA const u8 *gRamScriptRetAddr = NULL;
-static EWRAM_DATA u32 sAddressOffset = 0; // For relative addressing in vgoto etc., used by saved scripts (e.g. Mystery Event)
-static EWRAM_DATA u16 sPauseCounter = 0;
-static EWRAM_DATA u16 sMovingNpcId = 0;
-static EWRAM_DATA u16 sMovingNpcMapGroup = 0;
-static EWRAM_DATA u16 sMovingNpcMapNum = 0;
-static EWRAM_DATA u16 sFieldEffectScriptId = 0;
+const u8 *gRamScriptRetAddr = NULL;
+static u32 sAddressOffset = 0; // For relative addressing in vgoto etc., used by saved scripts (e.g. Mystery Event)
+static u16 sPauseCounter = 0;
+static u16 sMovingNpcId = 0;
+static u16 sMovingNpcMapGroup = 0;
+static u16 sMovingNpcMapNum = 0;
+static u16 sFieldEffectScriptId = 0;
 
 static u8 sBrailleWindowId;
 

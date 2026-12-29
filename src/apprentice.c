@@ -75,9 +75,9 @@ struct ApprenticeQuestionData
 };
 
 // IWRAM common
-COMMON_DATA struct ApprenticePartyMovesData *gApprenticePartyMovesData = NULL;
-COMMON_DATA struct ApprenticeQuestionData *gApprenticeQuestionData = NULL;
-COMMON_DATA void (*gApprenticeFunc)(void) = NULL;
+struct ApprenticePartyMovesData *gApprenticePartyMovesData = NULL;
+struct ApprenticeQuestionData *gApprenticeQuestionData = NULL;
+void (*gApprenticeFunc)(void) = NULL;
 
 // This file's functions.
 static u16 GetRandomAlternateMove(u8 monId);
@@ -623,9 +623,7 @@ static void CreateApprenticeMenu(u8 menu)
     default:
         left = 0;
         top = 0;
-#ifdef UBFIX
         return;
-#endif
         break;
     }
 

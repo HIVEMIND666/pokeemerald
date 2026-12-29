@@ -6,7 +6,7 @@
 #include "palette.h"
 #include "pokedex_area_region_map.h"
 
-static EWRAM_DATA u8 *sPokedexAreaMapBgNum = NULL;
+static u8 *sPokedexAreaMapBgNum = NULL;
 
 static const u16 ALIGNED(4) sPokedexAreaMap_Pal[] = INCGFX_U16("graphics/pokedex/region_map.pal", ".gbapal");
 static const u32 sPokedexAreaMap_Gfx[] = INCGFX_U32("graphics/pokedex/region_map.png", ".8bpp.lz", "-num_tiles 232 -Wnum_tiles");

@@ -115,14 +115,14 @@ enum {
 #define MON_PAGE_X 48
 #define MON_PAGE_Y 56
 
-static EWRAM_DATA struct PokedexView *sPokedexView = NULL;
-static EWRAM_DATA u16 sLastSelectedPokemon = 0;
-static EWRAM_DATA u8 sPokeBallRotation = 0;
-static EWRAM_DATA struct PokedexListItem *sPokedexListItem = NULL;
+static struct PokedexView *sPokedexView = NULL;
+static u16 sLastSelectedPokemon = 0;
+static u8 sPokeBallRotation = 0;
+static struct PokedexListItem *sPokedexListItem = NULL;
 
 // This is written to, but never read.
-COMMON_DATA u8 gUnusedPokedexU8 = 0;
-COMMON_DATA void (*gPokedexVBlankCB)(void) = NULL;
+u8 gUnusedPokedexU8 = 0;
+void (*gPokedexVBlankCB)(void) = NULL;
 
 struct SearchOptionText
 {
@@ -1662,7 +1662,6 @@ void Task_OpenPokedexMainPage(u8 taskId)
 
 #define tLoadScreenTaskId data[0]
 
-#ifdef PC_PORT
 // The selected entry always stays in the middle of the list, so pointing at the
 // list doesn't move it. Clicking an entry does, and clicking it again opens it.
 static bool32 PokedexListFollowMouse(void)
@@ -1712,7 +1711,6 @@ static void PokedexStartMenuFollowMouse(s32 top, s32 numItems)
         PlaySE(SE_SELECT);
     }
 }
-#endif
 
 static void Task_HandlePokedexInput(u8 taskId)
 {
@@ -1724,10 +1722,8 @@ static void Task_HandlePokedexInput(u8 taskId)
     }
     else
     {
-#ifdef PC_PORT
         if (PokedexListFollowMouse())
             return;
-#endif
         if (JOY_NEW(A_BUTTON) && sPokedexView->pokedexList[sPokedexView->selectedPokemon].seen)
         {
             UpdateSelectedMonSpriteId();
@@ -1792,9 +1788,7 @@ static void Task_HandlePokedexStartMenuInput(u8 taskId)
     }
     else
     {
-#ifdef PC_PORT
         PokedexStartMenuFollowMouse(88, 4);
-#endif
         if (JOY_NEW(A_BUTTON))
         {
             switch (sPokedexView->menuCursorPos)
@@ -1934,10 +1928,8 @@ static void Task_HandleSearchResultsInput(u8 taskId)
     }
     else
     {
-#ifdef PC_PORT
         if (PokedexListFollowMouse())
             return;
-#endif
         if (JOY_NEW(A_BUTTON) && sPokedexView->pokedexList[sPokedexView->selectedPokemon].seen)
         {
             u32 a;
@@ -1999,9 +1991,7 @@ static void Task_HandleSearchResultsStartMenuInput(u8 taskId)
     }
     else
     {
-#ifdef PC_PORT
         PokedexStartMenuFollowMouse(72, 5);
-#endif
         if (JOY_NEW(A_BUTTON))
         {
             switch (sPokedexView->menuCursorPos)
@@ -3436,7 +3426,6 @@ static void Task_HandleInfoScreenInput(u8 taskId)
         PlaySE(SE_DEX_SCROLL);
         return;
     }
-#ifdef PC_PORT
     s32 item = -1;
     s32 x, y;
 
@@ -3449,7 +3438,6 @@ static void Task_HandleInfoScreenInput(u8 taskId)
         HighlightScreenSelectBarItem(item, 0xD);
         PlaySE(SE_DEX_PAGE);
     }
-#endif
     if (JOY_NEW(B_BUTTON))
     {
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
@@ -4612,11 +4600,7 @@ static void UNUSED UnusedPrintMonName(u8 windowId, const u8 *name, u8 left, u8 t
         ;
     for (i = 0; i < nameLength; i++)
         str[ARRAY_COUNT(str) - nameLength + i] = name[i];
-#ifdef UBFIX
     str[ARRAY_COUNT(str) - 1] = EOS;
-#else
-    str[ARRAY_COUNT(str)] = EOS;
-#endif
     PrintInfoSubMenuText(windowId, str, left, top);
 }
 
@@ -5010,7 +4994,6 @@ static void Task_SwitchToSearchMenuTopBar(u8 taskId)
 
 static void Task_HandleSearchTopBarInput(u8 taskId)
 {
-#ifdef PC_PORT
     s32 item = -1;
     s32 i;
 
@@ -5025,7 +5008,6 @@ static void Task_HandleSearchTopBarInput(u8 taskId)
         CopyWindowToVram(0, COPYWIN_GFX);
         CopyBgTilemapBufferToVram(3);
     }
-#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_PC_OFF);
@@ -5100,7 +5082,6 @@ static void Task_HandleSearchMenuInput(u8 taskId)
             movementMap = sSearchMovementMap_SearchNatDex;
     }
 
-#ifdef PC_PORT
     s32 item = -1;
     s32 i;
 
@@ -5124,7 +5105,6 @@ static void Task_HandleSearchMenuInput(u8 taskId)
         CopyWindowToVram(0, COPYWIN_GFX);
         CopyBgTilemapBufferToVram(3);
     }
-#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_BALL);
@@ -5288,7 +5268,6 @@ static void Task_HandleSearchParameterInput(u8 taskId)
     cursorPos = &gTasks[taskId].data[sSearchOptions[menuItem].taskDataCursorPos];
     scrollOffset = &gTasks[taskId].data[sSearchOptions[menuItem].taskDataScrollOffset];
     maxOption = sSearchOptions[menuItem].numOptions - 1;
-#ifdef PC_PORT
     s32 item = -1;
     s32 x, y;
 
@@ -5304,7 +5283,6 @@ static void Task_HandleSearchParameterInput(u8 taskId)
         EraseAndPrintSearchTextBox(texts[*cursorPos + *scrollOffset].description);
         CopyWindowToVram(0, COPYWIN_GFX);
     }
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_PIN);

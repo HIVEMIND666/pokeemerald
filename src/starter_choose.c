@@ -485,7 +485,6 @@ static void Task_HandleStarterChooseInput(u8 taskId)
 {
     u8 selection = gTasks[taskId].tStarterSelection;
 
-#ifdef PC_PORT
     s32 ball = -1;
     s32 i;
 
@@ -499,7 +498,6 @@ static void Task_HandleStarterChooseInput(u8 taskId)
         PcMouseWait();
         return;
     }
-#endif
     if (JOY_NEW(A_BUTTON))
     {
         u8 spriteId;

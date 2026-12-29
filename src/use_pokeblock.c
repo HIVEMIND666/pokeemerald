@@ -161,15 +161,15 @@ extern const u16 gConditionText_Pal[];
 
 // The below 3 are saved for returning to the screen after feeding a pokeblock to a mon
 // so that the rest of the data can be freed
-static EWRAM_DATA struct UsePokeblockSession *sInfo = NULL;
-static EWRAM_DATA MainCallback sExitCallback = NULL;
-static EWRAM_DATA struct Pokeblock *sPokeblock = NULL;
-EWRAM_DATA u8 gPokeblockMonId = 0;
-EWRAM_DATA s16 gPokeblockGain = 0;
-static EWRAM_DATA u8 *sGraph_Tilemap = NULL;
-static EWRAM_DATA u8 *sGraph_Gfx = NULL;
-static EWRAM_DATA u8 *sMonFrame_TilemapPtr = NULL;
-static EWRAM_DATA struct UsePokeblockMenu *sMenu = NULL;
+static struct UsePokeblockSession *sInfo = NULL;
+static MainCallback sExitCallback = NULL;
+static struct Pokeblock *sPokeblock = NULL;
+u8 gPokeblockMonId = 0;
+s16 gPokeblockGain = 0;
+static u8 *sGraph_Tilemap = NULL;
+static u8 *sGraph_Gfx = NULL;
+static u8 *sMonFrame_TilemapPtr = NULL;
+static struct UsePokeblockMenu *sMenu = NULL;
 
 static const u32 sMonFrame_Pal[] = INCBIN_U32("graphics/pokeblock/use_screen/mon_frame_pal.bin");
 static const u32 sMonFrame_Gfx[] = INCGFX_U32("graphics/pokeblock/use_screen/mon_frame.png", ".4bpp");

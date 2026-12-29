@@ -138,8 +138,8 @@ static u8 CreatePokeblockCaseSpriteForFeeding(void);
 static u8 CreateMonSprite(struct Pokemon *);
 static void SpriteCB_ThrownPokeblock(struct Sprite *);
 
-EWRAM_DATA static struct PokeblockFeed *sPokeblockFeed = NULL;
-EWRAM_DATA static struct CompressedSpritePalette sPokeblockSpritePal = {0};
+static struct PokeblockFeed *sPokeblockFeed = NULL;
+static struct CompressedSpritePalette sPokeblockSpritePal = {0};
 
 static const u8 sNatureToMonPokeblockAnim[NUM_NATURES][2] =
 {

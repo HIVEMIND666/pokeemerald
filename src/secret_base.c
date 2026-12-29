@@ -75,9 +75,9 @@ struct SecretBaseEntranceMetatiles
     u16 openMetatileId;
 };
 
-static EWRAM_DATA u8 sCurSecretBaseId = 0;
-static EWRAM_DATA bool8 sInFriendSecretBase = FALSE;
-static EWRAM_DATA struct SecretBaseRegistryMenu *sRegistryMenu = NULL;
+static u8 sCurSecretBaseId = 0;
+static bool8 sInFriendSecretBase = FALSE;
+static struct SecretBaseRegistryMenu *sRegistryMenu = NULL;
 
 static void Task_ShowSecretBaseRegistryMenu(u8);
 static void BuildRegistryMenuItems(u8);

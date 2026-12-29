@@ -463,7 +463,6 @@ static void ReturnToConditionMenu(struct Pokenav_Menu *menu)
 
 static bool32 UpdateMenuCursorPos(struct Pokenav_Menu *menu)
 {
-#ifdef PC_PORT
     // These are the positions in pokenav_menu_handler_gfx.c.
     s32 top = 34, rowHeight = 20, item = -1;
     s32 x, y;
@@ -482,7 +481,6 @@ static bool32 UpdateMenuCursorPos(struct Pokenav_Menu *menu)
         PcMouseWait();
         return TRUE;
     }
-#endif
     if (JOY_NEW(DPAD_UP))
     {
         if (--menu->cursorPos < 0)

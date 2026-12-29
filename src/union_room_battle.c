@@ -26,7 +26,7 @@ struct UnionRoomBattle
     s16 textState;
 };
 
-static EWRAM_DATA struct UnionRoomBattle *sBattle = NULL;
+static struct UnionRoomBattle *sBattle = NULL;
 
 static const struct BgTemplate sBgTemplates[] = {
     {

@@ -2,7 +2,7 @@
 #define GUARD_PC_PORT_H
 
 // Interface between the decompiled game and the PC platform layer.
-// Included by every game source file when PC_PORT is defined.
+// Included by every game source file through global.h.
 
 // Runs one 59.73 Hz video frame: draws the 160 visible scanlines, fires the
 // HBlank/VCount/VBlank handlers at the same points the GBA would, outputs

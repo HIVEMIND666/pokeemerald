@@ -75,20 +75,20 @@ enum
 };
 
 // IWRAM common
-COMMON_DATA bool8 (*gMenuCallback)(void) = NULL;
+bool8 (*gMenuCallback)(void) = NULL;
 
 // EWRAM
-EWRAM_DATA static u8 sSafariBallsWindowId = 0;
-EWRAM_DATA static u8 sBattlePyramidFloorWindowId = 0;
-EWRAM_DATA static u8 sStartMenuCursorPos = 0;
-EWRAM_DATA static u8 sNumStartMenuActions = 0;
-EWRAM_DATA static u8 sCurrentStartMenuActions[9] = {0};
-EWRAM_DATA static s8 sInitStartMenuData[2] = {0};
+static u8 sSafariBallsWindowId = 0;
+static u8 sBattlePyramidFloorWindowId = 0;
+static u8 sStartMenuCursorPos = 0;
+static u8 sNumStartMenuActions = 0;
+static u8 sCurrentStartMenuActions[9] = {0};
+static s8 sInitStartMenuData[2] = {0};
 
-EWRAM_DATA static u8 (*sSaveDialogCallback)(void) = NULL;
-EWRAM_DATA static u8 sSaveDialogTimer = 0;
-EWRAM_DATA static bool8 sSavingComplete = FALSE;
-EWRAM_DATA static u8 sSaveInfoWindowId = 0;
+static u8 (*sSaveDialogCallback)(void) = NULL;
+static u8 sSaveDialogTimer = 0;
+static bool8 sSavingComplete = FALSE;
+static u8 sSaveInfoWindowId = 0;
 
 // Menu action callbacks
 static bool8 StartMenuPokedexCallback(void);
@@ -592,11 +592,9 @@ void ShowStartMenu(void)
 
 static bool8 HandleStartMenuInput(void)
 {
-#ifdef PC_PORT
     Menu_FollowMouse(Menu_GetMouseItem());
     sStartMenuCursorPos = Menu_GetCursorPos();
 
-#endif
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);

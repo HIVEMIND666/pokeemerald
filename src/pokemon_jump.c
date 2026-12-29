@@ -416,8 +416,8 @@ static void Task_ShowPokemonJumpRecords(u8);
 static void PrintRecordsText(u16, int);
 static void TruncateToFirstWordOnly(u8 *);
 
-EWRAM_DATA static struct PokemonJump *sPokemonJump = NULL;
-EWRAM_DATA static struct PokemonJumpGfx *sPokemonJumpGfx = NULL;
+static struct PokemonJump *sPokemonJump = NULL;
+static struct PokemonJumpGfx *sPokemonJumpGfx = NULL;
 
 /*
     According to the clerk, the Pokémon allowed in

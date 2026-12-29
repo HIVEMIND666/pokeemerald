@@ -15,9 +15,8 @@
 #include "constants/items.h"
 #include "constants/trainer_hill.h"
 
-// Produce a link error if 'TrainerHillChallenge' is larger than the
-// space allotted for it in the flash.
-__attribute__((section(".pseudo.trainer_hill_challenge"))) const struct TrainerHillChallenge _trainerHillChallenge = {0};
+// This must fit in the space it has in the save file.
+STATIC_ASSERT(sizeof(struct TrainerHillChallenge) <= SECTOR_COUNTER_OFFSET, TrainerHillChallengeTooLarge)
 
 struct SendRecvMgr
 {
@@ -430,9 +429,6 @@ static bool32 ValidateTrainerHillChecksum(struct EReaderTrainerHillSet *hillSet)
 static bool32 TryWriteTrainerHill_Internal(struct EReaderTrainerHillSet *hillSet, struct TrainerHillChallenge *challenge)
 {
     int i;
-
-    AGB_ASSERT_EX(hillSet->dummy == 0, "cereader_tool.c", 450);
-    AGB_ASSERT_EX(hillSet->id == 0, "cereader_tool.c", 452);
 
     memset(challenge, 0, SECTOR_SIZE);
     challenge->numTrainers = hillSet->numTrainers;

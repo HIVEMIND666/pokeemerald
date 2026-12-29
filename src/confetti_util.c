@@ -4,7 +4,7 @@
 #include "main.h"
 #include "digit_obj_util.h"
 
-static EWRAM_DATA struct
+static struct
 {
     u8 count;
     struct ConfettiUtil *array;

@@ -52,9 +52,8 @@ struct HallofFameTeam
     struct HallofFameMon mon[PARTY_SIZE];
 };
 
-// Produce a link error if the Hall of Fame is larger than the space
-// allotted for it in the flash.
-__attribute__((section(".pseudo.hall_of_fame"))) const struct HallofFameTeam _hallOfFame[HALL_OF_FAME_MAX_TEAMS] = {0};
+// This must fit in the space it has in the save file.
+STATIC_ASSERT(sizeof(struct HallofFameTeam[HALL_OF_FAME_MAX_TEAMS]) <= SECTOR_DATA_SIZE * NUM_HOF_SECTORS, HallOfFameTooLarge)
 
 struct HofGfx
 {
@@ -64,9 +63,9 @@ struct HofGfx
     u8 tilemap2[0x1000];
 };
 
-static EWRAM_DATA u32 sHofFadePalettes = 0;
-static EWRAM_DATA struct HallofFameTeam *sHofMonPtr = NULL;
-static EWRAM_DATA struct HofGfx *sHofGfxPtr = NULL;
+static u32 sHofFadePalettes = 0;
+static struct HallofFameTeam *sHofMonPtr = NULL;
+static struct HofGfx *sHofGfxPtr = NULL;
 
 static void ClearVramOamPltt_LoadHofPal(void);
 static void LoadHofGfx(void);

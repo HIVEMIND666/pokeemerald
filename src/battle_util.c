@@ -390,11 +390,6 @@ void HandleAction_UseItem(void)
             // from the next table, gFocusEnergyUsedStringIds.
             // In any case this isn't an issue in the retail version, as no trainers
             // are ever given any Guard Spec to use.
-#ifndef UBFIX
-            if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
-                gBattleCommunication[MULTISTRING_CHOOSER] = 2;
-            else
-#endif
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SET_MIST;
             break;
         }

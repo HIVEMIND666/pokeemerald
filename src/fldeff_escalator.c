@@ -6,7 +6,7 @@
 #include "task.h"
 #include "constants/metatile_labels.h"
 
-static EWRAM_DATA u8 sEscalatorAnim_TaskId = 0;
+static u8 sEscalatorAnim_TaskId = 0;
 
 static void SetEscalatorMetatile(u8 taskId, const s16 *metatileIds, u16 metatileMasks);
 static void Task_DrawEscalator(u8 taskId);

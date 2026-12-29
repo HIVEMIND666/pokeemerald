@@ -277,11 +277,6 @@ void RegisterRamReset(u32 resetFlags)
     // Only used on the way to a soft reset, which restores all memory.
 }
 
-int MultiBoot(struct MultiBootParam *mp)
-{
-    return 1; // no other GBA is connected
-}
-
 // Boot and soft reset.
 //
 // A reset has to put every game variable back to its power-on value. The game

@@ -33,7 +33,7 @@ enum {
     TAG_CURSOR,
 };
 
-static EWRAM_DATA struct {
+static struct {
     MainCallback callback;
     u32 unused;
     struct RegionMap regionMap;

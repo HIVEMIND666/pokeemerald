@@ -301,7 +301,7 @@ struct RouletteSlot
     u32 flag;
 };
 
-static EWRAM_DATA struct Roulette
+static struct Roulette
 {
     u8 unk0; // Never read
     u8 shroomishShadowTimer;
@@ -360,7 +360,7 @@ static EWRAM_DATA struct Roulette
     u16 *gridTilemap;
 } *sRoulette = NULL;
 
-static EWRAM_DATA u8 sTextWindowId = 0;
+static u8 sTextWindowId = 0;
 
 static void Task_SpinWheel(u8);
 static void Task_StartPlaying(u8);
@@ -463,9 +463,7 @@ static const struct WindowTemplate sWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 0xC5
     },
-    #ifdef UBFIX
     DUMMY_WIN_TEMPLATE,
-    #endif
 };
 
 static const struct GridSelection sGridSelections[NUM_GRID_SELECTIONS + 1] =

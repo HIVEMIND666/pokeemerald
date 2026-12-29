@@ -123,7 +123,7 @@ struct ContestResults
     u8 *unused; // Allocated/freed, never used
 };
 
-static EWRAM_DATA struct ContestResults *sContestResults = NULL;
+static struct ContestResults *sContestResults = NULL;
 
 static void LoadAllContestMonIconPalettes(void);
 static void LoadContestResultsTitleBarTilemaps(void);

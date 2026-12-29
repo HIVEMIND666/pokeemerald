@@ -1,23 +1,22 @@
 # Native PC port
 
-Builds the game as a normal 32-bit program instead of a GBA ROM. The game code
-in `src/` is compiled as it is; this folder replaces the GBA hardware.
+The game is a normal 32-bit program. The code in `src/` still draws, plays sound and
+saves through the GBA's memory and registers, and this folder stands in for that
+hardware.
 
 ## Building
 
 | Command | Output | Needs |
 | --- | --- | --- |
-| `make pc` | `pokeemerald.exe` for Windows | `gcc-mingw-w64-i686` (Ubuntu or WSL) |
-| `make pc-headless` | `build/pokeemerald-headless`, a windowless Linux build for tests | `gcc-multilib` |
+| `make` | `pokeemerald.exe` for Windows | `gcc-mingw-w64-i686` (Ubuntu or WSL) |
+| `make headless` | `build/pokeemerald-headless`, a windowless Linux build for tests | `gcc-multilib` |
 
-Both also need the normal pokeemerald requirements: `build-essential`,
-`libpng-dev`, `python3` and an ARM assembler (`binutils-arm-none-eabi`).
-Add `-j4` to build faster. `make` and `make compare` still build the GBA ROM.
+Both also need `build-essential`, `libpng-dev` and `python3`. Add `-j4` to build
+faster. `make clean` removes everything that was built.
 
 ## Changing the game
 
-Edit `src/`, `data/` and `graphics/` as for the GBA. Use `#ifdef PC_PORT` for
-anything that should differ on PC.
+Edit `src/`, `data/` and `graphics/` directly.
 
 - The build must stay 32-bit, because the game stores pointers in 32-bit fields.
 - `align_structs.py` gives structs the same layout as on the GBA, so save files

@@ -59,19 +59,19 @@ const IntrFunc gIntrTableTemplate[] =
 
 static u16 sUnusedVar; // Never read
 
-COMMON_DATA u16 gKeyRepeatStartDelay = 0;
-COMMON_DATA bool8 gLinkTransferringData = 0;
-COMMON_DATA struct Main gMain = {0};
-COMMON_DATA u16 gKeyRepeatContinueDelay = 0;
-COMMON_DATA bool8 gSoftResetDisabled = 0;
-COMMON_DATA IntrFunc gIntrTable[INTR_COUNT] = {0};
-COMMON_DATA u8 gLinkVSyncDisabled = 0;
-COMMON_DATA u32 IntrMain_Buffer[0x200] = {0};
-COMMON_DATA s8 gPcmDmaCounter = 0;
+u16 gKeyRepeatStartDelay = 0;
+bool8 gLinkTransferringData = 0;
+struct Main gMain = {0};
+u16 gKeyRepeatContinueDelay = 0;
+bool8 gSoftResetDisabled = 0;
+IntrFunc gIntrTable[INTR_COUNT] = {0};
+u8 gLinkVSyncDisabled = 0;
+u32 IntrMain_Buffer[0x200] = {0};
+s8 gPcmDmaCounter = 0;
 
-static EWRAM_DATA u16 sTrainerId = 0;
+static u16 sTrainerId = 0;
 
-//EWRAM_DATA void (**gFlashTimerIntrFunc)(void) = NULL;
+//void (**gFlashTimerIntrFunc)(void) = NULL;
 
 static void UpdateLinkAndCallCallbacks(void);
 static void InitMainCallbacks(void);
@@ -88,14 +88,8 @@ void EnableVCountIntrAtLine150(void);
 
 void AgbMain(void)
 {
-    // Modern compilers are liberal with the stack on entry to this function,
-    // so RegisterRamReset may crash if it resets IWRAM.
-#if !MODERN
-    RegisterRamReset(RESET_ALL);
-#endif //MODERN
     *(vu16 *)BG_PLTT = RGB_WHITE; // Set the backdrop to white on startup
     InitGpuRegManager();
-    REG_WAITCNT = WAITCNT_PREFETCH_ENABLE | WAITCNT_WS0_S_1 | WAITCNT_WS0_N_3;
     InitKeys();
     InitIntrHandlers();
     m4aSoundInit();
@@ -121,13 +115,6 @@ void AgbMain(void)
     gLinkTransferringData = FALSE;
     sUnusedVar = 0xFC0;
 
-#ifndef NDEBUG
-#if (LOG_HANDLER == LOG_HANDLER_MGBA_PRINT)
-    (void) MgbaOpen();
-#elif (LOG_HANDLER == LOG_HANDLER_AGB_PRINT)
-    AGBPrintInit();
-#endif
-#endif
     for (;;)
     {
         ReadKeys();
@@ -298,12 +285,6 @@ void InitIntrHandlers(void)
     for (i = 0; i < INTR_COUNT; i++)
         gIntrTable[i] = gIntrTableTemplate[i];
 
-#ifndef PC_PORT
-    DmaCopy32(3, IntrMain, IntrMain_Buffer, sizeof(IntrMain_Buffer));
-
-    INTR_VECTOR = IntrMain_Buffer;
-#endif
-
     SetVBlankCallback(NULL);
     SetHBlankCallback(NULL);
     SetSerialCallback(NULL);
@@ -358,9 +339,7 @@ static void VBlankIntr(void)
 
     CopyBufferedValuesToGpuRegs();
     ProcessDma3Requests();
-#ifdef PC_PORT
     PcUpdateFieldView();
-#endif
 
     gPcmDmaCounter = gSoundInfo.pcmDmaCounter;
 
@@ -417,11 +396,7 @@ static void WaitForVBlank(void)
     gMain.intrCheck &= ~INTR_FLAG_VBLANK;
 
     while (!(gMain.intrCheck & INTR_FLAG_VBLANK))
-#ifdef PC_PORT
         PcRunFrame();
-#else
-        ;
-#endif
 }
 
 void SetTrainerHillVBlankCounter(u32 *counter)

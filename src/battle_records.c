@@ -30,8 +30,8 @@ static void Task_ExitTrainerHillRecords(u8 taskId);
 static void RemoveTrainerHillRecordsWindow(u8 windowId);
 static void CB2_ShowTrainerHillRecords(void);
 
-EWRAM_DATA u8 gRecordsWindowId = 0;
-EWRAM_DATA static u8 *sTilemapBuffer = NULL;
+u8 gRecordsWindowId = 0;
+static u8 *sTilemapBuffer = NULL;
 
 static const u32 sTrainerHillWindowTileset[] = INCGFX_U32("graphics/trainer_hill/records_window.png", ".4bpp");
 static const u16 sTrainerHillWindowPalette[] = INCGFX_U16("graphics/trainer_hill/records_window.png", ".gbapal");

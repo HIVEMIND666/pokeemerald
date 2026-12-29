@@ -67,9 +67,9 @@ struct MultiNameFlyDest
     u16 flag;
 };
 
-static EWRAM_DATA struct RegionMap *sRegionMap = NULL;
+static struct RegionMap *sRegionMap = NULL;
 
-static EWRAM_DATA struct {
+static struct {
     void (*callback)(void);
     u16 state;
     mapsec_u16_t mapSecId;
@@ -645,7 +645,6 @@ u8 DoRegionMapInputCallback(void)
     return sRegionMap->inputCallback();
 }
 
-#ifdef PC_PORT
 static bool32 RegionMapFollowMouse(void)
 {
     s32 cell = -1;
@@ -673,16 +672,13 @@ static bool32 RegionMapFollowMouse(void)
     PcMouseWait();
     return TRUE;
 }
-#endif
 
 static u8 ProcessRegionMapInput_Full(void)
 {
     u8 input;
 
-#ifdef PC_PORT
     if (RegionMapFollowMouse())
         return MAP_INPUT_MOVE_END;
-#endif
     input = MAP_INPUT_NONE;
     sRegionMap->cursorDeltaX = 0;
     sRegionMap->cursorDeltaY = 0;

@@ -130,8 +130,8 @@ static void ReturnToPokeblockCaseOnField(void);
 static void CreateTossPokeblockYesNoMenu(u8);
 static void TossPokeblock(u8);
 
-EWRAM_DATA static struct PokeblockSavedData sSavedPokeblockData = {0};
-EWRAM_DATA static struct PokeblockMenuStruct *sPokeblockMenu = NULL;
+static struct PokeblockSavedData sSavedPokeblockData = {0};
+static struct PokeblockMenuStruct *sPokeblockMenu = NULL;
 
 const s8 gPokeblockFlavorCompatibilityTable[NUM_NATURES * FLAVOR_COUNT] =
 {

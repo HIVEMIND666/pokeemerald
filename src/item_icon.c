@@ -7,8 +7,8 @@
 #include "constants/items.h"
 
 // EWRAM vars
-EWRAM_DATA u8 *gItemIconDecompressionBuffer = NULL;
-EWRAM_DATA u8 *gItemIcon4x4Buffer = NULL;
+u8 *gItemIconDecompressionBuffer = NULL;
+u8 *gItemIcon4x4Buffer = NULL;
 
 // const rom data
 #include "data/item_icon_table.h"

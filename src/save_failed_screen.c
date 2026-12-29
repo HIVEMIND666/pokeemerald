@@ -39,11 +39,11 @@ enum
     CLOCK_WIN_ID
 };
 
-static EWRAM_DATA u16 sSaveFailedType = {0};
-static EWRAM_DATA u16 sClockInfo[2] = {0};
-static EWRAM_DATA u8 sUnused1[12] = {0};
-static EWRAM_DATA u8 sWindowIds[2] = {0};
-static EWRAM_DATA u8 sUnused2[4] = {0};
+static u16 sSaveFailedType = {0};
+static u16 sClockInfo[2] = {0};
+static u8 sUnused1[12] = {0};
+static u8 sWindowIds[2] = {0};
+static u8 sUnused2[4] = {0};
 
 static const struct OamData sClockOamData =
 {

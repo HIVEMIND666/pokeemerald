@@ -72,29 +72,27 @@ struct
     SAVEBLOCK_CHUNK(struct PokemonStorage, 8), // SECTOR_ID_PKMN_STORAGE_END
 };
 
-// 1. Produce a link error if a struct is larger than the space allotted
-//    for it in the flash.
-// 2. Produce a summary of space used/available during the build.
-__attribute__((section(".pseudo.save_block_1"))) const struct SaveBlock1 _saveBlock1 = {0};
-__attribute__((section(".pseudo.save_block_2"))) const struct SaveBlock2 _saveBlock2 = {0};
-__attribute__((section(".pseudo.pokemon_storage"))) const struct PokemonStorage _pokemonStorage = {0};
+// These must fit in the space they have in the save file.
+STATIC_ASSERT(sizeof(struct SaveBlock1) <= SECTOR_DATA_SIZE * NUM_SAVEBLOCK1_SECTORS, SaveBlock1TooLarge)
+STATIC_ASSERT(sizeof(struct SaveBlock2) <= SECTOR_DATA_SIZE * NUM_SAVEBLOCK2_SECTORS, SaveBlock2TooLarge)
+STATIC_ASSERT(sizeof(struct PokemonStorage) <= SECTOR_DATA_SIZE * NUM_PKMN_STORAGE_SECTORS, PokemonStorageTooLarge)
 
-COMMON_DATA u16 gLastWrittenSector = 0;
-COMMON_DATA u32 gLastSaveCounter = 0;
-COMMON_DATA u16 gLastKnownGoodSector = 0;
-COMMON_DATA u32 gDamagedSaveSectors = 0;
-COMMON_DATA u32 gSaveCounter = 0;
-COMMON_DATA struct SaveSector *gReadWriteSector = NULL; // Pointer to a buffer for reading/writing a sector
-COMMON_DATA u16 gIncrementalSectorId = 0;
-COMMON_DATA u16 gSaveUnusedVar = 0;
-COMMON_DATA u16 gSaveFileStatus = 0;
-COMMON_DATA MainCallback gGameContinueCallback = NULL;
-COMMON_DATA struct SaveSectorLocation gRamSaveSectorLocations[NUM_SECTORS_PER_SLOT] = {0};
-COMMON_DATA u16 gSaveUnusedVar2 = 0;
-COMMON_DATA u16 gSaveAttemptStatus = 0;
+u16 gLastWrittenSector = 0;
+u32 gLastSaveCounter = 0;
+u16 gLastKnownGoodSector = 0;
+u32 gDamagedSaveSectors = 0;
+u32 gSaveCounter = 0;
+struct SaveSector *gReadWriteSector = NULL; // Pointer to a buffer for reading/writing a sector
+u16 gIncrementalSectorId = 0;
+u16 gSaveUnusedVar = 0;
+u16 gSaveFileStatus = 0;
+MainCallback gGameContinueCallback = NULL;
+struct SaveSectorLocation gRamSaveSectorLocations[NUM_SECTORS_PER_SLOT] = {0};
+u16 gSaveUnusedVar2 = 0;
+u16 gSaveAttemptStatus = 0;
 
-EWRAM_DATA struct SaveSector gSaveDataBuffer = {0}; // Buffer used for reading/writing sectors
-EWRAM_DATA static u8 sUnusedVar = 0;
+struct SaveSector gSaveDataBuffer = {0}; // Buffer used for reading/writing sectors
+static u8 sUnusedVar = 0;
 
 void ClearSaveData(void)
 {
@@ -886,7 +884,6 @@ u8 LoadGameSave(u8 saveType)
     default:
         status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
         CopyPartyAndObjectsFromSave();
-#ifdef PC_PORT
         // Saves from before fast text was the default get it once. After that the
         // choice in the option menu stays.
         if (!gSaveBlock2Ptr->pcTextSpeedSet)
@@ -894,7 +891,6 @@ u8 LoadGameSave(u8 saveType)
             gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
             gSaveBlock2Ptr->pcTextSpeedSet = TRUE;
         }
-#endif
         gSaveFileStatus = status;
         gGameContinueCallback = NULL;
         break;

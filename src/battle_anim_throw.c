@@ -23,9 +23,9 @@
 #include "constants/rgb.h"
 
 // iwram
-COMMON_DATA u32 gMonShrinkDuration = 0;
-COMMON_DATA u16 gMonShrinkDelta = 0;
-COMMON_DATA u16 gMonShrinkDistance = 0;
+u32 gMonShrinkDuration = 0;
+u16 gMonShrinkDelta = 0;
+u16 gMonShrinkDistance = 0;
 
 enum {
     BALL_ROLL_1,

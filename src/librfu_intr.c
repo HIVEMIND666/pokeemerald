@@ -388,41 +388,17 @@ void STWI_init_slave(void)
     REG_SIOCNT = SIO_INTR_ENABLE | SIO_32BIT_MODE | SIO_IN_SCK_2M | SIO_SCK_OUT | SIO_ENABLE;
 }
 
-#ifdef PC_PORT
 void Callback_Dummy_M(int reqCommandId, int error, void (*callbackM)(u8, u16))
 {
     callbackM(reqCommandId, error);
 }
-#else
-NAKED
-void Callback_Dummy_M(int reqCommandId, int error, void (*callbackM)(u8, u16))
-{
-    asm("bx r2");
-}
-#endif
 
-#ifdef PC_PORT
 void Callback_Dummy_S(u16 reqCommandId, void (*callbackS)(u16))
 {
     callbackS(reqCommandId);
 }
-#else
-NAKED
-void Callback_Dummy_S(u16 reqCommandId, void (*callbackS)(u16))
-{
-    asm("bx r1");
-}
-#endif
 
-#ifdef PC_PORT
 void Callback_Dummy_ID(void (*callbackId)(void))
 {
     callbackId();
 }
-#else
-NAKED
-void Callback_Dummy_ID(void (*callbackId)(void))
-{
-    asm("bx r0");
-}
-#endif

@@ -12,7 +12,7 @@
 #include "sprite.h"
 #include "text.h"
 
-EWRAM_DATA bool8 gUnusedBikeCameraAheadPanback = FALSE;
+bool8 gUnusedBikeCameraAheadPanback = FALSE;
 
 struct FieldCameraOffset
 {
@@ -39,9 +39,9 @@ static s16 sVerticalCameraPan;
 static bool8 sBikeCameraPanFlag;
 static void (*sFieldCameraPanningCallback)(void);
 
-COMMON_DATA struct CameraObject gFieldCamera = {0};
-COMMON_DATA u16 gTotalCameraPixelOffsetY = 0;
-COMMON_DATA u16 gTotalCameraPixelOffsetX = 0;
+struct CameraObject gFieldCamera = {0};
+u16 gTotalCameraPixelOffsetY = 0;
+u16 gTotalCameraPixelOffsetX = 0;
 
 static void ResetCameraOffset(struct FieldCameraOffset *cameraOffset)
 {
@@ -91,13 +91,11 @@ void GetCameraOffsetWithPan(s16 *x, s16 *y)
     *y = sFieldCameraOffset.yPixelOffset + sVerticalCameraPan + 8;
 }
 
-#ifdef PC_PORT
 void PcGetFieldTileOffset(u8 *x, u8 *y)
 {
     *x = sFieldCameraOffset.xTileOffset;
     *y = sFieldCameraOffset.yTileOffset;
 }
-#endif
 
 void DrawWholeMapView(void)
 {
