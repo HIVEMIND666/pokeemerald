@@ -881,10 +881,41 @@ static void Task_HighlightSelectedMainMenuItem(u8 taskId)
     gTasks[taskId].func = Task_HandleMainMenuInput;
 }
 
+#ifdef PC_PORT
+static void MainMenuFollowMouse(u8 taskId)
+{
+    static const u8 sTops[] = {MENU_TOP_WIN2, MENU_TOP_WIN3, MENU_TOP_WIN4, MENU_TOP_WIN5, MENU_TOP_WIN6};
+    static const u8 sHeights[] = {MENU_HEIGHT_WIN2, MENU_HEIGHT_WIN3, MENU_HEIGHT_WIN4, MENU_HEIGHT_WIN5, MENU_HEIGHT_WIN6};
+    static const u8 sTopsNoSave[] = {MENU_TOP_WIN0, MENU_TOP_WIN1};
+    s16 *data = gTasks[taskId].data;
+    s32 item = -1;
+    s32 i;
+
+    for (i = 0; i < tItemCount; i++)
+    {
+        bool32 noSave = (tMenuType == HAS_NO_SAVED_GAME);
+        s32 top = (noSave ? sTopsNoSave[i] : sTops[i]) * 8 - (tIsScrolled ? 32 : 0);
+        s32 height = (noSave ? MENU_HEIGHT_WIN0 : sHeights[i]) * 8;
+
+        if (top > 0 && PcMouseInBox((MENU_LEFT - 1) * 8, top - 8, (MENU_WIDTH + 2) * 8, height + 16))
+            item = i;
+    }
+    if (PcMouseSelect(item, tCurrItem))
+    {
+        tCurrItem = item;
+        sCurrItemAndOptionMenuCheck = item;
+        HighlightSelectedMainMenuItem(tMenuType, tCurrItem, tIsScrolled);
+    }
+}
+#endif
+
 static bool8 HandleMainMenuInput(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
+#ifdef PC_PORT
+    MainMenuFollowMouse(taskId);
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);

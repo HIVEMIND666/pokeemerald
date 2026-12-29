@@ -230,6 +230,74 @@ static void CompleteOnBankSpritePosX_0(void)
         PlayerBufferExecCompleted();
 }
 
+#ifdef PC_PORT
+void ActionSelectionFollowMouse(void)
+{
+    s32 action = -1;
+    s32 x, y;
+
+    if (PcMouseInWindow(B_WIN_ACTION_MENU, &x, &y))
+        action = y / 16 * 2 + (x >= 48);
+    if (PcMouseSelect(action, gActionSelectionCursor[gActiveBattler]))
+    {
+        PlaySE(SE_SELECT);
+        ActionSelectionDestroyCursorAt(gActionSelectionCursor[gActiveBattler]);
+        gActionSelectionCursor[gActiveBattler] = action;
+        ActionSelectionCreateCursorAt(action, 0);
+    }
+}
+
+// Returns the move that the mouse points at, or -1.
+static s32 GetMouseMove(void)
+{
+    s32 i, x, y;
+
+    for (i = 0; i < gNumberOfMovesToChoose; i++)
+        if (PcMouseInWindow(B_WIN_MOVE_NAME_1 + i, &x, &y))
+            return i;
+    return -1;
+}
+
+static bool32 CanTargetBattler(u32 battler)
+{
+    u16 move = GetMonData(&gPlayerParty[gBattlerPartyIndexes[gActiveBattler]], MON_DATA_MOVE1 + gMoveSelectionCursor[gActiveBattler]);
+
+    if (gAbsentBattlerFlags & gBitTable[battler])
+        return FALSE;
+    return battler != gActiveBattler || (gBattleMoves[move].target & MOVE_TARGET_USER_OR_SELECTED);
+}
+
+static void TargetSelectionFollowMouse(void)
+{
+    s32 target = -1;
+    s32 i;
+
+    for (i = 0; i < gBattlersCount; i++)
+    {
+        const struct Sprite *mon = &gSprites[gBattlerSpriteIds[i]];
+        const struct Sprite *healthbox = &gSprites[gHealthboxSpriteIds[i]];
+
+        if (!CanTargetBattler(i))
+            continue;
+        if (PcMouseInBox(healthbox->x - 32, healthbox->y - 16, 104, 24))
+        {
+            target = i;
+            break;
+        }
+        if (PcMouseInBox(mon->x - 26, mon->y - 32, 52, 64))
+            target = i;
+    }
+    if (PcMouseSelect(target, gMultiUsePlayerCursor))
+    {
+        PlaySE(SE_SELECT);
+        gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
+        EndBounceEffect(gMultiUsePlayerCursor, BOUNCE_HEALTHBOX);
+        gMultiUsePlayerCursor = target;
+        gSprites[gBattlerSpriteIds[target]].callback = SpriteCB_ShowAsMoveTarget;
+    }
+}
+#endif
+
 static void HandleInputChooseAction(void)
 {
     u16 itemId = gBattleBufferA[gActiveBattler][2] | (gBattleBufferA[gActiveBattler][3] << 8);
@@ -242,6 +310,9 @@ static void HandleInputChooseAction(void)
     else
         gPlayerDpadHoldFrames = 0;
 
+#ifdef PC_PORT
+    ActionSelectionFollowMouse();
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -361,6 +432,9 @@ static void HandleInputChooseTarget(void)
     else
         gPlayerDpadHoldFrames = 0;
 
+#ifdef PC_PORT
+    TargetSelectionFollowMouse();
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -478,6 +552,19 @@ static void HandleInputChooseMove(void)
     else
         gPlayerDpadHoldFrames = 0;
 
+#ifdef PC_PORT
+    s32 mouseMove = GetMouseMove();
+
+    if (PcMouseSelect(mouseMove, gMoveSelectionCursor[gActiveBattler]))
+    {
+        MoveSelectionDestroyCursorAt(gMoveSelectionCursor[gActiveBattler]);
+        gMoveSelectionCursor[gActiveBattler] = mouseMove;
+        PlaySE(SE_SELECT);
+        MoveSelectionCreateCursorAt(mouseMove, 0);
+        MoveSelectionDisplayPPNumber();
+        MoveSelectionDisplayMoveType();
+    }
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         u8 moveTarget;
@@ -670,6 +757,20 @@ static void HandleMoveSwitching(void)
     struct ChooseMoveStruct moveStruct;
     u8 totalPPBonuses;
 
+#ifdef PC_PORT
+    s32 mouseMove = GetMouseMove();
+
+    if (PcMouseSelect(mouseMove, gMultiUsePlayerCursor))
+    {
+        if (gMultiUsePlayerCursor == gMoveSelectionCursor[gActiveBattler])
+            MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 29);
+        else
+            MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
+        gMultiUsePlayerCursor = mouseMove;
+        PlaySE(SE_SELECT);
+        MoveSelectionCreateCursorAt(mouseMove, mouseMove == gMoveSelectionCursor[gActiveBattler] ? 0 : 27);
+    }
+#endif
     if (JOY_NEW(A_BUTTON | SELECT_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -1419,6 +1520,9 @@ static void DoHitAnimBlinkSpriteEffect(void)
 
 static void PlayerHandleYesNoInput(void)
 {
+#ifdef PC_PORT
+    BattleYesNoFollowMouse(gMultiUsePlayerCursor);
+#endif
     if (JOY_NEW(DPAD_UP) && gMultiUsePlayerCursor != 0)
     {
         PlaySE(SE_SELECT);

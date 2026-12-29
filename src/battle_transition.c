@@ -1038,6 +1038,13 @@ void BattleTransition_Start(u8 transitionId)
 #define tTransitionId   data[1]
 #define tTransitionDone data[15]
 
+#ifdef PC_PORT
+bool8 IsBattleTransitionActive(void)
+{
+    return FindTaskIdByFunc(Task_BattleTransition) != TASK_NONE;
+}
+#endif
+
 bool8 IsBattleTransitionDone(void)
 {
     u8 taskId = FindTaskIdByFunc(Task_BattleTransition);

@@ -79,6 +79,10 @@ static u32 CB2_HandleMatchCallInput(struct Pokenav_MatchCallMenu *state)
 {
     int selection;
 
+#ifdef PC_PORT
+    if (PokenavList_FollowMouse())
+        return POKENAV_MC_FUNC_UP;
+#endif
     if (JOY_REPEAT(DPAD_UP))
         return POKENAV_MC_FUNC_UP;
     if (JOY_REPEAT(DPAD_DOWN))
@@ -132,6 +136,20 @@ static u32 GetExitMatchCallMenuId(struct Pokenav_MatchCallMenu *state)
 
 static u32 CB2_HandleMatchCallOptionsInput(struct Pokenav_MatchCallMenu *state)
 {
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(0, 72, 88, (state->maxOptionId + 1) * 16))
+        item = (y - 72) / 16;
+    if (PcMouseSelect(item, state->optionCursorPos))
+    {
+        state->optionCursorPos = item;
+        PcMouseWait();
+        return POKENAV_MC_FUNC_MOVE_OPTIONS_CURSOR;
+    }
+#endif
     if (JOY_NEW(DPAD_UP) && state->optionCursorPos)
     {
         state->optionCursorPos--;

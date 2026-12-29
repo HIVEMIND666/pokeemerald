@@ -676,6 +676,7 @@ static bool8 CreateRainSprite(void)
 
     if (spriteId != MAX_SPRITES)
     {
+        SetWeatherSprite(spriteId);
         gSprites[spriteId].tActive = FALSE;
         gSprites[spriteId].tRandom = spriteIndex * 145;
         while (gSprites[spriteId].tRandom >= 600)
@@ -901,6 +902,7 @@ static bool8 CreateSnowflakeSprite(void)
     if (spriteId == MAX_SPRITES)
         return FALSE;
 
+    SetWeatherSprite(spriteId);
     gSprites[spriteId].tSnowflakeId = gWeatherPtr->snowflakeSpriteCount;
     InitSnowflakeSpriteMovement(&gSprites[spriteId]);
     gSprites[spriteId].coordOffsetEnabled = TRUE;
@@ -1478,6 +1480,7 @@ static void CreateFogHorizontalSprites(void)
             spriteId = CreateSpriteAtEnd(&sFogHorizontalSpriteTemplate, 0, 0, 0xFF);
             if (spriteId != MAX_SPRITES)
             {
+                SetWeatherSprite(spriteId);
                 sprite = &gSprites[spriteId];
                 sprite->tSpriteColumn = i % 5;
                 sprite->x = (i % 5) * 64 + 32;
@@ -1667,6 +1670,7 @@ static void CreateAshSprites(void)
             spriteId = CreateSpriteAtEnd(&sAshSpriteTemplate, 0, 0, 0x4E);
             if (spriteId != MAX_SPRITES)
             {
+                SetWeatherSprite(spriteId);
                 sprite = &gSprites[spriteId];
                 sprite->tCounterY = 0;
                 sprite->tSpriteColumn = (u8)(i % 5);
@@ -1885,6 +1889,7 @@ static void CreateFogDiagonalSprites(void)
             spriteId = CreateSpriteAtEnd(&sFogDiagonalSpriteTemplate, 0, (i / 5) * 64, 0xFF);
             if (spriteId != MAX_SPRITES)
             {
+                SetWeatherSprite(spriteId);
                 sprite = &gSprites[spriteId];
                 sprite->tSpriteColumn = i % 5;
                 sprite->tSpriteRow = i / 5;
@@ -2144,6 +2149,7 @@ static void CreateSandstormSprites(void)
             spriteId = CreateSpriteAtEnd(&sSandstormSpriteTemplate, 0, (i / 5) * 64, 1);
             if (spriteId != MAX_SPRITES)
             {
+                SetWeatherSprite(spriteId);
                 gWeatherPtr->sprites.s2.sandstormSprites1[i] = &gSprites[spriteId];
                 gWeatherPtr->sprites.s2.sandstormSprites1[i]->tSpriteColumn = i % 5;
                 gWeatherPtr->sprites.s2.sandstormSprites1[i]->tSpriteRow = i / 5;
@@ -2172,6 +2178,7 @@ static void CreateSwirlSandstormSprites(void)
             spriteId = CreateSpriteAtEnd(&sSandstormSpriteTemplate, i * 48 + 24, 208, 1);
             if (spriteId != MAX_SPRITES)
             {
+                SetWeatherSprite(spriteId);
                 gWeatherPtr->sprites.s2.sandstormSprites2[i] = &gSprites[spriteId];
                 gWeatherPtr->sprites.s2.sandstormSprites2[i]->oam.size = ST_OAM_SIZE_2;
                 gWeatherPtr->sprites.s2.sandstormSprites2[i]->tSpriteRow = i * 51;
@@ -2380,6 +2387,7 @@ static void CreateBubbleSprite(u16 coordsIndex)
     if (spriteId != MAX_SPRITES)
     {
         gSprites[spriteId].oam.priority = 1;
+        SetWeatherSprite(spriteId);
         gSprites[spriteId].coordOffsetEnabled = TRUE;
         gSprites[spriteId].tScrollXCounter = 0;
         gSprites[spriteId].tScrollXDir = 0;

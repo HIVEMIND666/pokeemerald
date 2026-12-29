@@ -22,6 +22,18 @@ ifeq (compare,$(MAKECMDGOALS))
   COMPARE := 1
 endif
 
+# Native PC builds (see platform/pc/README.md)
+PC_TARGET := 0
+ifeq (pc,$(MAKECMDGOALS))
+  PC_TARGET := win32
+endif
+ifeq (pc-headless,$(MAKECMDGOALS))
+  PC_TARGET := headless
+endif
+ifneq ($(PC_TARGET),0)
+  MODERN := 1
+endif
+
 # Default make rule
 all: rom
 
@@ -159,6 +171,10 @@ MAKEFLAGS += --no-print-directory
 # Delete files that weren't built properly
 .DELETE_ON_ERROR:
 
+ifneq ($(PC_TARGET),0)
+  include platform/pc/pc.mk
+endif
+
 RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidynonmodern generated clean-generated
 .PHONY: all rom modern compare
 .PHONY: $(RULES_NO_SCAN)
@@ -196,9 +212,12 @@ endif
 # Collect sources
 C_SRCS_IN := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_SRCS := $(foreach src,$(C_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
-C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
-
 C_ASM_SRCS := $(wildcard $(C_SUBDIR)/*.s $(C_SUBDIR)/*/*.s $(C_SUBDIR)/*/*/*.s)
+ifneq ($(PC_TARGET),0)
+  C_SRCS := $(filter-out $(PC_REPLACED_SRCS),$(C_SRCS))
+  C_ASM_SRCS :=
+endif
+C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 C_ASM_OBJS := $(patsubst $(C_SUBDIR)/%.s,$(C_BUILDDIR)/%.o,$(C_ASM_SRCS))
 
 ASM_SRCS := $(wildcard $(ASM_SUBDIR)/*.s)
@@ -215,6 +234,11 @@ OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
 
 SUBDIRS  := $(sort $(dir $(OBJS)))
 $(shell mkdir -p $(SUBDIRS))
+
+ifneq ($(PC_TARGET),0)
+pc pc-headless: $(PC_EXE)
+endif
+.PHONY: pc pc-headless
 
 # Pretend rules that are actually flags defer to `make all`
 modern: all
@@ -346,6 +370,10 @@ $(DATA_ASM_BUILDDIR)/%.d: $(DATA_ASM_SUBDIR)/%.s
 
 ifneq ($(NODEP),1)
 -include $(addprefix $(OBJ_DIR)/,$(DATA_ASM_SRCS:.s=.d))
+endif
+
+ifneq ($(PC_TARGET),0)
+include platform/pc/pc_rules.mk
 endif
 
 $(OBJ_DIR)/sym_bss.ld: sym_bss.txt

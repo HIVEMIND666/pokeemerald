@@ -1529,10 +1529,26 @@ static void CloseSummaryScreen(u8 taskId)
     }
 }
 
+#ifdef PC_PORT
+// The symbols at the top work as buttons that turn the page.
+static void MousePageButtons(void)
+{
+    s32 page = sMonSummaryScreen->currPageIndex;
+
+    PcMouseAddButton(88, 0, page * 16, 16, DPAD_LEFT);
+    PcMouseAddButton(88 + (page + 1) * 16, 0, (PSS_PAGE_COUNT - 1 - page) * 16, 16, DPAD_RIGHT);
+}
+#endif
+
 static void Task_HandleInput(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
+#ifdef PC_PORT
+        MousePageButtons();
+        // Only the moves react to other clicks, and A shows them.
+        PcMouseSelect(sMonSummaryScreen->currPageIndex >= PSS_PAGE_BATTLE_MOVES && PcMouseInBox(80, 32, 160, 64) ? 0 : -1, 0);
+#endif
         if (JOY_NEW(DPAD_UP))
         {
             ChangeSummaryPokemon(taskId, -1);
@@ -1908,12 +1924,35 @@ static void SwitchToMoveSelection(u8 taskId)
     gTasks[taskId].func = Task_HandleInput_MoveSelect;
 }
 
+#ifdef PC_PORT
+// lastMove is the index of the last thing that can be selected.
+static void MoveSelectFollowMouse(s16 *data, u32 lastMove, u8 *moveIndex)
+{
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(80, 32, 160, (lastMove + 1) * 16))
+        item = (y - 32) / 16;
+    if (item >= 0 && item < MAX_MON_MOVES && sMonSummaryScreen->summary.moves[item] == MOVE_NONE)
+        item = -1;
+    if (PcMouseSelect(item, *moveIndex))
+    {
+        data[0] = lastMove;
+        ChangeSelectedMove(data, item - *moveIndex, moveIndex);
+    }
+}
+#endif
+
 static void Task_HandleInput_MoveSelect(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef PC_PORT
+        MoveSelectFollowMouse(data, MAX_MON_MOVES, &sMonSummaryScreen->firstMoveIndex);
+#endif
         if (JOY_NEW(DPAD_UP))
         {
             data[0] = 4;
@@ -2054,6 +2093,9 @@ static void Task_HandleInput_MovePositionSwitch(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef PC_PORT
+        MoveSelectFollowMouse(data, MAX_MON_MOVES - 1, &sMonSummaryScreen->secondMoveIndex);
+#endif
         if (JOY_NEW(DPAD_UP))
         {
             data[0] = 3;
@@ -2197,6 +2239,10 @@ static void Task_HandleReplaceMoveInput(u8 taskId)
     {
         if (gPaletteFade.active != TRUE)
         {
+#ifdef PC_PORT
+            MoveSelectFollowMouse(data, MAX_MON_MOVES, &sMonSummaryScreen->firstMoveIndex);
+            MousePageButtons();
+#endif
             if (JOY_NEW(DPAD_UP))
             {
                 data[0] = 4;

@@ -1449,7 +1449,7 @@ static u8 TrySetupObjectEventSprite(const struct ObjectEventTemplate *objectEven
         objectEvent->invisible = TRUE;
 
     *(u16 *)&spriteTemplate->paletteTag = TAG_NONE;
-    spriteId = CreateSprite(spriteTemplate, 0, 0, 0);
+    spriteId = CreateWorldSprite(spriteTemplate, 0, 0, 0);
     if (spriteId == MAX_SPRITES)
     {
         gObjectEvents[objectEventId].active = FALSE;
@@ -1577,7 +1577,7 @@ u8 CreateObjectGraphicsSprite(u16 graphicsId, void (*callback)(struct Sprite *),
     if (spriteTemplate->paletteTag != TAG_NONE)
         LoadObjectEventPalette(spriteTemplate->paletteTag);
 
-    spriteId = CreateSprite(spriteTemplate, x, y, subpriority);
+    spriteId = CreateWorldSprite(spriteTemplate, x, y, subpriority);
     Free(spriteTemplate);
 
     if (spriteId != MAX_SPRITES && subspriteTables != NULL)
@@ -1611,7 +1611,7 @@ u8 CreateVirtualObject(u8 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevatio
     x += MAP_OFFSET;
     y += MAP_OFFSET;
     SetSpritePosToOffsetMapCoords(&x, &y, 8, 16);
-    spriteId = CreateSpriteAtEnd(&spriteTemplate, x, y, 0);
+    spriteId = CreateWorldSpriteAtEnd(&spriteTemplate, x, y, 0);
     if (spriteId != MAX_SPRITES)
     {
         sprite = &gSprites[spriteId];
@@ -1642,6 +1642,84 @@ u8 CreateVirtualObject(u8 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevatio
     return spriteId;
 }
 
+#ifdef PC_PORT
+// The PC version also spawns the objects in the part of the map that only it can
+// show. There are few object slots, and scripts expect the usual objects to be
+// loaded, so the extra ones never use the last few slots.
+#define FREE_OBJECT_EVENTS 4
+
+static s32 CountFreeObjectEvents(void)
+{
+    s32 i, count = 0;
+
+    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
+        if (!gObjectEvents[i].active)
+            count++;
+    return count;
+}
+
+static bool32 IsWithinGbaView(const struct Coords16 *coords)
+{
+    s32 x = coords->x - gSaveBlock1Ptr->pos.x;
+    s32 y = coords->y - gSaveBlock1Ptr->pos.y;
+
+    return x >= -2 && x <= MAP_OFFSET_W + 2 && y >= 0 && y <= MAP_OFFSET_H + 2;
+}
+
+static void RemoveExtraObjectEvents(void)
+{
+    s32 i;
+
+    for (i = 0; i < OBJECT_EVENTS_COUNT && CountFreeObjectEvents() < FREE_OBJECT_EVENTS; i++)
+    {
+        struct ObjectEvent *objectEvent = &gObjectEvents[i];
+
+        if (objectEvent->active && !objectEvent->isPlayer
+         && !IsWithinGbaView(&objectEvent->currentCoords) && !IsWithinGbaView(&objectEvent->initialCoords))
+            RemoveObjectEvent(objectEvent);
+    }
+}
+
+static void TrySpawnObjectEventsWithin(s16 cameraX, s16 cameraY, s16 extraX, s16 extraY)
+{
+    u8 i;
+    u8 objectCount;
+
+    if (gMapHeader.events != NULL)
+    {
+        s16 left = gSaveBlock1Ptr->pos.x - 2 - extraX;
+        s16 right = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2 + extraX;
+        s16 top = gSaveBlock1Ptr->pos.y - extraY;
+        s16 bottom = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H + 2 + extraY;
+
+        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)
+            objectCount = GetNumBattlePyramidObjectEvents();
+        else if (InTrainerHill())
+            objectCount = HILL_TRAINERS_PER_FLOOR;
+        else
+            objectCount = gMapHeader.events->objectEventCount;
+
+        for (i = 0; i < objectCount; i++)
+        {
+            struct ObjectEventTemplate *template = &gSaveBlock1Ptr->objectEventTemplates[i];
+            s16 npcX = template->x + MAP_OFFSET;
+            s16 npcY = template->y + MAP_OFFSET;
+
+            if (top <= npcY && bottom >= npcY && left <= npcX && right >= npcX
+                && !FlagGet(template->flagId)
+                && (extraX == 0 || CountFreeObjectEvents() > FREE_OBJECT_EVENTS))
+                TrySpawnObjectEventTemplate(template, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, cameraX, cameraY);
+        }
+    }
+}
+
+void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
+{
+    RemoveExtraObjectEvents();
+    TrySpawnObjectEventsWithin(cameraX, cameraY, 0, 0);
+    TrySpawnObjectEventsWithin(cameraX, cameraY, VIEW_EXTRA_METATILES_X, VIEW_EXTRA_METATILES_Y);
+}
+#else
 void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
 {
     u8 i;
@@ -1673,6 +1751,7 @@ void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
         }
     }
 }
+#endif
 
 void RemoveObjectEventsOutsideView(void)
 {
@@ -1698,10 +1777,10 @@ void RemoveObjectEventsOutsideView(void)
 
 static void RemoveObjectEventIfOutsideView(struct ObjectEvent *objectEvent)
 {
-    s16 left =   gSaveBlock1Ptr->pos.x - 2;
-    s16 right =  gSaveBlock1Ptr->pos.x + 17;
-    s16 top =    gSaveBlock1Ptr->pos.y;
-    s16 bottom = gSaveBlock1Ptr->pos.y + 16;
+    s16 left =   gSaveBlock1Ptr->pos.x - 2 - VIEW_EXTRA_METATILES_X;
+    s16 right =  gSaveBlock1Ptr->pos.x + 17 + VIEW_EXTRA_METATILES_X;
+    s16 top =    gSaveBlock1Ptr->pos.y - VIEW_EXTRA_METATILES_Y;
+    s16 bottom = gSaveBlock1Ptr->pos.y + 16 + VIEW_EXTRA_METATILES_Y;
 
     if (objectEvent->currentCoords.x >= left && objectEvent->currentCoords.x <= right
      && objectEvent->currentCoords.y >= top && objectEvent->currentCoords.y <= bottom)
@@ -1766,7 +1845,7 @@ static void SpawnObjectEventOnReturnToField(u8 objectEventId, s16 x, s16 y)
     }
     *(u16 *)&spriteTemplate.paletteTag = TAG_NONE;
 
-    i = CreateSprite(&spriteTemplate, 0, 0, 0);
+    i = CreateWorldSprite(&spriteTemplate, 0, 0, 0);
     if (i != MAX_SPRITES)
     {
         sprite = &gSprites[i];
@@ -7343,10 +7422,10 @@ static void UpdateObjectEventOffscreen(struct ObjectEvent *objectEvent, struct S
     x2 = (u16)x + (u16)graphicsInfo->width;
     y2 = (u16)y + (u16)graphicsInfo->height;
 
-    if (x >= DISPLAY_WIDTH + 16 || x2 < -16)
+    if (x >= DISPLAY_WIDTH + 16 + VIEW_EXTRA_X || x2 < -16 - VIEW_EXTRA_X)
         objectEvent->offScreen = TRUE;
 
-    if (y >= DISPLAY_HEIGHT + 16 || y2 < -16)
+    if (y >= DISPLAY_HEIGHT + 16 + VIEW_EXTRA_Y || y2 < -16 - VIEW_EXTRA_Y)
         objectEvent->offScreen = TRUE;
 }
 
@@ -8547,9 +8626,9 @@ void UpdateObjectEventSpriteInvisibility(struct Sprite *sprite, bool8 invisible)
     x2 = (u16)x - (u16)(sprite->centerToCornerVecX >> 1);
     y2 = (u16)y - (u16)(sprite->centerToCornerVecY >> 1);
 
-    if (x >= DISPLAY_WIDTH + 16 || x2 < -16)
+    if (x >= DISPLAY_WIDTH + 16 + VIEW_EXTRA_X || x2 < -16 - VIEW_EXTRA_X)
         sprite->invisible = TRUE;
-    if (y >= DISPLAY_HEIGHT + 16 || y2 < -16)
+    if (y >= DISPLAY_HEIGHT + 16 + VIEW_EXTRA_Y || y2 < -16 - VIEW_EXTRA_Y)
         sprite->invisible = TRUE;
 }
 

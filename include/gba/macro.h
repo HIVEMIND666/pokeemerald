@@ -54,6 +54,11 @@
 
 #define CpuFastCopy(src, dest, size) CpuFastSet(src, dest, ((size)/(32/8) & 0x1FFFFF))
 
+#ifdef PC_PORT
+void PcDmaSet(int dmaNum, u32 src, u32 dest, u32 control);
+#define DmaSetUnchecked(dmaNum, src, dest, control) \
+    PcDmaSet(dmaNum, (u32)(src), (u32)(dest), (u32)(control))
+#else
 #define DmaSetUnchecked(dmaNum, src, dest, control) \
 {                                                 \
     vu32 *dmaRegs = (vu32 *)REG_ADDR_DMA##dmaNum; \
@@ -62,6 +67,7 @@
     dmaRegs[2] = (vu32)(control);                 \
     dmaRegs[2];                                   \
 }
+#endif
 
 #if MODERN
 // NOTE: Assumes 16-bit DMAs.

@@ -394,6 +394,21 @@ bool8 HandleMonMarkingsMenuInput(void)
 {
     u16 i;
 
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 x, y;
+    s32 left = sMenu->cursorSprite->x - 12;
+    s32 top = sMenu->cursorSprite->data[0] - 8;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(left, top, 64, (SELECTION_CANCEL + 1) * 16))
+        item = (y - top) / 16;
+    if (PcMouseSelect(item, sMenu->cursorPos))
+    {
+        PlaySE(SE_SELECT);
+        sMenu->cursorPos = item;
+    }
+#endif
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);

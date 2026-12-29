@@ -1564,6 +1564,22 @@ static void Task_HandleMoveSelectInput(u8 taskId)
             numMoves++;
     }
 
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(0, 88, 88, numMoves * 16))
+        item = (y - 88) / 16;
+    if (PcMouseSelect(item, eContest.playerMoveChoice))
+    {
+        EraseMoveSelectArrow(eContest.playerMoveChoice);
+        eContest.playerMoveChoice = item;
+        DrawMoveSelectArrow(item);
+        PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[item]);
+        PlaySE(SE_SELECT);
+    }
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);

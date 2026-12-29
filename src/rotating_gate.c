@@ -707,10 +707,10 @@ static void RotatingGate_CreateGatesWithinViewport(s16 deltaX, s16 deltaY)
 
     // Calculate the bounding box of the camera
     // Same as RotatingGate_DestroyGatesOutsideViewport
-    s16 x = gSaveBlock1Ptr->pos.x - 2;
-    s16 x2 = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2;
-    s16 y = gSaveBlock1Ptr->pos.y - 2;
-    s16 y2 = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H;
+    s16 x = gSaveBlock1Ptr->pos.x - 2 - VIEW_EXTRA_METATILES_X;
+    s16 x2 = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2 + VIEW_EXTRA_METATILES_X;
+    s16 y = gSaveBlock1Ptr->pos.y - 2 - VIEW_EXTRA_METATILES_Y;
+    s16 y2 = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H + VIEW_EXTRA_METATILES_Y;
 
     for (i = 0; i < sRotatingGate_PuzzleCount; i++)
     {
@@ -803,12 +803,12 @@ static void RotatingGate_HideGatesOutsideViewport(struct Sprite *sprite)
     x2 = x + 64; // Dimensions of the rotating gate
     y2 = y + 64;
 
-    if ((s16)x > DISPLAY_WIDTH + 16 - 1 || x2 < -16)
+    if ((s16)x > DISPLAY_WIDTH + 16 - 1 + VIEW_EXTRA_X || x2 < -16 - VIEW_EXTRA_X)
     {
         sprite->invisible = TRUE;
     }
 
-    if ((s16)y > DISPLAY_HEIGHT + 16 - 1 || y2 < -16)
+    if ((s16)y > DISPLAY_HEIGHT + 16 - 1 + VIEW_EXTRA_Y || y2 < -16 - VIEW_EXTRA_Y)
     {
         sprite->invisible = TRUE;
     }
@@ -824,10 +824,10 @@ static void RotatingGate_DestroyGatesOutsideViewport(void)
     s32 i;
 
     // Same as RotatingGate_CreateGatesWithinViewport
-    s16 x = gSaveBlock1Ptr->pos.x - 2;
-    s16 x2 = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2;
-    s16 y = gSaveBlock1Ptr->pos.y - 2;
-    s16 y2 = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H;
+    s16 x = gSaveBlock1Ptr->pos.x - 2 - VIEW_EXTRA_METATILES_X;
+    s16 x2 = gSaveBlock1Ptr->pos.x + MAP_OFFSET_W + 2 + VIEW_EXTRA_METATILES_X;
+    s16 y = gSaveBlock1Ptr->pos.y - 2 - VIEW_EXTRA_METATILES_Y;
+    s16 y2 = gSaveBlock1Ptr->pos.y + MAP_OFFSET_H + VIEW_EXTRA_METATILES_Y;
 
     for (i = 0; i < sRotatingGate_PuzzleCount; i++)
     {

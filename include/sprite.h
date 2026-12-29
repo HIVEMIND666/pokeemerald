@@ -271,6 +271,29 @@ void ResetSpriteData(void);
 void AnimateSprites(void);
 void BuildOamBuffer(void);
 u8 CreateSprite(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority);
+// World sprites belong to the map and not to the interface on top of it. The
+// PC version draws the two differently when it shows a larger part of the map.
+// Sprites with coordOffsetEnabled count as world sprites unless marked otherwise.
+// Weather sprites are stretched to cover the whole picture.
+#ifdef PC_PORT
+struct PcOamView
+{
+    bool8 isWorld;
+    bool8 isWeather;
+    s16 x, y;
+};
+
+extern struct PcOamView gPcOamView[128];
+
+u8 CreateWorldSprite(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority);
+u8 CreateWorldSpriteAtEnd(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority);
+void SetWeatherSprite(u8 spriteId);
+#else
+#define CreateWorldSprite CreateSprite
+#define CreateWorldSpriteAtEnd CreateSpriteAtEnd
+#define SetWeatherSprite(spriteId)
+#endif
+
 u8 CreateSpriteAtEnd(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority);
 u8 CreateInvisibleSprite(void (*callback)(struct Sprite *));
 u8 CreateSpriteAndAnimate(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority);

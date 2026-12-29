@@ -592,6 +592,11 @@ void ShowStartMenu(void)
 
 static bool8 HandleStartMenuInput(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+    sStartMenuCursorPos = Menu_GetCursorPos();
+
+#endif
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);

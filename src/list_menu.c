@@ -391,10 +391,63 @@ u8 ListMenuInitInRect(struct ListMenuTemplate *listMenuTemplate, struct ListMenu
     return taskId;
 }
 
+#ifdef PC_PORT
+static void ListMenuErasePrintedCursor(struct ListMenu *list, u16 selectedRow);
+static void ListMenuScroll(struct ListMenu *list, u8 count, bool8 movingDown);
+
+// Moves the entries under the mouse and keeps the same row selected.
+static bool32 ListMenuScrollInPlace(struct ListMenu *list, bool32 movingDown)
+{
+    s32 scrollOffset = list->scrollOffset + (movingDown ? 1 : -1);
+
+    if (scrollOffset < 0 || scrollOffset > list->template.totalItems - list->template.maxShowed
+     || list->template.items[scrollOffset + list->selectedRow].id == LIST_HEADER)
+        return FALSE;
+    ListMenuErasePrintedCursor(list, list->selectedRow);
+    list->scrollOffset = scrollOffset;
+    ListMenuScroll(list, 1, movingDown);
+    ListMenuDrawCursor(list);
+    ListMenuCallSelectionChangedCallback(list, FALSE);
+    CopyWindowToVram(list->template.windowId, COPYWIN_GFX);
+    return TRUE;
+}
+
+static void ListMenuFollowMouse(struct ListMenu *list)
+{
+    s32 rowHeight = GetFontAttribute(list->template.fontId, FONTATTR_MAX_LETTER_HEIGHT) + list->template.itemVerticalPadding;
+    s32 row = -1;
+    s32 wheel = PcMouseWheel();
+    s32 x, y;
+
+    for (; wheel > 0; wheel--)
+        if (!ListMenuScrollInPlace(list, FALSE))
+            ListMenuChangeSelection(list, TRUE, 1, FALSE);
+    for (; wheel < 0; wheel++)
+        if (!ListMenuScrollInPlace(list, TRUE))
+            ListMenuChangeSelection(list, TRUE, 1, TRUE);
+
+    if (PcMouseInWindow(list->template.windowId, &x, &y) && y >= list->template.upText_Y)
+        row = (y - list->template.upText_Y) / rowHeight;
+    if (row >= list->template.maxShowed || (row >= 0 && list->template.items[list->scrollOffset + row].id == LIST_HEADER))
+        row = -1;
+    if (PcMouseSelect(row, list->selectedRow))
+    {
+        ListMenuErasePrintedCursor(list, list->selectedRow);
+        list->selectedRow = row;
+        ListMenuDrawCursor(list);
+        ListMenuCallSelectionChangedCallback(list, FALSE);
+        CopyWindowToVram(list->template.windowId, COPYWIN_GFX);
+    }
+}
+#endif
+
 s32 ListMenu_ProcessInput(u8 listTaskId)
 {
     struct ListMenu *list = (void *) gTasks[listTaskId].data;
 
+#ifdef PC_PORT
+    ListMenuFollowMouse(list);
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         return list->template.items[list->scrollOffset + list->selectedRow].id;
@@ -732,6 +785,12 @@ static u8 ListMenuUpdateSelectedRowIndexAndScrollOffset(struct ListMenu *list, b
             }
 
             newScroll = scrollOffset - 1;
+#ifdef PC_PORT
+            // The mouse can select rows that the cursor normally doesn't reach
+            // before the list scrolls. Stay there.
+            if (selectedRow < newRow)
+                newRow = selectedRow;
+#endif
         }
     }
     else
@@ -768,6 +827,10 @@ static u8 ListMenuUpdateSelectedRowIndexAndScrollOffset(struct ListMenu *list, b
             }
 
             newScroll = scrollOffset + 1;
+#ifdef PC_PORT
+            if (selectedRow > newRow)
+                newRow = selectedRow;
+#endif
         }
     }
 
@@ -1019,6 +1082,14 @@ static void SpriteCallback_ScrollIndicatorArrow(struct Sprite *sprite)
         sprite->tSinePos += sprite->tFrequency;
         break;
     }
+#ifdef PC_PORT
+    if (!sprite->invisible)
+    {
+        static const u16 sButtons[] = {DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN}; // by animation
+
+        PcMouseAddButton(sprite->x - 10, sprite->y - 10, 20, 20, sButtons[sprite->tAnimNum]);
+    }
+#endif
 }
 
 static u8 AddScrollIndicatorArrowObject(u8 arrowDir, u8 x, u8 y, u16 tileTag, u16 palTag)

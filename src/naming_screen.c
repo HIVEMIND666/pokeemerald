@@ -1578,10 +1578,45 @@ static void Input_Disabled(struct Task *task)
     task->tKeyboardEvent = INPUT_NONE;
 }
 
+#ifdef PC_PORT
+static void NamingScreenFollowMouse(void)
+{
+    s16 cursorX, cursorY;
+    s32 columns = GetCurrentPageColumnCount();
+    s32 key = -1;
+    s32 x, y, i;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(24, 80, 152, KBROW_COUNT * 16))
+    {
+        for (i = 0; i < columns; i++)
+        {
+            s32 distance = x - (sPageColumnXPos[CurrentPageToKeyboardId()][i] + 38);
+
+            if (distance >= -8 && distance < 8)
+                key = (y - 80) / 16 * 16 + i;
+        }
+    }
+    else if (PcMouseInBox(184, 72, 40, 28))
+        key = BUTTON_PAGE * 16 + columns;
+    else if (PcMouseInBox(184, 104, 40, 24))
+        key = BUTTON_BACK * 16 + columns;
+    else if (PcMouseInBox(184, 128, 40, 24))
+        key = BUTTON_OK * 16 + columns;
+
+    GetCursorPos(&cursorX, &cursorY);
+    if (PcMouseSelect(key, cursorY * 16 + cursorX))
+        SetCursorPos(key % 16, key / 16);
+}
+#endif
+
 static void Input_Enabled(struct Task *task)
 {
     task->tKeyboardEvent = INPUT_NONE;
 
+#ifdef PC_PORT
+    NamingScreenFollowMouse();
+#endif
     if (JOY_NEW(A_BUTTON))
         task->tKeyboardEvent = INPUT_A_BUTTON;
     else if (JOY_NEW(B_BUTTON))

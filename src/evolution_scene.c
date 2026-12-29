@@ -909,6 +909,9 @@ static void Task_EvolutionScene(u8 taskId)
             // This Yes/No is used for both the initial "delete move?" prompt
             // and for the "stop learning move?" prompt
             // What Yes/No do next is determined by tLearnMoveYesState / tLearnMoveNoState
+#ifdef PC_PORT
+            BattleYesNoFollowMouse(sEvoCursorPos);
+#endif
             if (JOY_NEW(DPAD_UP) && sEvoCursorPos != 0)
             {
                 // Moved onto YES

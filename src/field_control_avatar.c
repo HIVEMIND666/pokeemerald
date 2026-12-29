@@ -113,6 +113,13 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         }
     }
 
+#ifdef PC_PORT
+    // A right click opens the menu, once the player has finished their step.
+    if (PcMouseRightClicked(((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
+                         && GetPlayerSpeed() != PLAYER_SPEED_FASTEST))
+        input->pressedStartButton = TRUE;
+#endif
+
     if (forcedMove == FALSE)
     {
         if (tileTransitionState == T_TILE_CENTER && runningState == MOVING)

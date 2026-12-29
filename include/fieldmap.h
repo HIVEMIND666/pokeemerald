@@ -19,6 +19,18 @@
 #define MAP_OFFSET_W (MAP_OFFSET * 2 + 1)
 #define MAP_OFFSET_H (MAP_OFFSET * 2)
 
+// How much more of the map than the GBA the game can show, past each edge of
+// the screen, in pixels and in metatiles.
+#ifdef PC_PORT
+#define VIEW_EXTRA_X gPcViewExtraX
+#define VIEW_EXTRA_Y gPcViewExtraY
+#else
+#define VIEW_EXTRA_X 0
+#define VIEW_EXTRA_Y 0
+#endif
+#define VIEW_EXTRA_METATILES_X ((VIEW_EXTRA_X + 15) / 16)
+#define VIEW_EXTRA_METATILES_Y ((VIEW_EXTRA_Y + 15) / 16)
+
 #include "main.h"
 
 extern struct BackupMapLayout gBackupMapLayout;

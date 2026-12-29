@@ -183,6 +183,10 @@ static bool32 HandleConditionSearchInput_WaitSetup(struct Pokenav_SearchResults 
 
 static u32 HandleConditionSearchInput(struct Pokenav_SearchResults *menu)
 {
+#ifdef PC_PORT
+    if (PokenavList_FollowMouse())
+        return CONDITION_SEARCH_FUNC_MOVE_UP;
+#endif
     if (JOY_REPEAT(DPAD_UP))
     {
         return CONDITION_SEARCH_FUNC_MOVE_UP;

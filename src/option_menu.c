@@ -8,6 +8,7 @@
 #include "palette.h"
 #include "scanline_effect.h"
 #include "sprite.h"
+#include "string_util.h"
 #include "strings.h"
 #include "task.h"
 #include "text.h"
@@ -23,6 +24,11 @@
 #define tSound data[4]
 #define tButtonMode data[5]
 #define tWindowFrameType data[6]
+#ifdef PC_PORT
+#define tResolution data[7]
+#define tNumResolutions data[8]
+#define tOldResolution data[9]
+#endif
 
 enum
 {
@@ -32,6 +38,9 @@ enum
     MENUITEM_SOUND,
     MENUITEM_BUTTONMODE,
     MENUITEM_FRAMETYPE,
+#ifdef PC_PORT
+    MENUITEM_RESOLUTION,
+#endif
     MENUITEM_CANCEL,
     MENUITEM_COUNT,
 };
@@ -42,12 +51,21 @@ enum
     WIN_OPTIONS
 };
 
-#define YPOS_TEXTSPEED    (MENUITEM_TEXTSPEED * 16)
-#define YPOS_BATTLESCENE  (MENUITEM_BATTLESCENE * 16)
-#define YPOS_BATTLESTYLE  (MENUITEM_BATTLESTYLE * 16)
-#define YPOS_SOUND        (MENUITEM_SOUND * 16)
-#define YPOS_BUTTONMODE   (MENUITEM_BUTTONMODE * 16)
-#define YPOS_FRAMETYPE    (MENUITEM_FRAMETYPE * 16)
+#ifdef PC_PORT
+#define ITEM_HEIGHT 14 // makes room for one more item
+#else
+#define ITEM_HEIGHT 16
+#endif
+
+#define YPOS_TEXTSPEED    (MENUITEM_TEXTSPEED * ITEM_HEIGHT)
+#define YPOS_BATTLESCENE  (MENUITEM_BATTLESCENE * ITEM_HEIGHT)
+#define YPOS_BATTLESTYLE  (MENUITEM_BATTLESTYLE * ITEM_HEIGHT)
+#define YPOS_SOUND        (MENUITEM_SOUND * ITEM_HEIGHT)
+#define YPOS_BUTTONMODE   (MENUITEM_BUTTONMODE * ITEM_HEIGHT)
+#define YPOS_FRAMETYPE    (MENUITEM_FRAMETYPE * ITEM_HEIGHT)
+#ifdef PC_PORT
+#define YPOS_RESOLUTION   (MENUITEM_RESOLUTION * ITEM_HEIGHT)
+#endif
 
 static void Task_OptionMenuFadeIn(u8 taskId);
 static void Task_OptionMenuProcessInput(u8 taskId);
@@ -66,6 +84,10 @@ static u8 FrameType_ProcessInput(u8 selection);
 static void FrameType_DrawChoices(u8 selection);
 static u8 ButtonMode_ProcessInput(u8 selection);
 static void ButtonMode_DrawChoices(u8 selection);
+#ifdef PC_PORT
+static u8 Resolution_ProcessInput(u8 selection, u8 count);
+static void Resolution_DrawChoices(u8 selection);
+#endif
 static void DrawHeaderText(void);
 static void DrawOptionMenuTexts(void);
 static void DrawBgWindowFrames(void);
@@ -76,6 +98,10 @@ static const u16 sOptionMenuText_Pal[] = INCGFX_U16("graphics/interface/option_m
 // note: this is only used in the Japanese release
 static const u8 sEqualSignGfx[] = INCGFX_U8("graphics/interface/option_menu_equals_sign.png", ".4bpp");
 
+#ifdef PC_PORT
+static const u8 sText_Resolution[] = _("RESOLUTION");
+#endif
+
 static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 {
     [MENUITEM_TEXTSPEED]   = gText_TextSpeed,
@@ -84,6 +110,9 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
     [MENUITEM_SOUND]       = gText_Sound,
     [MENUITEM_BUTTONMODE]  = gText_ButtonMode,
     [MENUITEM_FRAMETYPE]   = gText_Frame,
+#ifdef PC_PORT
+    [MENUITEM_RESOLUTION]  = sText_Resolution,
+#endif
     [MENUITEM_CANCEL]      = gText_OptionMenuCancel,
 };
 
@@ -235,6 +264,17 @@ void CB2_InitOptionMenu(void)
         gTasks[taskId].tButtonMode = gSaveBlock2Ptr->optionsButtonMode;
         gTasks[taskId].tWindowFrameType = gSaveBlock2Ptr->optionsWindowFrameType;
 
+#ifdef PC_PORT
+        {
+            int count;
+
+            gTasks[taskId].tResolution = PcListResolutions(&count);
+            gTasks[taskId].tNumResolutions = count;
+            gTasks[taskId].tOldResolution = gTasks[taskId].tResolution;
+        }
+        Resolution_DrawChoices(gTasks[taskId].tResolution);
+#endif
+
         TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
         BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);
         BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);
@@ -261,8 +301,60 @@ static void Task_OptionMenuFadeIn(u8 taskId)
         gTasks[taskId].func = Task_OptionMenuProcessInput;
 }
 
+#ifdef PC_PORT
+static void OptionMenuFollowMouse(u8 taskId)
+{
+    s32 item = -1;
+    s32 x, y, choice;
+
+    if (PcMouseInWindow(WIN_OPTIONS, &x, &y) && y / ITEM_HEIGHT < MENUITEM_COUNT)
+        item = y / ITEM_HEIGHT;
+    // Clicking a value chooses it. Clicking its name only moves the highlight.
+    if (item >= 0 && item != MENUITEM_CANCEL && PcMouseClicked() && x >= 100)
+    {
+        choice = min((x - 100) * 3 / 104, 2);
+        switch (item)
+        {
+        case MENUITEM_TEXTSPEED:
+            gTasks[taskId].tTextSpeed = choice;
+            TextSpeed_DrawChoices(choice);
+            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+            break;
+        case MENUITEM_BUTTONMODE:
+            gTasks[taskId].tButtonMode = choice;
+            ButtonMode_DrawChoices(choice);
+            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+            break;
+        case MENUITEM_BATTLESCENE:
+            if (gTasks[taskId].tBattleSceneOff != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        case MENUITEM_BATTLESTYLE:
+            if (gTasks[taskId].tBattleStyle != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        case MENUITEM_SOUND:
+            if (gTasks[taskId].tSound != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        default: // one value of a longer list
+            gMain.newKeys |= DPAD_RIGHT;
+            break;
+        }
+    }
+    if (PcMouseSelect(item, gTasks[taskId].tMenuSelection))
+    {
+        gTasks[taskId].tMenuSelection = item;
+        HighlightOptionMenuItem(item);
+    }
+}
+#endif
+
 static void Task_OptionMenuProcessInput(u8 taskId)
 {
+#ifdef PC_PORT
+    OptionMenuFollowMouse(taskId);
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)
@@ -336,6 +428,15 @@ static void Task_OptionMenuProcessInput(u8 taskId)
             if (previousOption != gTasks[taskId].tWindowFrameType)
                 FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);
             break;
+#ifdef PC_PORT
+        case MENUITEM_RESOLUTION:
+            previousOption = gTasks[taskId].tResolution;
+            gTasks[taskId].tResolution = Resolution_ProcessInput(gTasks[taskId].tResolution, gTasks[taskId].tNumResolutions);
+
+            if (previousOption != gTasks[taskId].tResolution)
+                Resolution_DrawChoices(gTasks[taskId].tResolution);
+            break;
+#endif
         default:
             return;
         }
@@ -367,6 +468,11 @@ static void Task_OptionMenuFadeOut(u8 taskId)
     {
         DestroyTask(taskId);
         FreeAllWindowBuffers();
+#ifdef PC_PORT
+        // Leave the window alone unless the player chose another size.
+        if (gTasks[taskId].tResolution != gTasks[taskId].tOldResolution)
+            PcSetResolution(gTasks[taskId].tResolution);
+#endif
         SetMainCallback2(gMain.savedCallback);
     }
 }
@@ -374,7 +480,7 @@ static void Task_OptionMenuFadeOut(u8 taskId)
 static void HighlightOptionMenuItem(u8 index)
 {
     SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, DISPLAY_WIDTH - 16));
-    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(index * 16 + 40, index * 16 + 56));
+    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(index * ITEM_HEIGHT + 40, index * ITEM_HEIGHT + (40 + ITEM_HEIGHT)));
 }
 
 static void DrawOptionMenuChoice(const u8 *text, u8 x, u8 y, u8 style)
@@ -569,6 +675,41 @@ static void FrameType_DrawChoices(u8 selection)
     DrawOptionMenuChoice(text, 128, YPOS_FRAMETYPE, 1);
 }
 
+#ifdef PC_PORT
+static u8 Resolution_ProcessInput(u8 selection, u8 count)
+{
+    if (JOY_NEW(DPAD_RIGHT))
+    {
+        selection = (selection + 1) % count;
+        sArrowPressed = TRUE;
+    }
+    if (JOY_NEW(DPAD_LEFT))
+    {
+        selection = (selection + count - 1) % count;
+        sArrowPressed = TRUE;
+    }
+    return selection;
+}
+
+static void Resolution_DrawChoices(u8 selection)
+{
+    static const u8 sColors[] = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}");
+    static const u8 sTimes[] = _("x");
+    u8 text[20];
+    u8 *end;
+    int width, height;
+
+    PcGetResolution(selection, &width, &height);
+    end = StringCopy(text, sColors);
+    end = ConvertIntToDecimalStringN(end, width, STR_CONV_MODE_LEFT_ALIGN, 4);
+    end = StringCopy(end, sTimes);
+    ConvertIntToDecimalStringN(end, height, STR_CONV_MODE_LEFT_ALIGN, 4);
+
+    FillWindowPixelRect(WIN_OPTIONS, PIXEL_FILL(1), 104, YPOS_RESOLUTION + 1, 104, ITEM_HEIGHT);
+    DrawOptionMenuChoice(text, 104, YPOS_RESOLUTION, 1);
+}
+#endif
+
 static u8 ButtonMode_ProcessInput(u8 selection)
 {
     if (JOY_NEW(DPAD_RIGHT))
@@ -628,7 +769,7 @@ static void DrawOptionMenuTexts(void)
 
     FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
     for (i = 0; i < MENUITEM_COUNT; i++)
-        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sOptionMenuItemsNames[i], 8, (i * 16) + 1, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sOptionMenuItemsNames[i], 8, (i * ITEM_HEIGHT) + 1, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
 }
 

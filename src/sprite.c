@@ -291,6 +291,62 @@ EWRAM_DATA s16 gSpriteCoordOffsetY = 0;
 EWRAM_DATA struct OamMatrix gOamMatrices[OAM_MATRIX_COUNT] = {0};
 EWRAM_DATA bool8 gAffineAnimsDisabled = FALSE;
 
+#ifdef PC_PORT
+enum { SPRITE_KIND_AUTO, SPRITE_KIND_WORLD, SPRITE_KIND_WEATHER };
+
+// OAM coordinates are too small for a view larger than the GBA's screen, so
+// world sprites also keep their full positions, in step with the OAM buffer.
+struct PcOamView gPcOamView[128];
+static struct PcOamView sPcOamViewBuffer[128];
+static s16 sPcSpriteX[MAX_SPRITES];
+static s16 sPcSpriteY[MAX_SPRITES];
+static u8 sPcSpriteKinds[MAX_SPRITES + 1];
+
+static bool32 IsWorldSprite(u8 spriteId)
+{
+    return sPcSpriteKinds[spriteId] == SPRITE_KIND_WORLD
+        || (sPcSpriteKinds[spriteId] == SPRITE_KIND_AUTO && gSprites[spriteId].coordOffsetEnabled);
+}
+
+u8 CreateWorldSprite(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority)
+{
+    u8 spriteId = CreateSprite(template, x, y, subpriority);
+
+    sPcSpriteKinds[spriteId] = SPRITE_KIND_WORLD;
+    return spriteId;
+}
+
+u8 CreateWorldSpriteAtEnd(const struct SpriteTemplate *template, s16 x, s16 y, u8 subpriority)
+{
+    u8 spriteId = CreateSpriteAtEnd(template, x, y, subpriority);
+
+    sPcSpriteKinds[spriteId] = SPRITE_KIND_WORLD;
+    return spriteId;
+}
+
+void SetWeatherSprite(u8 spriteId)
+{
+    sPcSpriteKinds[spriteId] = SPRITE_KIND_WEATHER;
+}
+
+static void SetOamViews(u8 spriteId, u8 start, u8 end)
+{
+    const struct Sprite *sprite = &gSprites[spriteId];
+
+    for (; start < end; start++)
+    {
+        struct PcOamView *view = &sPcOamViewBuffer[start];
+
+        // Subsprites are placed relative to the sprite. OAM keeps the low bits
+        // of their positions, which is enough to recover the difference.
+        view->isWorld = IsWorldSprite(spriteId);
+        view->isWeather = (sPcSpriteKinds[spriteId] == SPRITE_KIND_WEATHER);
+        view->x = sPcSpriteX[spriteId] + ((s32)((gMain.oamBuffer[start].x - sprite->oam.x) << 23) >> 23);
+        view->y = sPcSpriteY[spriteId] + (s8)(gMain.oamBuffer[start].y - sprite->oam.y);
+    }
+}
+#endif
+
 void ResetSpriteData(void)
 {
     ResetOamRange(0, 128);
@@ -354,6 +410,15 @@ void UpdateOamCoords(void)
                 sprite->oam.x = sprite->x + sprite->x2 + sprite->centerToCornerVecX;
                 sprite->oam.y = sprite->y + sprite->y2 + sprite->centerToCornerVecY;
             }
+#ifdef PC_PORT
+            sPcSpriteX[i] = sprite->x + sprite->x2 + sprite->centerToCornerVecX;
+            sPcSpriteY[i] = sprite->y + sprite->y2 + sprite->centerToCornerVecY;
+            if (sprite->coordOffsetEnabled)
+            {
+                sPcSpriteX[i] += gSpriteCoordOffsetX;
+                sPcSpriteY[i] += gSpriteCoordOffsetY;
+            }
+#endif
         }
     }
 }
@@ -369,6 +434,51 @@ void BuildSpritePriorities(void)
     }
 }
 
+#ifdef PC_PORT
+static s32 GetSpriteSortY(u8 spriteId)
+{
+    const struct Sprite *sprite = &gSprites[spriteId];
+    s32 y = sprite->oam.y;
+
+    if (IsWorldSprite(spriteId))
+        return sPcSpriteY[spriteId];
+
+    if (y >= DISPLAY_HEIGHT)
+        y -= 256;
+    if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE
+     && sprite->oam.size == ST_OAM_SIZE_3
+     && (sprite->oam.shape == ST_OAM_SQUARE || sprite->oam.shape == ST_OAM_V_RECTANGLE)
+     && y > 128)
+        y -= 256;
+    return y;
+}
+
+// Same order as the original below, for a view taller than 256 pixels.
+void SortSprites(void)
+{
+    s32 y[MAX_SPRITES];
+    s32 i, j;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+        y[i] = GetSpriteSortY(i);
+
+    for (i = 1; i < MAX_SPRITES; i++)
+    {
+        u8 id = sSpriteOrder[i];
+
+        for (j = i; j > 0; j--)
+        {
+            u8 other = sSpriteOrder[j - 1];
+
+            if (sSpritePriorities[other] < sSpritePriorities[id]
+             || (sSpritePriorities[other] == sSpritePriorities[id] && y[other] >= y[id]))
+                break;
+            sSpriteOrder[j] = other;
+        }
+        sSpriteOrder[j] = id;
+    }
+}
+#else
 void SortSprites(void)
 {
     u8 i;
@@ -461,6 +571,7 @@ void SortSprites(void)
         }
     }
 }
+#endif
 
 void CopyMatricesToOamBuffer(void)
 {
@@ -483,14 +594,27 @@ void AddSpritesToOamBuffer(void)
     while (i < MAX_SPRITES)
     {
         struct Sprite *sprite = &gSprites[sSpriteOrder[i]];
+#ifdef PC_PORT
+        u8 start = oamIndex;
+        bool8 full = sprite->inUse && !sprite->invisible && AddSpriteToOamBuffer(sprite, &oamIndex);
+
+        SetOamViews(sSpriteOrder[i], start, oamIndex);
+        if (full)
+            return;
+#else
         if (sprite->inUse && !sprite->invisible && AddSpriteToOamBuffer(sprite, &oamIndex))
             return;
+#endif
         i++;
     }
 
     while (oamIndex < gOamLimit)
     {
         gMain.oamBuffer[oamIndex] = gDummyOamData;
+#ifdef PC_PORT
+        sPcOamViewBuffer[oamIndex].isWorld = FALSE;
+        sPcOamViewBuffer[oamIndex].isWeather = FALSE;
+#endif
         oamIndex++;
     }
 }
@@ -630,13 +754,24 @@ void ResetOamRange(u8 start, u8 end)
 {
     u8 i;
     for (i = start; i < end; i++)
+    {
         gMain.oamBuffer[i] = *(struct OamData *)&gDummyOamData;
+#ifdef PC_PORT
+        sPcOamViewBuffer[i].isWorld = FALSE;
+        sPcOamViewBuffer[i].isWeather = FALSE;
+#endif
+    }
 }
 
 void LoadOam(void)
 {
     if (!gMain.oamLoadDisabled)
+    {
         CpuCopy32(gMain.oamBuffer, (void *)OAM, sizeof(gMain.oamBuffer));
+#ifdef PC_PORT
+        memcpy(gPcOamView, sPcOamViewBuffer, sizeof(gPcOamView));
+#endif
+    }
 }
 
 void ClearSpriteCopyRequests(void)
@@ -678,6 +813,9 @@ void SetOamMatrix(u8 matrixNum, u16 a, u16 b, u16 c, u16 d)
 void ResetSprite(struct Sprite *sprite)
 {
     *sprite = sDummySprite;
+#ifdef PC_PORT
+    sPcSpriteKinds[sprite - gSprites] = SPRITE_KIND_AUTO;
+#endif
 }
 
 void CalcCenterToCornerVec(struct Sprite *sprite, u8 shape, u8 size, u8 affineMode)

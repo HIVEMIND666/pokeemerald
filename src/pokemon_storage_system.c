@@ -1561,6 +1561,11 @@ static void Task_PCMainMenu(u8 taskId)
         {
         case MENU_NOTHING_CHOSEN:
             task->tNextOption = task->tSelectedOption;
+#ifdef PC_PORT
+            // The mouse can move the cursor to any option.
+            if (!JOY_NEW(DPAD_UP | DPAD_DOWN))
+                task->tNextOption = Menu_GetCursorPos();
+#endif
             if (JOY_NEW(DPAD_UP) && --task->tNextOption < 0)
                 task->tNextOption = OPTIONS_COUNT - 1;
             if (JOY_NEW(DPAD_DOWN) && ++task->tNextOption > OPTIONS_COUNT - 1)
@@ -1805,6 +1810,14 @@ static void DestroyChooseBoxMenuSprites(void)
 // For the popout window when choosing a box to deposit in or jump to
 static u8 HandleChooseBoxMenuInput(void)
 {
+#ifdef PC_PORT
+    s32 wheel = PcMouseWheel();
+
+    if (wheel != 0)
+        gMain.newKeys |= wheel > 0 ? DPAD_LEFT : DPAD_RIGHT;
+    PcMouseAddButton(112, 76, 24, 24, DPAD_LEFT);
+    PcMouseAddButton(184, 76, 24, 24, DPAD_RIGHT);
+#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -7574,6 +7587,73 @@ static u8 HandleInput_OnButtons(void)
     return retVal;
 }
 
+#ifdef PC_PORT
+static u8 HandleInput_Mouse(void)
+{
+    s32 area = sCursorArea;
+    s32 position = -1;
+    s32 i, x, y;
+
+    // Groups of Pokemon move one step at a time.
+    if (sCursorArea == CURSOR_AREA_IN_BOX && sStorage->inBoxMovingMode != MOVE_MODE_NORMAL)
+        return INPUT_NONE;
+
+    PcMouseGetPos(&x, &y);
+    if (sCursorArea == CURSOR_AREA_IN_PARTY)
+    {
+        if (PcMouseInBox(84, 44, 40, 40))
+            position = 0;
+        for (i = 1; i < PARTY_SIZE; i++)
+            if (PcMouseInBox(132, 24 * (i - 1) + 4, 40, 24))
+                position = i;
+        if (PcMouseInBox(132, 128, 40, 28))
+            position = PARTY_SIZE;
+    }
+    else
+    {
+        s32 wheel = PcMouseWheel();
+
+        if (wheel != 0)
+            return wheel > 0 ? INPUT_SCROLL_LEFT : INPUT_SCROLL_RIGHT;
+        if (PcMouseInBox(80, 18, 24, 18) && PcMouseClicked())
+            return INPUT_SCROLL_LEFT;
+        if (PcMouseInBox(216, 18, 24, 18) && PcMouseClicked())
+            return INPUT_SCROLL_RIGHT;
+
+        if (PcMouseInBox(88, 36, IN_BOX_COLUMNS * 24, IN_BOX_ROWS * 24))
+        {
+            area = CURSOR_AREA_IN_BOX;
+            position = (y - 36) / 24 * IN_BOX_COLUMNS + (x - 88) / 24;
+        }
+        else if (PcMouseInBox(104, 18, 112, 18))
+        {
+            area = CURSOR_AREA_BOX_TITLE;
+            position = 0;
+        }
+        else if (PcMouseInBox(80, 0, 160, 16))
+        {
+            area = CURSOR_AREA_BUTTONS;
+            position = (x >= 160);
+        }
+    }
+
+    if (!PcMouseSelect(position < 0 ? -1 : area * 32 + position, sCursorArea * 32 + sCursorPosition))
+        return INPUT_NONE;
+
+    sStorage->cursorHorizontalWrap = 0;
+    sStorage->cursorVerticalWrap = 0;
+    // The hand turns over when it reaches or leaves the buttons at the top.
+    sStorage->cursorFlipTimer = (area == CURSOR_AREA_BUTTONS) != (sCursorArea == CURSOR_AREA_BUTTONS);
+    if (sCursorArea == CURSOR_AREA_BOX_TITLE)
+        AnimateBoxScrollArrows(FALSE);
+    if (area == CURSOR_AREA_IN_PARTY && position == 0)
+        sStorage->cursorPrevHorizPos = sCursorPosition;
+    SetCursorPosition(area, position);
+    PcMouseWait();
+    return INPUT_MOVE_CURSOR;
+}
+#endif
+
 static u8 HandleInput(void)
 {
     struct
@@ -7589,6 +7669,12 @@ static u8 HandleInput(void)
         {},
     };
 
+#ifdef PC_PORT
+    u8 mouseInput = HandleInput_Mouse();
+
+    if (mouseInput != INPUT_NONE)
+        return mouseInput;
+#endif
     u16 i = 0;
     while (inputFuncs[i].func != NULL)
     {
@@ -8025,6 +8111,9 @@ static s16 HandleMenuInput(void)
 {
     s32 input = MENU_NOTHING_CHOSEN;
 
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     do
     {
         if (JOY_NEW(A_BUTTON))

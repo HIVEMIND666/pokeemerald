@@ -20,6 +20,10 @@
 // Prevent cross-jump optimization.
 #define BLOCK_CROSS_JUMP asm("");
 
+#ifdef PC_PORT
+#include "pc_port.h"
+#endif
+
 // to help in decompiling
 #define asm_unified(x) asm(".syntax unified\n" x "\n.syntax divided")
 #define NAKED __attribute__((naked))
@@ -522,7 +526,12 @@ struct SaveBlock2
              u16 optionsBattleStyle:1; // OPTIONS_BATTLE_STYLE_[SHIFT/SET]
              u16 optionsBattleSceneOff:1; // whether battle animations are disabled
              u16 regionMapZoom:1; // whether the map is zoomed in
+#ifdef PC_PORT
+             u16 pcTextSpeedSet:1; // whether an older save was switched to the fast text speed
+             //u16 padding1:3;
+#else
              //u16 padding1:4;
+#endif
              //u16 padding2;
     /*0x18*/ struct Pokedex pokedex;
     /*0x90*/ u8 filler_90[0x8];
