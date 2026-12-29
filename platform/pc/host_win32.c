@@ -40,6 +40,7 @@ static volatile LONG sFastForward;
 static volatile LONG sHasFocus;
 static volatile LONG sMuted;
 static volatile LONG sWideView = TRUE;
+static volatile LONG sSmallInterface = TRUE;
 static DWORD sGameThreadId;
 
 // Video
@@ -236,6 +237,20 @@ int HostWideView(void)
     return sWideView;
 }
 
+// In a small window the text would be too small to read.
+int HostSmallInterface(void)
+{
+    LONG size = sClientSize;
+
+    return sSmallInterface && FrameScaleForWindow(LOWORD(size), HIWORD(size)) >= 2;
+}
+
+static void ToggleSmallInterface(void)
+{
+    sSmallInterface = !sSmallInterface;
+    WritePrivateProfileStringA("Display", "SmallInterface", sSmallInterface ? "1" : "0", sSettingsPath);
+}
+
 static void ToggleWideView(void)
 {
     sWideView = !sWideView;
@@ -332,12 +347,16 @@ static void LoadSettings(void)
         }
         fprintf(file, "\n; 1 shows more of the map while walking around, 0 shows as much as a GBA.\n"
                       "; F7 switches while playing.\n"
-                      "[Display]\nWideView=1\n");
+                      "[Display]\nWideView=1\n"
+                      "; 1 draws text and menus at the size of the map, 0 twice as large.\n"
+                      "; F8 switches while playing.\n"
+                      "SmallInterface=1\n");
         fclose(file);
         return;
     }
 
     sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
+    sSmallInterface = GetPrivateProfileIntA("Display", "SmallInterface", 1, sSettingsPath) != 0;
 
     for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
     {
@@ -748,6 +767,8 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             SetWindowSize(MIN_FRAME_W * (wParam - VK_F1 + 1), MIN_FRAME_H * (wParam - VK_F1 + 1));
         else if (wParam == VK_F7)
             ToggleWideView();
+        else if (wParam == VK_F8)
+            ToggleSmallInterface();
         else if (wParam == 'M')
             sMuted = !sMuted;
         else if (wParam == VK_ESCAPE && !HasBorder())

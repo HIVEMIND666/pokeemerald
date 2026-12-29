@@ -32,8 +32,10 @@ window pixels per frame pixel that keeps this minimum. For example, 1280x720 and
 1920x1080 both give a 640x360 frame, enlarged 2 and 3 times.
 
 While the player walks around, the map is drawn at its original size and fills
-the frame. Text and menus are doubled and centered. Weather, the darkness of
-caves and battle transitions are stretched to cover the frame. Battles and
+the frame. Text and menus on the map have the same scale: `FindPanels` in
+`gba_ppu.c` finds each box and moves it to the edge of the frame it belongs to, or
+keeps it with the message box if there is one. F8, or a window under 960x640,
+doubles them instead. Weather, the darkness of caves and battle transitions are stretched to cover the frame. Battles and
 full-screen menus are doubled and centered, with black borders on wide windows.
 F7 switches the wide view off and on.
 
@@ -78,5 +80,5 @@ GBA.
 
 X = A, Z = B, Enter = Start, Backspace or right Shift = Select, arrows or
 WASD = D-pad, Q = L, E = R. Hold Tab to fast-forward, M mutes, F1-F6 set the
-window size, F7 toggles the wide map view, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work.
+window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work.
 `pokeemerald.ini`, created beside the exe, changes the keys.

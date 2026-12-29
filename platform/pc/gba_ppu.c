@@ -6,7 +6,9 @@
 // Normally the GBA's picture is doubled in size and centered in the frame. In
 // the wide map view, the frame is filled using a different scale for each part:
 // - The map and the sprites on it keep their original size, so more map fits.
-// - Text and menus are doubled and centered, as in the normal view.
+// - Text and menus have the map's scale too, and each box moves to the edge of the
+//   frame it belongs to. Small windows, or the player's choice, instead use the
+//   normal view's doubled and centered interface.
 // - Weather, windows and full-screen effects are stretched to cover the frame.
 // The middle of the GBA's screen is always in the middle of the frame.
 
@@ -40,6 +42,24 @@ enum { MAP_INTERFACE, MAP_WORLD, MAP_COVER, NUM_MAPPINGS };
 static s16 sHalfX[NUM_MAPPINGS][MAX_FRAME_W];
 static s16 sHalfY[NUM_MAPPINGS][MAX_FRAME_H];
 static int sMappedW, sMappedH;
+
+// The boxes on the interface's layer, for drawing them at the map's scale.
+#define MAX_PANELS 32
+#define NO_PANEL 0xFF
+#define PANEL_ROWS (SCREEN_H / 8)
+#define PANEL_COLS (SCREEN_W / 8)
+
+struct Panel
+{
+    int left, top, right, bottom; // in tiles, including the last ones
+    int x, y; // where the GBA's screen would start in the frame
+};
+
+static bool32 sSmallInterface; // for the current frame
+static struct Panel sPanels[MAX_PANELS];
+static int sNumPanels;
+static struct Panel *sMessagePanel;
+static u8 sPanelAt[PANEL_ROWS][PANEL_COLS];
 
 // Affine backgrounds keep internal position counters that advance every line
 // and reload when the registers are written.
@@ -94,6 +114,8 @@ static void UpdateMappings(void)
     sMappedH = gPcFrameH;
 }
 
+static void FindPanels(void);
+
 void PpuStartFrame(u32 *frame)
 {
     int i;
@@ -101,6 +123,9 @@ void PpuStartFrame(u32 *frame)
     sWideView = gPcFieldView.active;
     if (sMappedW != gPcFrameW || sMappedH != gPcFrameH)
         UpdateMappings();
+    sSmallInterface = sWideView && !gPcFieldView.fillInterface && HostSmallInterface();
+    if (sSmallInterface)
+        FindPanels();
 
     // The normal view leaves a border.
     if (!sWideView && (gPcFrameW != MIN_FRAME_W || gPcFrameH != MIN_FRAME_H))
@@ -115,8 +140,130 @@ void PpuStartFrame(u32 *frame)
     }
 }
 
-// Draws the given GBA line of a background, stretched across the frame.
-static void DrawTextBg(int bg, int line, int mapping)
+// Whether a tile of a 16-color background shows anything.
+static bool32 IsTileVisible(u16 cnt, u16 entry)
+{
+    u32 addr = ((cnt >> 2) & 3) * BG_CHAR_SIZE + (entry & 0x3FF) * 32;
+    const u32 *tile = (const u32 *)&gPcVram[addr];
+    int i;
+
+    if (addr >= BG_VRAM_SIZE)
+        return FALSE;
+    for (i = 0; i < 8; i++)
+        if (tile[i] != 0)
+            return TRUE;
+    return FALSE;
+}
+
+static void AddToPanel(u16 cnt, const u16 *tilemap, struct Panel *panel, int col, int row)
+{
+    int x, y;
+
+    if (col < 0 || row < 0 || col >= PANEL_COLS || row >= PANEL_ROWS
+     || sPanelAt[row][col] != NO_PANEL || !IsTileVisible(cnt, tilemap[row * 32 + col]))
+        return;
+
+    sPanelAt[row][col] = panel - sPanels;
+    panel->left = min(panel->left, col);
+    panel->right = max(panel->right, col);
+    panel->top = min(panel->top, row);
+    panel->bottom = max(panel->bottom, row);
+    for (y = -1; y <= 1; y++)
+        for (x = -1; x <= 1; x++)
+            AddToPanel(cnt, tilemap, panel, col + x, row + y);
+}
+
+// Finds the groups of touching tiles on BG0 and places each by the edges of the
+// GBA's screen that it is next to.
+static void FindPanels(void)
+{
+    u16 cnt = IO16(REG_OFFSET_BG0CNT);
+    const u16 *tilemap = (const u16 *)&gPcVram[((cnt >> 8) & 0x1F) * BG_SCREEN_SIZE];
+    int col, row, i;
+
+    sNumPanels = 0;
+    sMessagePanel = NULL;
+    memset(sPanelAt, NO_PANEL, sizeof(sPanelAt));
+    if (!(IO16(REG_OFFSET_DISPCNT) & DISPCNT_BG0_ON))
+        return;
+
+    for (row = 0; row < PANEL_ROWS; row++)
+    {
+        for (col = 0; col < PANEL_COLS; col++)
+        {
+            struct Panel *panel = &sPanels[sNumPanels];
+            bool32 atLeft, atRight, atTop, atBottom;
+
+            if (sNumPanels == MAX_PANELS)
+                return;
+            panel->left = panel->top = 32;
+            panel->right = panel->bottom = -1;
+            AddToPanel(cnt, tilemap, panel, col, row);
+            if (panel->right < 0)
+                continue;
+            sNumPanels++;
+
+            atLeft = panel->left <= 1;
+            atRight = panel->right >= PANEL_COLS - 2;
+            atTop = panel->top <= 1;
+            atBottom = panel->bottom >= PANEL_ROWS - 2;
+            panel->x = VIEW_EXTRA_X;
+            panel->y = VIEW_EXTRA_Y;
+            if (atLeft != atRight)
+                panel->x = atLeft ? 0 : VIEW_EXTRA_X * 2;
+            if (atTop)
+                panel->y = 0; // tall menus too
+            else if (atBottom)
+                panel->y = VIEW_EXTRA_Y * 2;
+            if (atLeft && atRight && atBottom)
+            {
+                panel->y = VIEW_EXTRA_Y * 2;
+                sMessagePanel = panel;
+            }
+        }
+    }
+
+    // Boxes shown with a message, such as its choices, stay together with it.
+    if (sMessagePanel != NULL)
+    {
+        for (i = 0; i < sNumPanels; i++)
+        {
+            sPanels[i].x = sMessagePanel->x;
+            sPanels[i].y = sMessagePanel->y;
+        }
+    }
+}
+
+// Finds where the GBA's screen would start in the frame for a sprite that is part
+// of the interface.
+static void GetInterfaceSpriteOrigin(int centerX, int centerY, int *x, int *y)
+{
+    int i;
+
+    *x = VIEW_EXTRA_X;
+    *y = VIEW_EXTRA_Y;
+    if (sMessagePanel != NULL)
+    {
+        *x = sMessagePanel->x;
+        *y = sMessagePanel->y;
+        return;
+    }
+    for (i = 0; i < sNumPanels; i++)
+    {
+        const struct Panel *panel = &sPanels[i];
+
+        if (centerX >= (panel->left - 1) * 8 && centerX < (panel->right + 2) * 8
+         && centerY >= (panel->top - 1) * 8 && centerY < (panel->bottom + 2) * 8)
+        {
+            *x = panel->x;
+            *y = panel->y;
+            return;
+        }
+    }
+}
+
+// Reads the given GBA line of a background.
+static void FetchTextBgLine(int bg, int line, u16 *out)
 {
     u16 cnt = IO16(REG_OFFSET_BG0CNT + bg * 2);
     u32 hofs = IO16(REG_OFFSET_BG0HOFS + bg * 4) & 0x1FF;
@@ -127,19 +274,11 @@ static void DrawTextBg(int bg, int line, int mapping)
     u16 mosaic = IO16(REG_OFFSET_MOSAIC);
     int mosaicH = (cnt & 0x40) ? (mosaic & 0xF) + 1 : 1;
     int mosaicV = (cnt & 0x40) ? ((mosaic >> 4) & 0xF) + 1 : 1;
-    u16 out[SCREEN_W];
     u32 y = (line - line % mosaicV + vofs) & ((size & 2) ? 0x1FF : 0xFF);
     u32 lastTile = 0xFFFFFFFF;
     const u8 *row = NULL;
     u16 entry = 0;
     int i;
-
-    if (line < 0 || line >= SCREEN_H)
-    {
-        for (i = 0; i < gPcFrameW; i++)
-            sBgLine[bg][i] = TRANSPARENT;
-        return;
-    }
 
     if (y & 0x100)
         mapBase += BG_SCREEN_SIZE * ((size & 1) ? 2 : 1);
@@ -191,12 +330,64 @@ static void DrawTextBg(int bg, int line, int mapping)
     if (mosaicH > 1)
         for (i = 0; i < SCREEN_W; i++)
             out[i] = out[i - i % mosaicH];
+}
 
+static void ClearBgLine(int bg)
+{
+    int i;
+
+    for (i = 0; i < gPcFrameW; i++)
+        sBgLine[bg][i] = TRANSPARENT;
+}
+
+// Draws the given GBA line of a background, stretched across the frame.
+static void DrawTextBg(int bg, int line, int mapping)
+{
+    u16 out[SCREEN_W];
+    int i;
+
+    if (line < 0 || line >= SCREEN_H)
+    {
+        ClearBgLine(bg);
+        return;
+    }
+    FetchTextBgLine(bg, line, out);
     for (i = 0; i < gPcFrameW; i++)
     {
         int column = sHalfX[mapping][i] >> 1;
 
         sBgLine[bg][i] = (column >= 0 && column < SCREEN_W) ? out[column] : TRANSPARENT;
+    }
+}
+
+// Draws the interface's layer at the map's scale.
+static void DrawPanels(int frameLine)
+{
+    u32 hofs = IO16(REG_OFFSET_BG0HOFS);
+    u32 vofs = IO16(REG_OFFSET_BG0VOFS);
+    u16 out[SCREEN_W];
+    int fetchedLine = -1;
+    int n, i;
+
+    ClearBgLine(0);
+    for (n = 0; n < sNumPanels; n++)
+    {
+        const struct Panel *panel = &sPanels[n];
+        int line = frameLine - panel->y;
+        u32 row = ((line + vofs) & 0xFF) / 8;
+
+        if (line < 0 || line >= SCREEN_H || row < panel->top || row > panel->bottom)
+            continue;
+        if (line != fetchedLine)
+            FetchTextBgLine(0, line, out);
+        fetchedLine = line;
+        for (i = 0; i < SCREEN_W; i++)
+        {
+            u32 col = ((i + hofs) & 0xFF) / 8;
+
+            if (col < PANEL_COLS && sPanelAt[row][col] == n && out[i] != TRANSPARENT)
+                sBgLine[0][panel->x + i] = out[i];
+        }
     }
 }
 
@@ -410,6 +601,8 @@ static void DrawObjs(int frameLine, u16 dispcnt)
         int mapping = MAP_INTERFACE;
         const s16 *halfX;
         int halfY;
+        int originX = 0, originY = 0;
+        bool32 inPanel = FALSE;
 
         if (!affine && (attr0 & 0x200))
             continue; // hidden
@@ -420,7 +613,11 @@ static void DrawObjs(int frameLine, u16 dispcnt)
                 mapping = MAP_WORLD;
             else if (view->isWeather || gPcFieldView.fillInterface)
                 mapping = MAP_COVER;
+            else if (sSmallInterface)
+                inPanel = TRUE;
         }
+        if (inPanel)
+            mapping = MAP_WORLD; // moved to its place below
         halfX = sHalfX[mapping];
         halfY = sHalfY[mapping][frameLine];
         // Sprites waiting past the edges of the GBA's screen must not show.
@@ -449,6 +646,18 @@ static void DrawObjs(int frameLine, u16 dispcnt)
             x = attr1 & 0x1FF;
             if (x >= SCREEN_W)
                 x -= 512;
+            if (inPanel)
+            {
+                int y = attr0 & 0xFF;
+
+                if (y >= SCREEN_H)
+                    y -= 256;
+                GetInterfaceSpriteOrigin(x + boxW / 2, y + boxH / 2, &originX, &originY);
+                if (frameLine < originY || frameLine >= originY + SCREEN_H)
+                    continue;
+                x += originX - VIEW_EXTRA_X;
+                halfY -= (originY - VIEW_EXTRA_Y) * 2;
+            }
             // Objects wrap around the bottom of the 256-line space.
             halfRow = (halfY - (attr0 & 0xFF) * 2) & 0x1FF;
         }
@@ -460,6 +669,11 @@ static void DrawObjs(int frameLine, u16 dispcnt)
         {
             sx = max(sx, (gPcFrameW - MIN_FRAME_W) / 2);
             end = min(end, (gPcFrameW + MIN_FRAME_W) / 2);
+        }
+        else if (inPanel)
+        {
+            sx = max(sx, originX);
+            end = min(end, originX + SCREEN_W);
         }
         if (sx >= end)
             continue;
@@ -693,6 +907,8 @@ static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
                 DrawFieldBg(bg, frameLine);
             else if (gPcFieldView.fillInterface)
                 DrawTextBg(bg, line, MAP_COVER);
+            else if (sSmallInterface && priority < 2)
+                DrawPanels(frameLine);
             else if (priority >= 2)
                 DrawTextBg(bg, sHalfY[MAP_WORLD][frameLine] >> 1, MAP_WORLD); // scenery on the interface's layer
             else

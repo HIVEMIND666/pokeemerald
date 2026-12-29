@@ -9,6 +9,7 @@
 // With "--commands -" it instead reads commands from standard input:
 //   run N [BUTTONS]          runs N frames with the buttons held
 //   view wide|normal         turns the wide map view on or off
+//   interface small|large    sets the scale of text and menus in the wide map view
 //   size WxH                 sets the size of the imaginary window
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
@@ -28,6 +29,7 @@
 #include <unistd.h>
 
 static int sWideView = 1;
+static int sSmallInterface = 1;
 static int sWindowW = 960;
 static int sWindowH = 640;
 
@@ -92,6 +94,11 @@ static void SaveShot(const char *name, const uint32_t *pixels, int width, int he
 int HostWideView(void)
 {
     return sWideView;
+}
+
+int HostSmallInterface(void)
+{
+    return sSmallInterface && FrameScaleForWindow(sWindowW, sWindowH) >= 2;
 }
 
 void HostGetFrameSize(int *width, int *height)
@@ -177,6 +184,10 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
         else if (strcmp(words[0], "view") == 0 && count == 2)
         {
             sWideView = (strcmp(words[1], "wide") == 0);
+        }
+        else if (strcmp(words[0], "interface") == 0 && count == 2)
+        {
+            sSmallInterface = (strcmp(words[1], "small") == 0);
         }
         else if (strcmp(words[0], "size") == 0 && count == 2)
         {

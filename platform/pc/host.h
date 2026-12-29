@@ -28,6 +28,8 @@ void HostPace(void);
 uint16_t HostGetKeys(void);
 // Whether to show more of the map while walking around.
 int HostWideView(void);
+// Whether the wide map view draws text and menus at the map's scale, not doubled.
+int HostSmallInterface(void);
 // The sizes, in pixels, of the monitor and of the picture area of the window.
 void HostGetMonitorSize(int *width, int *height);
 void HostGetWindowSize(int *width, int *height);
