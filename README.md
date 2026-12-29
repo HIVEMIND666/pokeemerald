@@ -3,6 +3,7 @@
 Pokémon Emerald as a native Windows program. It's compiled from the
 [pret/pokeemerald](https://github.com/pret/pokeemerald) decompilation, with the
 GBA's hardware rewritten for PC, so it doesn't use an emulator.
+[Read how it works](HOW_IT_WORKS.md).
 
 ![Fortree City in the wide map view](platform/pc/screenshot.png)
 
@@ -61,8 +62,11 @@ wheel scrolls. To change the keys, edit `pokeemerald.ini`.
 
 ## Development
 
-The port is in [platform/pc](platform/pc), and its [README](platform/pc/README.md)
-explains how it works. The game's own code is in `src`, `data` and `graphics`.
+[How the port works](HOW_IT_WORKS.md) explains how the game was ported, including how
+it draws, plays sound and saves without an emulator.
+
+The port is in [platform/pc](platform/pc), and its [README](platform/pc/README.md) has
+notes for changing the code. The game's own code is in `src`, `data` and `graphics`.
 
 This project no longer builds a GBA ROM. For that, use
 [pret/pokeemerald](https://github.com/pret/pokeemerald).
