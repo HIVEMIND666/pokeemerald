@@ -10,6 +10,7 @@
 #include "trig.h"
 #include "graphics.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "util.h"
 #include "text.h"
 #include "menu.h"
@@ -2136,7 +2137,7 @@ static bool8 PayoutTask_GivePayout(struct Task *task)
         if (JOY_HELD(A_BUTTON))
             task->tTimer = 4;
     }
-    if (IsFanfareTaskInactive() && JOY_NEW(START_BUTTON))
+    if (IsFanfareTaskInactive() && IsStartButtonPressed())
     {
         PlaySE(SE_PIN);
         sSlotMachine->coins += sSlotMachine->payout;

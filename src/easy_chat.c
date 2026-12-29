@@ -19,6 +19,7 @@
 #include "menu.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "pokedex.h"
 #include "random.h"
 #include "sound.h"
@@ -1755,7 +1756,7 @@ static u16 HandleEasyChatInput_Phrase(void)
         {
             return StartConfirmExitPrompt();
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (IsStartButtonPressed())
         {
             return TryConfirmWords();
         }
@@ -1838,7 +1839,7 @@ static u16 HandleEasyChatInput_MainScreenButtons(void)
         {
             return StartConfirmExitPrompt();
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (IsStartButtonPressed())
         {
             return TryConfirmWords();
         }
@@ -1941,7 +1942,7 @@ static u16 HandleEasyChatInput_WordSelect(void)
     if (JOY_NEW(A_BUTTON))
         return SelectNewWord();
 
-    if (JOY_NEW(START_BUTTON))
+    if (IsStartButtonPressed())
         return MoveWordSelectCursor(INPUT_START);
 
     if (JOY_NEW(SELECT_BUTTON))

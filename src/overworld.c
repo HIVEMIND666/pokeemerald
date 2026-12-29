@@ -38,6 +38,7 @@
 #include "money.h"
 #include "new_game.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "play_time.h"
 #include "random.h"
 #include "roamer.h"
@@ -1669,6 +1670,11 @@ void CB2_ReturnToFieldFromMultiplayer(void)
 
 void CB2_ReturnToFieldWithOpenMenu(void)
 {
+    if (PauseMenu_IsOpen())
+    {
+        SetMainCallback2(CB2_InitPauseMenu);
+        return;
+    }
     FieldClearVBlankHBlankCallbacks();
     gFieldCallback2 = FieldCB_ReturnToFieldOpenStartMenu;
     CB2_ReturnToField();

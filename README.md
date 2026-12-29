@@ -55,6 +55,7 @@ creates `pokeemerald.sav` (your save) and `pokeemerald.ini` (settings) beside it
 | F7 | Wide map view on or off |
 | F8 | Small or large text and menus on the map |
 | F11 or Alt+Enter | Fullscreen |
+| Esc or middle click | Start menu, on any screen |
 
 With the mouse, left click chooses menu items, continues text and talks to the
 person you're facing. Right click goes back, or opens the start menu on the map. The

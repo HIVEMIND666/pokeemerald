@@ -69,6 +69,12 @@ static struct
     s32 lastRegX, lastRegY;
 } sAffine[2];
 
+// The picture behind the pause menu.
+static u32 sFrozenFrame[MAX_FRAME_W * MAX_FRAME_H];
+static int sFrozenW, sFrozenH;
+int gPcShowFrozenPicture;
+int gPcFrozenWideView;
+
 #define BG_PALETTE  ((const u16 *)gPcPltt)
 #define OBJ_PALETTE ((const u16 *)(gPcPltt + BG_PLTT_SIZE))
 
@@ -898,6 +904,31 @@ static u32 ToRgb888(u16 c)
     return (r << 16) | (g << 8) | b;
 }
 
+void PpuFreezePicture(const u32 *frame)
+{
+    memcpy(sFrozenFrame, frame, gPcFrameW * gPcFrameH * sizeof(*frame));
+    sFrozenW = gPcFrameW;
+    sFrozenH = gPcFrameH;
+    gPcFrozenWideView = sWideView;
+}
+
+static u32 GetFrozenPixel(int x, int y, u16 color)
+{
+    u32 pixel, r, g, b;
+
+    // The window's size can change during a pause.
+    if (gPcFrameW != sFrozenW || gPcFrameH != sFrozenH)
+    {
+        x = x * sFrozenW / gPcFrameW;
+        y = y * sFrozenH / gPcFrameH;
+    }
+    pixel = sFrozenFrame[y * sFrozenW + x];
+    r = ((pixel >> 16) & 0xFF) * (color & 0x1F) / 31;
+    g = ((pixel >> 8) & 0xFF) * ((color >> 5) & 0x1F) / 31;
+    b = (pixel & 0xFF) * ((color >> 10) & 0x1F) / 31;
+    return (r << 16) | (g << 8) | b;
+}
+
 // Draws one line of the frame using the registers as they are on a GBA line.
 // "half" is 1 for the second frame line of a GBA line in the normal view.
 static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
@@ -1016,7 +1047,10 @@ static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
             }
         }
 
-        out[i] = ToRgb888(color[0]);
+        if (gPcShowFrozenPicture && layer[0] == LAYER_BACKDROP)
+            out[i] = GetFrozenPixel(i, frameLine, color[0]);
+        else
+            out[i] = ToRgb888(color[0]);
     }
 }
 

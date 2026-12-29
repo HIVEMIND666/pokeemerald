@@ -12,6 +12,11 @@
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
 
+// Copies the finished frame, and shows the copy behind the interface if "show" is set.
+void PpuFreezePicture(const uint32_t *frame);
+extern int gPcShowFrozenPicture;
+extern int gPcFrozenWideView; // whether the copy shows the wide map view
+
 // Finds what part of the GBA's screen is drawn at a place in the frame. Only
 // looks at the interface. Gives a place off the screen if there is none.
 void PpuFrameToScreen(int frameX, int frameY, int *x, int *y);

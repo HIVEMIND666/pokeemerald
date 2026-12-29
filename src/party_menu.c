@@ -41,6 +41,7 @@
 #include "metatile_behavior.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "party_menu.h"
 #include "player_pc.h"
 #include "pokemon.h"
@@ -1511,7 +1512,7 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
         break;
     }
 
-    if (JOY_NEW(START_BUTTON))
+    if (sPartyMenuInternal->chooseHalf && IsStartButtonPressed())
         return START_BUTTON;
 
     if (movementDir)
@@ -2668,7 +2669,9 @@ static u8 GetPartyMenuActionsType(struct Pokemon *mon)
     switch (gPartyMenu.menuType)
     {
     case PARTY_MENU_TYPE_FIELD:
-        if (InMultiPartnerRoom() == TRUE || GetMonData(mon, MON_DATA_IS_EGG))
+        if (PauseMenu_IsOpen())
+            actionType = ACTIONS_SUMMARY_ONLY;
+        else if (InMultiPartnerRoom() == TRUE || GetMonData(mon, MON_DATA_IS_EGG))
             actionType = ACTIONS_SWITCH;
         else
             actionType = ACTIONS_NONE; // actions populated by SetPartyMonFieldSelectionActions
@@ -2808,7 +2811,7 @@ static void CB2_ShowPokemonSummaryScreen(void)
     }
     else
     {
-        ShowPokemonSummaryScreen(SUMMARY_MODE_NORMAL, gPlayerParty, gPartyMenu.slotId, gPlayerPartyCount - 1, CB2_ReturnToPartyMenuFromSummaryScreen);
+        ShowPokemonSummaryScreen(PauseMenu_IsOpen() ? SUMMARY_MODE_LOCK_MOVES : SUMMARY_MODE_NORMAL, gPlayerParty, gPartyMenu.slotId, gPlayerPartyCount - 1, CB2_ReturnToPartyMenuFromSummaryScreen);
     }
 }
 

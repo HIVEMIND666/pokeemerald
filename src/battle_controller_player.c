@@ -390,7 +390,7 @@ static void HandleInputChooseAction(void)
             PlayerBufferExecCompleted();
         }
     }
-    else if (JOY_NEW(START_BUTTON))
+    else if (JOY_NEW(SELECT_BUTTON)) // the Start Button opens the pause menu
     {
         SwapHpBarsWithHpText();
     }

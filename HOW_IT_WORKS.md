@@ -16,6 +16,7 @@ replaced, how each part works, and how a frame gets from the game's code to your
 - [Saving, the clock and random numbers](#saving-the-clock-and-random-numbers)
 - [Surviving the original game's bugs](#surviving-the-original-games-bugs)
 - [Soft reset](#soft-reset)
+- [The start menu at any time](#the-start-menu-at-any-time)
 - [Testing](#testing)
 - [What doesn't work](#what-doesnt-work)
 
@@ -359,6 +360,15 @@ jumps to the beginning. The window and sound keep running.
 
 This is why the order of files in the `Makefile` matters. The game's variables must sit
 between two markers, `data_start.c` and `data_end.c`, so the port knows what to reset.
+
+## The start menu at any time
+
+The start menu also opens in battles, cutscenes and other menus. The original game has no
+way to stop in those places, so the port uses the same trick as the soft reset: all of the
+game's variables sit between two markers. It copies everything between them, along with the
+GBA's memory, runs the menu, and puts the copy back when the menu closes. The game carries
+on from the exact same frame, with the same music and the same random numbers. Only changed
+options are carried over. The code is in [`pause_menu.c`](src/pause_menu.c).
 
 ## Testing
 
