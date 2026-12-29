@@ -19,7 +19,7 @@ struct SoundInfo *gPcSoundInfoPtr;
 unsigned short gPcIntrCheck;
 void *gPcIntrVector;
 
-static u32 sFramebuffer[SCREEN_W * SCREEN_H];
+static u32 sFramebuffer[FRAME_W * FRAME_H];
 
 // DMA
 
@@ -149,7 +149,7 @@ static void RunLine(int line)
     }
 
     if (line < SCREEN_H)
-        PpuDrawLine(line, &sFramebuffer[line * SCREEN_W]);
+        PpuDrawLine(line, &sFramebuffer[line * FRAME_SCALE * FRAME_W]);
 
     SetDispStatFlags(DISPSTAT_HBLANK, 0);
     if (line < SCREEN_H)

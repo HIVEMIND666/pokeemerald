@@ -15,4 +15,7 @@ void PcRunFrame(void);
 // that such loops can finish.
 void PcPollVBlank(void);
 
+// Records which part of the map to draw in the next frame. Called at VBlank.
+void PcUpdateFieldView(void);
+
 #endif // GUARD_PC_PORT_H

@@ -451,7 +451,7 @@ static void CreateCeilingCrumbleSprites(void)
 
     for (i = 0; i < ARRAY_COUNT(sCeilingCrumblePositions); i++)
     {
-        spriteId = CreateSprite(&sSpriteTemplate_CeilingCrumbleLarge, sCeilingCrumblePositions[i][0] + 120, sCeilingCrumblePositions[i][1], 8);
+        spriteId = CreateWorldSprite(&sSpriteTemplate_CeilingCrumbleLarge, sCeilingCrumblePositions[i][0] + 120, sCeilingCrumblePositions[i][1], 8);
         gSprites[spriteId].oam.priority = 0;
         // These sprites use color index 11 from the player's sprite palette. This probably wasn't intentional.
         // The palettes for Brendan and May have different shades of green at this index, so the color of these sprites changes
@@ -461,7 +461,7 @@ static void CreateCeilingCrumbleSprites(void)
     }
     for (i = 0; i < ARRAY_COUNT(sCeilingCrumblePositions); i++)
     {
-        spriteId = CreateSprite(&sSpriteTemplate_CeilingCrumbleSmall, sCeilingCrumblePositions[i][0] + 115, sCeilingCrumblePositions[i][1] - 3, 8);
+        spriteId = CreateWorldSprite(&sSpriteTemplate_CeilingCrumbleSmall, sCeilingCrumblePositions[i][0] + 115, sCeilingCrumblePositions[i][1] - 3, 8);
         gSprites[spriteId].oam.priority = 0;
         gSprites[spriteId].oam.paletteNum = PALSLOT_PLAYER;
         gSprites[spriteId].sIndex = i;
@@ -695,7 +695,7 @@ static void Task_FossilFallAndSink(u8 taskId)
         {
             struct SpriteTemplate fossilTemplate = sSpriteTemplate_FallingFossil;
             fossilTemplate.images = sFallingFossil->frameImage;
-            sFallingFossil->spriteId = CreateSprite(&fossilTemplate, 128, -16, 1);
+            sFallingFossil->spriteId = CreateWorldSprite(&fossilTemplate, 128, -16, 1);
             gSprites[sFallingFossil->spriteId].centerToCornerVecX = 0;
             gSprites[sFallingFossil->spriteId].data[0] = gSprites[sFallingFossil->spriteId].x;
             gSprites[sFallingFossil->spriteId].data[1] = 1;

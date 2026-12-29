@@ -1,13 +1,14 @@
 // Backend without a window, for automated tests on Linux.
 //
 // usage: pokeemerald-headless [--frames N] [--keys SCRIPT] [--shots DIR]
-//                             [--every N] [--commands -] [--wav FILE] [--save FILE]
+//                             [--view wide|normal] [--every N] [--commands -] [--wav FILE] [--save FILE]
 //
 // SCRIPT holds lines of "FRAME BUTTONS DURATION", such as "600 A 4". BUTTONS
 // is a comma-separated list. "FRAME SHOT NAME" saves DIR/NAME.ppm.
 //
 // With "--commands -" it instead reads commands from standard input:
 //   run N [BUTTONS]          runs N frames with the buttons held
+//   view wide|normal         turns the wide map view on or off
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -24,6 +25,8 @@
 #include <string.h>
 #include <ucontext.h>
 #include <unistd.h>
+
+static int sWideView = 1;
 
 struct Event
 {
@@ -73,14 +76,19 @@ static void SaveShot(const char *name, const uint32_t *pixels)
     file = fopen(path, "wb");
     if (file == NULL)
         return;
-    fprintf(file, "P6 %d %d 255\n", SCREEN_W, SCREEN_H);
-    for (i = 0; i < SCREEN_W * SCREEN_H; i++)
+    fprintf(file, "P6 %d %d 255\n", FRAME_W, FRAME_H);
+    for (i = 0; i < FRAME_W * FRAME_H; i++)
     {
         fputc(pixels[i] >> 16, file);
         fputc(pixels[i] >> 8, file);
         fputc(pixels[i], file);
     }
     fclose(file);
+}
+
+int HostWideView(void)
+{
+    return sWideView;
 }
 
 static uint16_t ParseKeys(char *list)
@@ -139,6 +147,10 @@ static void RunCommands(const uint32_t *pixels)
         {
             sFramesToRun = atoi(words[1]);
             sCommandKeys = count > 2 ? ParseKeys(words[2]) : 0;
+        }
+        else if (strcmp(words[0], "view") == 0 && count == 2)
+        {
+            sWideView = (strcmp(words[1], "wide") == 0);
         }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
@@ -349,6 +361,8 @@ int main(int argc, char **argv)
             sShotDir = argv[i + 1];
         else if (strcmp(argv[i], "--commands") == 0)
             sInteractive = 1;
+        else if (strcmp(argv[i], "--view") == 0)
+            sWideView = (strcmp(argv[i + 1], "wide") == 0);
         else if (strcmp(argv[i], "--every") == 0)
             sShotInterval = atoi(argv[i + 1]);
         else if (strcmp(argv[i], "--save") == 0)

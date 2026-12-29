@@ -27,13 +27,14 @@
 static HWND sWindow;
 static CRITICAL_SECTION sFrameLock;
 static CRITICAL_SECTION sSaveLock;
-static uint32_t sFrame[SCREEN_W * SCREEN_H];
+static uint32_t sFrame[FRAME_W * FRAME_H];
 static char sSavePath[MAX_PATH];
 static char sSettingsPath[MAX_PATH];
 static char sCrashPath[MAX_PATH];
 static volatile LONG sFastForward;
 static volatile LONG sHasFocus;
 static volatile LONG sMuted;
+static volatile LONG sWideView = TRUE;
 static DWORD sGameThreadId;
 
 // Video
@@ -49,7 +50,7 @@ void HostPresent(const uint32_t *pixels)
 // Draws the frame as large as fits with square pixels, with black bars around it.
 static void Paint(HDC dc)
 {
-    static uint32_t sPixels[SCREEN_W * SCREEN_H];
+    static uint32_t sPixels[FRAME_W * FRAME_H];
     BITMAPINFO info = {0};
     HBRUSH black = GetStockObject(BLACK_BRUSH);
     RECT client, bar;
@@ -57,18 +58,18 @@ static void Paint(HDC dc)
 
     GetClientRect(sWindow, &client);
     width = client.right;
-    height = client.right * SCREEN_H / SCREEN_W;
+    height = client.right * FRAME_H / FRAME_W;
     if (height > client.bottom)
     {
         height = client.bottom;
-        width = client.bottom * SCREEN_W / SCREEN_H;
+        width = client.bottom * FRAME_W / FRAME_H;
     }
-    // Whole-number scales keep every pixel the same size, so use one if the
-    // window is at least twice the GBA's size.
-    if (width >= SCREEN_W * 2)
+    // Whole-number scales keep every pixel the same size, so use one unless the
+    // window is smaller than the frame.
+    if (width >= FRAME_W)
     {
-        width = width / SCREEN_W * SCREEN_W;
-        height = width / SCREEN_W * SCREEN_H;
+        width = width / FRAME_W * FRAME_W;
+        height = width / FRAME_W * FRAME_H;
     }
     x = (client.right - width) / 2;
     y = (client.bottom - height) / 2;
@@ -87,17 +88,18 @@ static void Paint(HDC dc)
     LeaveCriticalSection(&sFrameLock);
 
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
-    info.bmiHeader.biWidth = SCREEN_W;
-    info.bmiHeader.biHeight = -SCREEN_H; // top-down
+    info.bmiHeader.biWidth = FRAME_W;
+    info.bmiHeader.biHeight = -FRAME_H; // top-down
     info.bmiHeader.biPlanes = 1;
     info.bmiHeader.biBitCount = 32;
-    SetStretchBltMode(dc, COLORONCOLOR);
-    StretchDIBits(dc, x, y, width, height, 0, 0, SCREEN_W, SCREEN_H, sPixels, &info, DIB_RGB_COLORS, SRCCOPY);
+    SetStretchBltMode(dc, width < FRAME_W ? HALFTONE : COLORONCOLOR);
+    SetBrushOrgEx(dc, 0, 0, NULL);
+    StretchDIBits(dc, x, y, width, height, 0, 0, FRAME_W, FRAME_H, sPixels, &info, DIB_RGB_COLORS, SRCCOPY);
 }
 
 static void SetWindowScale(int scale)
 {
-    RECT rect = {0, 0, SCREEN_W * scale, SCREEN_H * scale};
+    RECT rect = {0, 0, FRAME_W * scale, FRAME_H * scale};
     DWORD style = GetWindowLongA(sWindow, GWL_STYLE);
 
     AdjustWindowRect(&rect, style, FALSE);
@@ -127,6 +129,17 @@ static void ToggleFullscreen(void)
         SetWindowPlacement(sWindow, &sPlacement);
         SetWindowPos(sWindow, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
     }
+}
+
+int HostWideView(void)
+{
+    return sWideView;
+}
+
+static void ToggleWideView(void)
+{
+    sWideView = !sWideView;
+    WritePrivateProfileStringA("Display", "WideView", sWideView ? "1" : "0", sSettingsPath);
 }
 
 // Input
@@ -217,9 +230,14 @@ static void LoadSettings(void)
                 fprintf(file, " %s", GetKeyName(sBindings[i].keys[1], second));
             fprintf(file, "\n");
         }
+        fprintf(file, "\n; 1 shows more of the map while walking around, 0 shows as much as a GBA.\n"
+                      "; F7 switches while playing.\n"
+                      "[Display]\nWideView=1\n");
         fclose(file);
         return;
     }
+
+    sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
 
     for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
     {
@@ -621,6 +639,8 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             ToggleFullscreen();
         else if (wParam >= VK_F1 && wParam <= VK_F6)
             SetWindowScale(wParam - VK_F1 + 1);
+        else if (wParam == VK_F7)
+            ToggleWideView();
         else if (wParam == 'M')
             sMuted = !sMuted;
         else if (wParam == VK_ESCAPE && !(GetWindowLongA(window, GWL_STYLE) & WS_OVERLAPPEDWINDOW))
@@ -690,7 +710,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
 
     // The largest whole-number size that leaves room on the screen.
     {
-        int scale = (GetSystemMetrics(SM_CYSCREEN) * 3 / 4) / SCREEN_H;
+        int scale = (GetSystemMetrics(SM_CYSCREEN) * 3 / 4) / FRAME_H;
 
         SetWindowScale(scale < 1 ? 1 : scale);
     }

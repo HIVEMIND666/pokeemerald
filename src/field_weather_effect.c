@@ -676,6 +676,7 @@ static bool8 CreateRainSprite(void)
 
     if (spriteId != MAX_SPRITES)
     {
+        SetInterfaceSprite(spriteId);
         gSprites[spriteId].tActive = FALSE;
         gSprites[spriteId].tRandom = spriteIndex * 145;
         while (gSprites[spriteId].tRandom >= 600)
@@ -901,6 +902,7 @@ static bool8 CreateSnowflakeSprite(void)
     if (spriteId == MAX_SPRITES)
         return FALSE;
 
+    SetInterfaceSprite(spriteId);
     gSprites[spriteId].tSnowflakeId = gWeatherPtr->snowflakeSpriteCount;
     InitSnowflakeSpriteMovement(&gSprites[spriteId]);
     gSprites[spriteId].coordOffsetEnabled = TRUE;
@@ -2380,6 +2382,7 @@ static void CreateBubbleSprite(u16 coordsIndex)
     if (spriteId != MAX_SPRITES)
     {
         gSprites[spriteId].oam.priority = 1;
+        SetInterfaceSprite(spriteId);
         gSprites[spriteId].coordOffsetEnabled = TRUE;
         gSprites[spriteId].tScrollXCounter = 0;
         gSprites[spriteId].tScrollXDir = 0;

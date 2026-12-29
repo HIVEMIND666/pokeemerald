@@ -358,6 +358,9 @@ static void VBlankIntr(void)
 
     CopyBufferedValuesToGpuRegs();
     ProcessDma3Requests();
+#ifdef PC_PORT
+    PcUpdateFieldView();
+#endif
 
     gPcmDmaCounter = gSoundInfo.pcmDmaCounter;
 

@@ -8,15 +8,22 @@
 
 #define SCREEN_W 240
 #define SCREEN_H 160
+// The picture is drawn at this many times the GBA's resolution. The wide map
+// view depends on it being 2: see VIEW_EXTRA_X and VIEW_EXTRA_Y.
+#define FRAME_SCALE 2
+#define FRAME_W (SCREEN_W * FRAME_SCALE)
+#define FRAME_H (SCREEN_H * FRAME_SCALE)
 #define HOST_SAMPLE_RATE 48000
 #define GBA_FRAME_RATE 59.7275
 
-// Shows a finished 240x160 XRGB8888 frame.
+// Shows a finished FRAME_W x FRAME_H XRGB8888 frame.
 void HostPresent(const uint32_t *pixels);
 // Blocks until the next frame is due.
 void HostPace(void);
 // Returns the held buttons as GBA KEYINPUT bits, 1 = held.
 uint16_t HostGetKeys(void);
+// Whether to show more of the map while walking around.
+int HostWideView(void);
 // Queues interleaved stereo samples.
 void HostQueueAudio(const int16_t *samples, int numFrames);
 // Returns how many stereo samples to make for this frame.
