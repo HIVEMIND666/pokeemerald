@@ -16,6 +16,8 @@ GBA's hardware rewritten for PC, so it doesn't use an emulator.
 - **Fast text** by default.
 - **Keyboard and gamepad**, with keys you can change.
 - **GBA-compatible saves:** the save file has the same format as on a GBA.
+- **Autosave:** the game also saves by itself, beside your own save. CONTINUE loads the
+  newest, and left and right on it switch to your own.
 
 Link cable and wireless features, such as trading, don't work. Battles and
 full-screen menus keep their original shape, with black bars on wide windows.
