@@ -264,19 +264,45 @@ static void RunTones(float *left, float *right)
     *right = r / OVERSAMPLE * (128.0f / 15) * ((volume & 7) + 1) / 8;
 }
 
-static s16 ToSample(float value)
+// Mixes the tones with the two PCM streams, as routed by SOUNDCNT_H. The game's
+// mono and stereo setting works through these routing bits. Stream A holds the
+// right side of the mix and stream B the left.
+static float MixSide(float tones, float pcmA, float pcmB, bool32 useA, bool32 useB)
+{
+    static const float sToneMix[4] = {0.25f, 0.5f, 1, 1};
+    u16 control = REG_SOUNDCNT_H;
+
+    tones *= sToneMix[control & 3];
+    if (useA)
+        tones += pcmA * ((control & SOUND_A_MIX_FULL) ? 4 : 2);
+    if (useB)
+        tones += pcmB * ((control & SOUND_B_MIX_FULL) ? 4 : 2);
+    return tones;
+}
+
+static s16 ToSample(float value, float *average)
 {
     // The hardware clips to 10 bits, -512 to 511.
     if (value > 511)
         value = 511;
     if (value < -512)
         value = -512;
-    return (s16)(value * 63);
+
+    // Like the capacitors on a GBA's output, remove any constant offset
+    // (below about 5 Hz), which would click when sounds start and stop.
+    *average += (value - *average) * (2 * 3.14159f * 5 / HOST_SAMPLE_RATE);
+    value = (value - *average) * 48;
+    if (value > 32767)
+        value = 32767;
+    if (value < -32768)
+        value = -32768;
+    return (s16)value;
 }
 
 void PcAudioRunFrame(void)
 {
     static s16 sOut[MAX_FRAME_SAMPLES * 2];
+    static float sAverage[2];
     int count = HostAudioFramesWanted();
     int side, i;
 
@@ -299,12 +325,14 @@ void PcAudioRunFrame(void)
         int index = (int)pos;
         float t = pos - index;
         float left, right;
+        float pcmB = InterpolatePcm(&sPcm[0][index], t);
+        float pcmA = InterpolatePcm(&sPcm[1][index], t);
 
         RunTones(&left, &right);
-        left += InterpolatePcm(&sPcm[0][index], t) * 4;
-        right += InterpolatePcm(&sPcm[1][index], t) * 4;
-        sOut[i * 2] = ToSample(left);
-        sOut[i * 2 + 1] = ToSample(right);
+        left = MixSide(left, pcmA, pcmB, REG_SOUNDCNT_H & SOUND_A_LEFT_OUTPUT, REG_SOUNDCNT_H & SOUND_B_LEFT_OUTPUT);
+        right = MixSide(right, pcmA, pcmB, REG_SOUNDCNT_H & SOUND_A_RIGHT_OUTPUT, REG_SOUNDCNT_H & SOUND_B_RIGHT_OUTPUT);
+        sOut[i * 2] = ToSample(left, &sAverage[0]);
+        sOut[i * 2 + 1] = ToSample(right, &sAverage[1]);
     }
 
     for (side = 0; side < 2; side++)
