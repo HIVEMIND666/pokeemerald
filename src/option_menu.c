@@ -301,8 +301,60 @@ static void Task_OptionMenuFadeIn(u8 taskId)
         gTasks[taskId].func = Task_OptionMenuProcessInput;
 }
 
+#ifdef PC_PORT
+static void OptionMenuFollowMouse(u8 taskId)
+{
+    s32 item = -1;
+    s32 x, y, choice;
+
+    if (PcMouseInWindow(WIN_OPTIONS, &x, &y) && y / ITEM_HEIGHT < MENUITEM_COUNT)
+        item = y / ITEM_HEIGHT;
+    // Clicking a value chooses it. Clicking its name only moves the highlight.
+    if (item >= 0 && item != MENUITEM_CANCEL && PcMouseClicked() && x >= 100)
+    {
+        choice = min((x - 100) * 3 / 104, 2);
+        switch (item)
+        {
+        case MENUITEM_TEXTSPEED:
+            gTasks[taskId].tTextSpeed = choice;
+            TextSpeed_DrawChoices(choice);
+            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+            break;
+        case MENUITEM_BUTTONMODE:
+            gTasks[taskId].tButtonMode = choice;
+            ButtonMode_DrawChoices(choice);
+            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+            break;
+        case MENUITEM_BATTLESCENE:
+            if (gTasks[taskId].tBattleSceneOff != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        case MENUITEM_BATTLESTYLE:
+            if (gTasks[taskId].tBattleStyle != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        case MENUITEM_SOUND:
+            if (gTasks[taskId].tSound != (x >= 152))
+                gMain.newKeys |= DPAD_RIGHT;
+            break;
+        default: // one value of a longer list
+            gMain.newKeys |= DPAD_RIGHT;
+            break;
+        }
+    }
+    if (PcMouseSelect(item, gTasks[taskId].tMenuSelection))
+    {
+        gTasks[taskId].tMenuSelection = item;
+        HighlightOptionMenuItem(item);
+    }
+}
+#endif
+
 static void Task_OptionMenuProcessInput(u8 taskId)
 {
+#ifdef PC_PORT
+    OptionMenuFollowMouse(taskId);
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)

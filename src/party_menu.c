@@ -1452,10 +1452,39 @@ static void Task_HandleCancelChooseMonYesNoInput(u8 taskId)
     }
 }
 
+#ifdef PC_PORT
+static void PartyMenuFollowMouse(s8 *slotPtr)
+{
+    bool32 confirm = sPartyMenuInternal->chooseHalf;
+    s32 slot = -1;
+    s32 oldSlot = *slotPtr;
+    s32 i, x, y;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE && PcMouseInWindow(sPartyMenuBoxes[i].windowId, &x, &y))
+            slot = i;
+    if (confirm && PcMouseInBox(23 * 8, 16 * 8, 7 * 8, 16))
+        slot = PARTY_SIZE;
+    if (PcMouseInBox(23 * 8, (confirm ? 18 : 17) * 8, 7 * 8, 16))
+        slot = PARTY_SIZE + 1;
+
+    if (PcMouseSelect(slot, oldSlot))
+    {
+        *slotPtr = slot;
+        PlaySE(SE_SELECT);
+        AnimatePartySlot(oldSlot, 0);
+        AnimatePartySlot(slot, 1);
+    }
+}
+#endif
+
 static u16 PartyMenuButtonHandler(s8 *slotPtr)
 {
     s8 movementDir;
 
+#ifdef PC_PORT
+    PartyMenuFollowMouse(slotPtr);
+#endif
     switch (gMain.newAndRepeatedKeys)
     {
     case DPAD_UP:

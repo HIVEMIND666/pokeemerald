@@ -41,6 +41,10 @@ static volatile LONG sHasFocus;
 static volatile LONG sMuted;
 static volatile LONG sWideView = TRUE;
 static volatile LONG sSmallInterface = TRUE;
+static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
+static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
+static volatile LONG sMouseClicks;
+static volatile LONG sMouseWheel;
 static DWORD sGameThreadId;
 
 // Video
@@ -62,7 +66,6 @@ void HostPresent(const uint32_t *pixels, int width, int height)
     InvalidateRect(sWindow, NULL, FALSE);
 }
 
-// Draws the frame in the middle of the window, normally covering all of it.
 static void Paint(HDC dc)
 {
     static uint32_t sPixels[MAX_FRAME_W * MAX_FRAME_H];
@@ -78,26 +81,8 @@ static void Paint(HDC dc)
     LeaveCriticalSection(&sFrameLock);
 
     GetClientRect(sWindow, &client);
-    scale = min(client.right / MIN_FRAME_W, client.bottom / MIN_FRAME_H);
-    if (scale >= 1)
-    {
-        width = frameW * scale;
-        height = frameH * scale;
-    }
-    else
-    {
-        // The window is smaller than the frame, so shrink it.
-        width = client.right;
-        height = client.right * frameH / frameW;
-        if (height > client.bottom)
-        {
-            height = client.bottom;
-            width = client.bottom * frameW / frameH;
-        }
-    }
-    // These are slightly negative when the frame's edges are cut off.
-    x = (client.right - width) / 2;
-    y = (client.bottom - height) / 2;
+    scale = FrameScaleForWindow(client.right, client.bottom);
+    FindPictureArea(client.right, client.bottom, frameW, frameH, &x, &y, &width, &height);
 
     if (y > 0)
     {
@@ -475,6 +460,30 @@ uint16_t HostGetKeys(void)
     return keys;
 }
 
+void HostGetMouse(struct HostMouse *mouse)
+{
+    LONG pos = sMousePos;
+    LONG size = sClientSize;
+    LONG held = sMouseHeld;
+    LONG clicks = InterlockedExchange(&sMouseClicks, 0);
+    int x, y, width, height;
+
+    FindPictureArea(LOWORD(size), HIWORD(size), sFrameW, sFrameH, &x, &y, &width, &height);
+    mouse->x = mouse->y = -1;
+    if ((short)LOWORD(pos) >= x && (short)HIWORD(pos) >= y && width > 0 && height > 0)
+    {
+        mouse->x = ((short)LOWORD(pos) - x) * sFrameW / width;
+        mouse->y = ((short)HIWORD(pos) - y) * sFrameH / height;
+    }
+    mouse->leftHeld = (held & MK_LBUTTON) != 0;
+    mouse->rightHeld = (held & MK_RBUTTON) != 0;
+    mouse->leftClicked = (clicks & MK_LBUTTON) != 0;
+    mouse->rightClicked = (clicks & MK_RBUTTON) != 0;
+    // Smooth wheels report fractions of a step. Keep them until they add up.
+    mouse->wheel = sMouseWheel / WHEEL_DELTA;
+    InterlockedExchangeAdd(&sMouseWheel, -mouse->wheel * WHEEL_DELTA);
+}
+
 // Sound
 
 #define NUM_BUFFERS 16
@@ -755,6 +764,29 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
     case WM_KILLFOCUS:
         sHasFocus = FALSE;
         sFastForward = FALSE;
+        sMouseHeld = 0;
+        return 0;
+    case WM_MOUSEACTIVATE:
+        // The click that switches to the game shouldn't also choose something.
+        return sHasFocus ? MA_ACTIVATE : MA_ACTIVATEANDEAT;
+    case WM_MOUSEMOVE:
+        sMousePos = lParam;
+        return 0;
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+        sMousePos = lParam;
+        sMouseHeld = wParam & (MK_LBUTTON | MK_RBUTTON);
+        InterlockedOr(&sMouseClicks, message == WM_LBUTTONDOWN ? MK_LBUTTON : MK_RBUTTON);
+        SetCapture(window); // to notice the release outside the window too
+        return 0;
+    case WM_LBUTTONUP:
+    case WM_RBUTTONUP:
+        sMouseHeld = wParam & (MK_LBUTTON | MK_RBUTTON);
+        if (sMouseHeld == 0)
+            ReleaseCapture();
+        return 0;
+    case WM_MOUSEWHEEL:
+        InterlockedExchangeAdd(&sMouseWheel, GET_WHEEL_DELTA_WPARAM(wParam));
         return 0;
     case WM_KEYDOWN:
         if (wParam == VK_TAB)

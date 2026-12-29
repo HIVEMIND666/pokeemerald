@@ -11,6 +11,9 @@
 //   view wide|normal         turns the wide map view on or off
 //   interface small|large    sets the scale of text and menus in the wide map view
 //   size WxH                 sets the size of the imaginary window
+//   mouse X Y                puts the mouse at a place in the frame
+//   click left|right [N]     clicks in the next frame, and holds for N frames
+//   wheel N                  turns the wheel, positive for up
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -32,6 +35,8 @@ static int sWideView = 1;
 static int sSmallInterface = 1;
 static int sWindowW = 960;
 static int sWindowH = 640;
+static struct HostMouse sMouse = {-1, -1};
+static int sHoldFrames;
 
 struct Event
 {
@@ -193,6 +198,23 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
         {
             sscanf(words[1], "%dx%d", &sWindowW, &sWindowH);
         }
+        else if (strcmp(words[0], "mouse") == 0 && count == 3)
+        {
+            sMouse.x = atoi(words[1]);
+            sMouse.y = atoi(words[2]);
+        }
+        else if (strcmp(words[0], "click") == 0 && count >= 2)
+        {
+            if (strcmp(words[1], "left") == 0)
+                sMouse.leftClicked = sMouse.leftHeld = 1;
+            else
+                sMouse.rightClicked = sMouse.rightHeld = 1;
+            sHoldFrames = count > 2 ? atoi(words[2]) : 4;
+        }
+        else if (strcmp(words[0], "wheel") == 0 && count == 2)
+        {
+            sMouse.wheel = atoi(words[1]);
+        }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
             SaveShot(words[1], pixels, width, height);
@@ -269,6 +291,14 @@ uint16_t HostGetKeys(void)
         if (sFrame >= sEvents[i].frame && sFrame < sEvents[i].frame + sEvents[i].duration)
             keys |= sEvents[i].keys;
     return keys;
+}
+
+void HostGetMouse(struct HostMouse *mouse)
+{
+    *mouse = sMouse;
+    sMouse.leftClicked = sMouse.rightClicked = sMouse.wheel = 0;
+    if (sHoldFrames != 0 && --sHoldFrames == 0)
+        sMouse.leftHeld = sMouse.rightHeld = 0;
 }
 
 void HostQueueAudio(const int16_t *samples, int numFrames)

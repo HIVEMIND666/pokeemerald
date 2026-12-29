@@ -72,13 +72,35 @@ GBA.
 | `gba_bios.c` | BIOS functions, start-up and soft reset |
 | `gba_faults.c` | Lets harmless NULL reads and divisions by zero continue, as on a GBA |
 | `game_devices.c` | Save file and clock. There is no link cable or wireless support |
-| `host_win32.c` | Window, keyboard, gamepad and sound on Windows |
+| `mouse.c` | Mouse pointer, clicks and wheel, for the menus in `src/` |
+| `host_win32.c` | Window, keyboard, mouse, gamepad and sound on Windows |
 | `host_headless.c` | Test backend; its commands are listed at the top of the file |
 | `convert_asm.py`, `align_structs.py` | Build steps that adapt ARM assembly data and structs |
+
+## Mouse
+
+Menus in `src/` find the item under the pointer with `PcMouseInWindow` or
+`PcMouseInBox`, then pass it to `PcMouseSelect(item, current)` each frame, before
+they read the buttons. It returns the item to select, and adds A to `gMain.newKeys` when that
+item was clicked.
+
+- Menus made with `menu.c` or `list_menu.c` already do this. Other screens need
+  their own call.
+- A click beside the items of an open menu does nothing. If no menu asked about
+  the mouse, the click becomes the A Button, so text can be clicked through.
+- The right button is B, and opens the start menu on the map. The wheel is up and
+  down in menus.
+- The selection follows the pointer only while the mouse was used more recently
+  than the keys.
+- `PcMouseAddButton` makes an area of the screen press a button, such as a scroll arrow.
+- Not done yet: the easy chat, trade, Battle Factory, Battle Dome and Frontier Pass
+  screens, the Game Corner, the wall clock and the berry minigames. A click is
+  still A there.
 
 ## Controls
 
 X = A, Z = B, Enter = Start, Backspace or right Shift = Select, arrows or
 WASD = D-pad, Q = L, E = R. Hold Tab to fast-forward, M mutes, F1-F6 set the
 window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work.
+Mouse: left click selects, right click is B or opens the start menu, the wheel scrolls.
 `pokeemerald.ini`, created beside the exe, changes the keys.

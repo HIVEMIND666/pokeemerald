@@ -1713,6 +1713,11 @@ static void Task_ItemContext_MultipleRows(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef PC_PORT
+        s32 item = Menu_GetMouseItem();
+
+        Menu_FollowMouse(IsValidContextMenuPos(item) ? item : -1);
+#endif
         s8 cursorPos = Menu_GetCursorPos();
         if (JOY_NEW(DPAD_UP))
         {

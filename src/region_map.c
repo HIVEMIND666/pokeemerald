@@ -645,10 +645,44 @@ u8 DoRegionMapInputCallback(void)
     return sRegionMap->inputCallback();
 }
 
+#ifdef PC_PORT
+static bool32 RegionMapFollowMouse(void)
+{
+    s32 cell = -1;
+    s32 x, y;
+    mapsec_u16_t mapSecId;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(MAPCURSOR_X_MIN * 8, MAPCURSOR_Y_MIN * 8, MAP_WIDTH * 8, MAP_HEIGHT * 8))
+        cell = y / 8 * 32 + x / 8;
+    if (!PcMouseSelect(cell, sRegionMap->cursorPosY * 32 + sRegionMap->cursorPosX) || sRegionMap->cursorSprite == NULL)
+        return FALSE;
+
+    sRegionMap->cursorPosX = x / 8;
+    sRegionMap->cursorPosY = y / 8;
+    sRegionMap->cursorSprite->x = 8 * sRegionMap->cursorPosX + 4;
+    sRegionMap->cursorSprite->y = 8 * sRegionMap->cursorPosY + 4;
+    mapSecId = GetMapSecIdAt(sRegionMap->cursorPosX, sRegionMap->cursorPosY);
+    sRegionMap->mapSecType = GetMapsecType(mapSecId);
+    if (mapSecId != sRegionMap->mapSecId)
+    {
+        sRegionMap->mapSecId = mapSecId;
+        GetMapName(sRegionMap->mapSecName, sRegionMap->mapSecId, MAP_NAME_LENGTH);
+    }
+    GetPositionOfCursorWithinMapSec();
+    PcMouseWait();
+    return TRUE;
+}
+#endif
+
 static u8 ProcessRegionMapInput_Full(void)
 {
     u8 input;
 
+#ifdef PC_PORT
+    if (RegionMapFollowMouse())
+        return MAP_INPUT_MOVE_END;
+#endif
     input = MAP_INPUT_NONE;
     sRegionMap->cursorDeltaX = 0;
     sRegionMap->cursorDeltaY = 0;

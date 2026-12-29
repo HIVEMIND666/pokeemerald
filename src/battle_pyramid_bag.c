@@ -1013,6 +1013,11 @@ static void HandleMenuActionInput_2x2(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef PC_PORT
+        s32 item = Menu_GetMouseItem();
+
+        Menu_FollowMouse(IsValidMenuAction(item) ? item : -1);
+#endif
         s8 id = Menu_GetCursorPos();
         if (JOY_NEW(DPAD_UP))
         {

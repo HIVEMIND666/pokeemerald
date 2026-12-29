@@ -12,6 +12,12 @@
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
 
+// Finds what part of the GBA's screen is drawn at a place in the frame. Only
+// looks at the interface. Gives a place off the screen if there is none.
+void PpuFrameToScreen(int frameX, int frameY, int *x, int *y);
+
+uint16_t PcMouseRunFrame(uint16_t keys);
+
 extern int gPcFrameW; // size of the frame being drawn
 extern int gPcFrameH;
 

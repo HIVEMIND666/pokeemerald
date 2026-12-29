@@ -180,6 +180,18 @@ static void Task_CallYesOrNoCallback(u8 taskId)
 bool8 AdjustQuantityAccordingToDPadInput(s16 *quantity, u16 max)
 {
     s16 valBefore = *quantity;
+#ifdef PC_PORT
+    s32 wheel = PcMouseWheel();
+
+    if (wheel != 0)
+    {
+        *quantity = min(max(valBefore + wheel, 1), max);
+        if (*quantity == valBefore)
+            return FALSE;
+        PlaySE(SE_SELECT);
+        return TRUE;
+    }
+#endif
 
     if (JOY_REPEAT(DPAD_ANY) == DPAD_UP)
     {

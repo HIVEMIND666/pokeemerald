@@ -169,6 +169,9 @@ static void SafariBufferRunCommand(void)
 
 static void HandleInputChooseAction(void)
 {
+#ifdef PC_PORT
+    ActionSelectionFollowMouse();
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);

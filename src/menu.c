@@ -911,6 +911,9 @@ static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 
     sMenu.fontId = fontId;
     sMenu.optionHeight = cursorHeight;
     sMenu.APressMuted = muteAPress;
+#ifdef PC_PORT
+    sMenu.columns = 1;
+#endif
 
     pos = initialCursorPos;
 
@@ -944,6 +947,44 @@ void RedrawMenuCursor(u8 oldPos, u8 newPos)
     FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(1), sMenu.left, sMenu.optionHeight * oldPos + sMenu.top, width, height);
     AddTextPrinterParameterized(sMenu.windowId, sMenu.fontId, gText_SelectorArrow3, sMenu.left, sMenu.optionHeight * newPos + sMenu.top, 0, 0);
 }
+
+#ifdef PC_PORT
+static void MoveMenuGridCursor(u8 oldCursorPos, u8 newCursorPos);
+
+// Returns the item that the mouse points at, or -1.
+s32 Menu_GetMouseItem(void)
+{
+    s32 x, y, item;
+
+    if (!PcMouseInWindow(sMenu.windowId, &x, &y) || y < sMenu.top || sMenu.optionHeight == 0)
+        return -1;
+    item = (y - sMenu.top) / sMenu.optionHeight;
+    if (sMenu.columns > 1)
+    {
+        s32 column = max(x - sMenu.left, 0) / sMenu.optionWidth;
+
+        if (column >= sMenu.columns)
+            return -1;
+        item = item * sMenu.columns + column;
+    }
+    return item >= sMenu.minCursorPos && item <= sMenu.maxCursorPos ? item : -1;
+}
+
+void Menu_FollowMouse(s32 item)
+{
+    u8 oldPos = sMenu.cursorPos;
+
+    if (PcMouseSelect(item, oldPos))
+    {
+        PlaySE(SE_SELECT);
+        sMenu.cursorPos = item;
+        if (sMenu.columns > 1)
+            MoveMenuGridCursor(oldPos, item);
+        else
+            RedrawMenuCursor(oldPos, item);
+    }
+}
+#endif
 
 u8 Menu_MoveCursor(s8 cursorDelta)
 {
@@ -984,6 +1025,9 @@ u8 Menu_GetCursorPos(void)
 
 s8 Menu_ProcessInput(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -1012,6 +1056,9 @@ s8 Menu_ProcessInput(void)
 
 s8 Menu_ProcessInputNoWrap(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))
@@ -1042,6 +1089,9 @@ s8 Menu_ProcessInputNoWrap(void)
 
 s8 ProcessMenuInput_other(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -1070,6 +1120,9 @@ s8 ProcessMenuInput_other(void)
 
 s8 Menu_ProcessInputNoWrapAround_other(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))
@@ -1435,6 +1488,9 @@ static s8 UNUSED Menu_ProcessGridInput_NoSoundLimit(void)
 
 s8 Menu_ProcessGridInput(void)
 {
+#ifdef PC_PORT
+    Menu_FollowMouse(Menu_GetMouseItem());
+#endif
     u8 oldPos = sMenu.cursorPos;
 
     if (JOY_NEW(A_BUTTON))

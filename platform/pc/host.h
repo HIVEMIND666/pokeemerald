@@ -26,6 +26,15 @@ void HostPresent(const uint32_t *pixels, int width, int height);
 void HostPace(void);
 // Returns the held buttons as GBA KEYINPUT bits, 1 = held.
 uint16_t HostGetKeys(void);
+
+struct HostMouse
+{
+    int x, y; // in the frame, and may be outside it
+    int leftHeld, rightHeld;
+    int leftClicked, rightClicked; // since the last call
+    int wheel; // steps since the last call, positive when away from the player
+};
+void HostGetMouse(struct HostMouse *mouse);
 // Whether to show more of the map while walking around.
 int HostWideView(void);
 // Whether the wide map view draws text and menus at the map's scale, not doubled.

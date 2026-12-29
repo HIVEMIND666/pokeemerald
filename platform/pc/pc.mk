@@ -45,7 +45,7 @@ PC_BUILDDIR := $(OBJ_DIR)/$(PC_DIR)
 $(shell mkdir -p $(PC_BUILDDIR))
 
 # Everything that makes up "the GBA": its variables are reset by a soft reset.
-PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o field_view.o resolutions.o \
+PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o mouse.o field_view.o resolutions.o \
   gba_audio.o m4a_engine.o game_devices.o)
 # The program around it, which keeps running through a soft reset.
 PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o $(PC_HOST).o)

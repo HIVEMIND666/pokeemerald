@@ -193,7 +193,7 @@ void PcRunFrame(void)
     HostGetFrameSize(&gPcFrameW, &gPcFrameH);
     gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
     gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
-    REG_KEYINPUT = KEYS_MASK & ~HostGetKeys();
+    REG_KEYINPUT = KEYS_MASK & ~PcMouseRunFrame(HostGetKeys());
 
     // Timer 1 seeds the random number generator and the trainer ID.
     if (REG_TM1CNT_H & TIMER_ENABLE)

@@ -348,6 +348,29 @@ static struct PokenavListWindowState *GetPokenavListWindowState(void)
     return &list->windowState;
 }
 
+#ifdef PC_PORT
+// If this returns TRUE, PokenavList_MoveCursorUp will move the cursor to the item
+// that the mouse points at.
+bool32 PokenavList_FollowMouse(void)
+{
+    struct PokenavList *list = GetSubstructPtr(POKENAV_SUBSTRUCT_LIST);
+    struct PokenavListWindowState *state = &list->windowState;
+    s32 count = min(state->entriesOnscreen, state->listLength - state->windowTopIndex);
+    s32 top = list->listWindow.y * 8;
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(list->listWindow.x * 8, top, list->listWindow.width * 8, count * 16))
+        item = (y - top) / 16;
+    if (!PcMouseSelect(item, state->selectedIndexOffset))
+        return FALSE;
+    state->selectedIndexOffset = item + 1;
+    PcMouseWait();
+    return TRUE;
+}
+#endif
+
 int PokenavList_MoveCursorUp(void)
 {
     struct PokenavListWindowState *windowState = GetPokenavListWindowState();

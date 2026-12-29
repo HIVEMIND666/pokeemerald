@@ -262,6 +262,39 @@ static void GetInterfaceSpriteOrigin(int centerX, int centerY, int *x, int *y)
     }
 }
 
+void PpuFrameToScreen(int frameX, int frameY, int *x, int *y)
+{
+    int margin, i;
+
+    *x = *y = -0x1000;
+    if (frameX < 0 || frameY < 0 || frameX >= sMappedW || frameY >= sMappedH)
+        return;
+    if (!sSmallInterface)
+    {
+        *x = sHalfX[MAP_INTERFACE][frameX] >> 1;
+        *y = sHalfY[MAP_INTERFACE][frameY] >> 1;
+        return;
+    }
+    // Sprites like scroll arrows can stick out of a box a little.
+    for (margin = 0; margin <= 1; margin++)
+    {
+        for (i = 0; i < sNumPanels; i++)
+        {
+            const struct Panel *panel = &sPanels[i];
+            int col = (frameX - panel->x) >> 3;
+            int row = (frameY - panel->y) >> 3;
+
+            if (col >= panel->left - margin && col <= panel->right + margin
+             && row >= panel->top - margin && row <= panel->bottom + margin)
+            {
+                *x = frameX - panel->x;
+                *y = frameY - panel->y;
+                return;
+            }
+        }
+    }
+}
+
 // Reads the given GBA line of a background.
 static void FetchTextBgLine(int bg, int line, u16 *out)
 {

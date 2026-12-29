@@ -1662,6 +1662,58 @@ void Task_OpenPokedexMainPage(u8 taskId)
 
 #define tLoadScreenTaskId data[0]
 
+#ifdef PC_PORT
+// The selected entry always stays in the middle of the list, so pointing at the
+// list doesn't move it. Clicking an entry does, and clicking it again opens it.
+static bool32 PokedexListFollowMouse(void)
+{
+    s32 row = 0;
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseAddButton(0, 112, 72, 16, START_BUTTON);
+    PcMouseAddButton(0, 136, 72, 16, SELECT_BUTTON);
+    PcMouseAddButton(172, 0, 24, 12, DPAD_UP);
+    PcMouseAddButton(172, DISPLAY_HEIGHT - 12, 24, 12, DPAD_DOWN);
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(136, 8, 88, DISPLAY_HEIGHT - 16))
+        row = (y + 8) / 16 - 5;
+    else if (!PcMouseInBox(72, 48, 48, 64)) // the selected Pokemon's picture
+        row = -100;
+    if (row == 0)
+        item = 0;
+    if (row != 0 && sPokedexView->selectedPokemon + row >= 0
+     && sPokedexView->selectedPokemon + row < sPokedexView->pokemonListCount && PcMouseClicked())
+    {
+        sPokedexView->selectedPokemon += row;
+        sPokedexView->pokeBallRotation += 16 * row;
+        ClearMonSprites();
+        CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
+        PlaySE(SE_DEX_PAGE);
+        PcMouseSelect(-1, 0);
+        return TRUE;
+    }
+    PcMouseSelect(item, 0);
+    return FALSE;
+}
+
+static void PokedexStartMenuFollowMouse(s32 top, s32 numItems)
+{
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(128, top, 112, numItems * 16))
+        item = (y - top) / 16;
+    if (PcMouseSelect(item, sPokedexView->menuCursorPos))
+    {
+        sPokedexView->menuCursorPos = item;
+        PlaySE(SE_SELECT);
+    }
+}
+#endif
+
 static void Task_HandlePokedexInput(u8 taskId)
 {
     SetGpuReg(REG_OFFSET_BG0VOFS, sPokedexView->menuY);
@@ -1672,6 +1724,10 @@ static void Task_HandlePokedexInput(u8 taskId)
     }
     else
     {
+#ifdef PC_PORT
+        if (PokedexListFollowMouse())
+            return;
+#endif
         if (JOY_NEW(A_BUTTON) && sPokedexView->pokedexList[sPokedexView->selectedPokemon].seen)
         {
             UpdateSelectedMonSpriteId();
@@ -1736,6 +1792,9 @@ static void Task_HandlePokedexStartMenuInput(u8 taskId)
     }
     else
     {
+#ifdef PC_PORT
+        PokedexStartMenuFollowMouse(88, 4);
+#endif
         if (JOY_NEW(A_BUTTON))
         {
             switch (sPokedexView->menuCursorPos)
@@ -1875,6 +1934,10 @@ static void Task_HandleSearchResultsInput(u8 taskId)
     }
     else
     {
+#ifdef PC_PORT
+        if (PokedexListFollowMouse())
+            return;
+#endif
         if (JOY_NEW(A_BUTTON) && sPokedexView->pokedexList[sPokedexView->selectedPokemon].seen)
         {
             u32 a;
@@ -1936,6 +1999,9 @@ static void Task_HandleSearchResultsStartMenuInput(u8 taskId)
     }
     else
     {
+#ifdef PC_PORT
+        PokedexStartMenuFollowMouse(72, 5);
+#endif
         if (JOY_NEW(A_BUTTON))
         {
             switch (sPokedexView->menuCursorPos)
@@ -3370,6 +3436,20 @@ static void Task_HandleInfoScreenInput(u8 taskId)
         PlaySE(SE_DEX_SCROLL);
         return;
     }
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(8, 0, SCREEN_COUNT * 56, 16))
+        item = (x - 8) / 56;
+    if (PcMouseSelect(item, sPokedexView->selectedScreen))
+    {
+        sPokedexView->selectedScreen = item;
+        HighlightScreenSelectBarItem(item, 0xD);
+        PlaySE(SE_DEX_PAGE);
+    }
+#endif
     if (JOY_NEW(B_BUTTON))
     {
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
@@ -4930,6 +5010,22 @@ static void Task_SwitchToSearchMenuTopBar(u8 taskId)
 
 static void Task_HandleSearchTopBarInput(u8 taskId)
 {
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 i;
+
+    for (i = 0; i < SEARCH_TOPBAR_COUNT; i++)
+        if (PcMouseInBox(sSearchMenuTopBarItems[i].highlightX * 8, sSearchMenuTopBarItems[i].highlightY * 8, sSearchMenuTopBarItems[i].highlightWidth * 8, 16))
+            item = i;
+    if (PcMouseSelect(item, gTasks[taskId].tTopBarItem))
+    {
+        PlaySE(SE_DEX_PAGE);
+        gTasks[taskId].tTopBarItem = item;
+        HighlightSelectedSearchTopBarItem(item);
+        CopyWindowToVram(0, COPYWIN_GFX);
+        CopyBgTilemapBufferToVram(3);
+    }
+#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_PC_OFF);
@@ -5004,6 +5100,31 @@ static void Task_HandleSearchMenuInput(u8 taskId)
             movementMap = sSearchMovementMap_SearchNatDex;
     }
 
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 i;
+
+    for (i = 0; i < SEARCH_COUNT; i++)
+    {
+        const struct SearchMenuItem *button = &sSearchMenuItems[i];
+        bool32 isTitle = PcMouseInBox(button->titleBgX * 8, button->titleBgY * 8, button->titleBgWidth * 8, 16);
+        bool32 isValue = PcMouseInBox(button->selectionBgX * 8, button->selectionBgY * 8, button->selectionBgWidth * 8, 16);
+
+        if ((i == SEARCH_MODE && !IsNationalPokedexEnabled())
+         || (i < SEARCH_ORDER && gTasks[taskId].tTopBarItem != SEARCH_TOPBAR_SEARCH))
+            continue;
+        if (isValue || (isTitle && i != SEARCH_TYPE_RIGHT))
+            item = i;
+    }
+    if (PcMouseSelect(item, gTasks[taskId].tMenuItem))
+    {
+        PlaySE(SE_SELECT);
+        gTasks[taskId].tMenuItem = item;
+        HighlightSelectedSearchMenuItem(gTasks[taskId].tTopBarItem, item);
+        CopyWindowToVram(0, COPYWIN_GFX);
+        CopyBgTilemapBufferToVram(3);
+    }
+#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_BALL);
@@ -5167,6 +5288,23 @@ static void Task_HandleSearchParameterInput(u8 taskId)
     cursorPos = &gTasks[taskId].data[sSearchOptions[menuItem].taskDataCursorPos];
     scrollOffset = &gTasks[taskId].data[sSearchOptions[menuItem].taskDataScrollOffset];
     maxOption = sSearchOptions[menuItem].numOptions - 1;
+#ifdef PC_PORT
+    s32 item = -1;
+    s32 x, y;
+
+    PcMouseGetPos(&x, &y);
+    if (PcMouseInBox(140, 8, 100, (min(maxOption, MAX_SEARCH_PARAM_CURSOR_POS) + 1) * 16))
+        item = (y - 8) / 16;
+    if (PcMouseSelect(item, *cursorPos))
+    {
+        EraseSelectorArrow(*cursorPos);
+        *cursorPos = item;
+        PrintSelectorArrow(item);
+        PlaySE(SE_SELECT);
+        EraseAndPrintSearchTextBox(texts[*cursorPos + *scrollOffset].description);
+        CopyWindowToVram(0, COPYWIN_GFX);
+    }
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_PIN);

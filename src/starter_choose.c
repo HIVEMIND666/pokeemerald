@@ -485,6 +485,21 @@ static void Task_HandleStarterChooseInput(u8 taskId)
 {
     u8 selection = gTasks[taskId].tStarterSelection;
 
+#ifdef PC_PORT
+    s32 ball = -1;
+    s32 i;
+
+    for (i = 0; i < STARTER_MON_COUNT; i++)
+        if (PcMouseInBox(sPokeballCoords[i][0] - 24, sPokeballCoords[i][1] - 24, 48, 48))
+            ball = i;
+    if (PcMouseSelect(ball, selection))
+    {
+        gTasks[taskId].tStarterSelection = ball;
+        gTasks[taskId].func = Task_MoveStarterChooseCursor;
+        PcMouseWait();
+        return;
+    }
+#endif
     if (JOY_NEW(A_BUTTON))
     {
         u8 spriteId;

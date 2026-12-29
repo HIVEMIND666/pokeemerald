@@ -32,4 +32,31 @@ static inline void FrameSizeForWindow(int windowW, int windowH, int *width, int 
         *height = MAX_FRAME_H;
 }
 
+// Finds where the frame is drawn in the window: in the middle, normally covering
+// all of it. The position is slightly negative when the frame's edges are cut off.
+static inline void FindPictureArea(int windowW, int windowH, int frameW, int frameH,
+                                   int *x, int *y, int *width, int *height)
+{
+    int scale = FrameScaleForWindow(windowW, windowH);
+
+    if (scale >= 1)
+    {
+        *width = frameW * scale;
+        *height = frameH * scale;
+    }
+    else
+    {
+        // The window is smaller than the frame, so shrink it.
+        *width = windowW;
+        *height = windowW * frameH / frameW;
+        if (*height > windowH)
+        {
+            *height = windowH;
+            *width = windowH * frameW / frameH;
+        }
+    }
+    *x = (windowW - *width) / 2;
+    *y = (windowH - *height) / 2;
+}
+
 #endif // GUARD_PC_FRAME_SIZE_H

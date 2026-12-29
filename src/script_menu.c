@@ -164,11 +164,19 @@ static void Task_HandleMultichoiceInput(u8 taskId)
         }
         else
         {
+#ifdef PC_PORT
+            u8 oldCursorPos = Menu_GetCursorPos();
+
+#endif
             if (!tDoWrap)
                 selection = Menu_ProcessInputNoWrap();
             else
                 selection = Menu_ProcessInput();
 
+#ifdef PC_PORT
+            if (Menu_GetCursorPos() != oldCursorPos)
+                DrawLinkServicesMultichoiceMenu(tMultichoiceId);
+#endif
             if (JOY_NEW(DPAD_UP | DPAD_DOWN))
             {
                 DrawLinkServicesMultichoiceMenu(tMultichoiceId);
