@@ -4,7 +4,7 @@
 //                             [--view wide|normal] [--size WxH] [--every N] [--commands -] [--wav FILE] [--save FILE]
 //
 // SCRIPT holds lines of "FRAME BUTTONS DURATION", such as "600 A 4". BUTTONS
-// is a comma-separated list. "FRAME SHOT NAME" saves DIR/NAME.ppm.
+// is a comma-separated list, which can include RUN. "FRAME SHOT NAME" saves DIR/NAME.ppm.
 //
 // With "--commands -" it instead reads commands from standard input:
 //   run N [BUTTONS]          runs N frames with the buttons held
@@ -129,15 +129,17 @@ void HostSetWindowSize(int width, int height)
     sWindowH = height;
 }
 
+#define KEY_RUN 0x400 // not a GBA button
+
 static uint16_t ParseKeys(char *list)
 {
-    static const char *const sNames[10] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L"};
+    static const char *const sNames[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "RUN"};
     uint16_t keys = 0;
     char *state, *name;
     int i;
 
     for (name = strtok_r(list, ",", &state); name != NULL; name = strtok_r(NULL, ",", &state))
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < 11; i++)
             if (strcmp(name, sNames[i]) == 0)
                 keys |= 1 << i;
     return keys;
@@ -280,7 +282,7 @@ void HostPace(void)
 {
 }
 
-uint16_t HostGetKeys(void)
+static uint16_t GetKeys(void)
 {
     uint16_t keys = 0;
     int i;
@@ -291,6 +293,16 @@ uint16_t HostGetKeys(void)
         if (sFrame >= sEvents[i].frame && sFrame < sEvents[i].frame + sEvents[i].duration)
             keys |= sEvents[i].keys;
     return keys;
+}
+
+uint16_t HostGetKeys(void)
+{
+    return GetKeys() & ~KEY_RUN;
+}
+
+int HostRunHeld(void)
+{
+    return (GetKeys() & KEY_RUN) != 0;
 }
 
 void HostGetMouse(struct HostMouse *mouse)

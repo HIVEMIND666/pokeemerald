@@ -26,6 +26,8 @@ void HostPresent(const uint32_t *pixels, int width, int height);
 void HostPace(void);
 // Returns the held buttons as GBA KEYINPUT bits, 1 = held.
 uint16_t HostGetKeys(void);
+// Whether the key for running is held.
+int HostRunHeld(void);
 
 struct HostMouse
 {

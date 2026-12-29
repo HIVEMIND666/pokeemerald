@@ -162,6 +162,13 @@ static void RunLine(int line)
         RaiseInterrupt(INTR_INDEX_HBLANK, INTR_FLAG_HBLANK);
 }
 
+static bool32 sRunHeld;
+
+int PcRunHeld(void)
+{
+    return sRunHeld;
+}
+
 static int sVBlankPolls;
 static bool8 sInFrame;
 
@@ -194,6 +201,7 @@ void PcRunFrame(void)
     gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
     gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
     REG_KEYINPUT = KEYS_MASK & ~PcMouseRunFrame(HostGetKeys());
+    sRunHeld = HostRunHeld();
 
     // Timer 1 seeds the random number generator and the trainer ID.
     if (REG_TM1CNT_H & TIMER_ENABLE)

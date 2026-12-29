@@ -29,6 +29,9 @@ int PcListResolutions(int *count);
 void PcGetResolution(int index, int *width, int *height);
 void PcSetResolution(int index);
 
+// Whether the key for running is held. It isn't one of the GBA's buttons.
+int PcRunHeld(void);
+
 // Mouse control. Positions are in pixels on the GBA's screen, and the functions
 // that return int return TRUE or FALSE, except PcMouseWheel.
 

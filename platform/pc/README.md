@@ -99,8 +99,11 @@ item was clicked.
 
 ## Controls
 
-X = A, Z = B, Enter = Start, Backspace or right Shift = Select, arrows or
+X = A, Z = B, Enter = Start, Backspace = Select, Shift = run, arrows or
 WASD = D-pad, Q = L, E = R. Hold Tab to fast-forward, M mutes, F1-F6 set the
-window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work.
+window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work, with X to run.
 Mouse: left click selects, right click is B or opens the start menu, the wheel scrolls.
 `pokeemerald.ini`, created beside the exe, changes the keys.
+
+Running has its own key, `PcRunHeld()`, so B no longer runs. Text prints at the speed set in
+the option menu, FAST by default, and holding A or B doesn't change it.

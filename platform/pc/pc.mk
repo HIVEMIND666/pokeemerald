@@ -50,7 +50,7 @@ PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o m
 # The program around it, which keeps running through a soft reset.
 PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o $(PC_HOST).o)
 
-PC_ASSEMBLE_DATA = $(PREPROC) $< charmap.txt | $(PC_CC) -E -x assembler-with-cpp -I include -DMODERN=1 - \
+PC_ASSEMBLE_DATA = $(PREPROC) $< charmap.txt | $(PC_CC) -E -x assembler-with-cpp -I include -DMODERN=1 -DPC_PORT=1 - \
   | $(PREPROC) -ie $< charmap.txt | python3 $(PC_DIR)/convert_asm.py | $(PC_AS) --defsym MODERN=1 -o $@ && $(PC_FIX_ASM)
 
 PC_ALIGN := python3 $(PC_DIR)/align_structs.py

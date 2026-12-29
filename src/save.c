@@ -886,6 +886,15 @@ u8 LoadGameSave(u8 saveType)
     default:
         status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
         CopyPartyAndObjectsFromSave();
+#ifdef PC_PORT
+        // Saves from before fast text was the default get it once. After that the
+        // choice in the option menu stays.
+        if (!gSaveBlock2Ptr->pcTextSpeedSet)
+        {
+            gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
+            gSaveBlock2Ptr->pcTextSpeedSet = TRUE;
+        }
+#endif
         gSaveFileStatus = status;
         gGameContinueCallback = NULL;
         break;

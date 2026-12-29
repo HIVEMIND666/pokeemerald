@@ -883,7 +883,11 @@ LittlerootTown_Text_SwitchShoesWithRunningShoes:
 LittlerootTown_Text_ExplainRunningShoes:
 	.string "MOM: {PLAYER}, those shoes came with\n"
 	.string "instructions.\p"
+#ifdef PC_PORT
+	.string "“Hold SHIFT while wearing these\n"
+#else
 	.string "“Press the B Button while wearing these\n"
+#endif
 	.string "RUNNING SHOES to run extra-fast!\p"
 	.string "“Slip on these RUNNING SHOES and race\n"
 	.string "in the great outdoors!”$"

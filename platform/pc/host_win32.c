@@ -23,6 +23,7 @@
 #define KEY_DOWN   0x080
 #define KEY_R      0x100
 #define KEY_L      0x200
+#define KEY_RUN    0x400 // not a GBA button
 
 #define WM_SET_SIZE (WM_APP + 0)
 
@@ -256,7 +257,7 @@ static struct Binding sBindings[] =
 {
     {"A",      KEY_A,      {'X', 0}},
     {"B",      KEY_B,      {'Z', 0}},
-    {"Select", KEY_SELECT, {VK_BACK, VK_RSHIFT}},
+    {"Select", KEY_SELECT, {VK_BACK, 0}},
     {"Start",  KEY_START,  {VK_RETURN, 0}},
     {"Right",  KEY_RIGHT,  {VK_RIGHT, 'D'}},
     {"Left",   KEY_LEFT,   {VK_LEFT, 'A'}},
@@ -264,6 +265,7 @@ static struct Binding sBindings[] =
     {"Down",   KEY_DOWN,   {VK_DOWN, 'S'}},
     {"R",      KEY_R,      {'E', 0}},
     {"L",      KEY_L,      {'Q', 0}},
+    {"Run",    KEY_RUN,    {VK_LSHIFT, VK_RSHIFT}},
 };
 
 static const struct { const char *name; int key; } sKeyNames[] =
@@ -340,6 +342,19 @@ static void LoadSettings(void)
         return;
     }
 
+    // Older settings had no key for running, and had right Shift as Select.
+    {
+        char value[128];
+
+        if (GetPrivateProfileStringA("Keys", "Run", "", value, sizeof(value), sSettingsPath) == 0)
+        {
+            WritePrivateProfileStringA("Keys", "Run", "LShift RShift", sSettingsPath);
+            GetPrivateProfileStringA("Keys", "Select", "", value, sizeof(value), sSettingsPath);
+            if (lstrcmpiA(value, "Backspace RShift") == 0)
+                WritePrivateProfileStringA("Keys", "Select", "Backspace", sSettingsPath);
+        }
+    }
+
     sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
     sSmallInterface = GetPrivateProfileIntA("Display", "SmallInterface", 1, sSettingsPath) != 0;
 
@@ -388,7 +403,7 @@ static uint16_t GetGamepadKeys(void)
 {
     static const struct { WORD pad; uint16_t button; } sButtons[] =
     {
-        {0x1000, KEY_A}, {0x2000, KEY_B}, {0x4000, KEY_B}, // A; B and X
+        {0x1000, KEY_A}, {0x2000, KEY_B}, {0x4000, KEY_RUN}, // A, B and X
         {0x0020, KEY_SELECT}, {0x0010, KEY_START},
         {0x0008, KEY_RIGHT}, {0x0004, KEY_LEFT}, {0x0001, KEY_UP}, {0x0002, KEY_DOWN},
         {0x0200, KEY_R}, {0x0100, KEY_L},
@@ -433,12 +448,20 @@ static uint16_t GetGamepadKeys(void)
     return result;
 }
 
+static int sRunHeld;
+
+int HostRunHeld(void)
+{
+    return sRunHeld;
+}
+
 uint16_t HostGetKeys(void)
 {
     uint16_t keys = 0;
     size_t i;
     int j;
 
+    sRunHeld = 0;
     if (!sHasFocus)
         return 0;
 
@@ -450,6 +473,8 @@ uint16_t HostGetKeys(void)
     if (GetAsyncKeyState(VK_MENU) & 0x8000)
         keys &= ~KEY_START;
     keys |= GetGamepadKeys();
+    sRunHeld = (keys & KEY_RUN) != 0;
+    keys &= ~KEY_RUN;
 
     // A GBA's d-pad can't press opposite directions together, and the game
     // misbehaves if they are.
@@ -458,6 +483,42 @@ uint16_t HostGetKeys(void)
     if ((keys & (KEY_UP | KEY_DOWN)) == (KEY_UP | KEY_DOWN))
         keys &= ~(KEY_UP | KEY_DOWN);
     return keys;
+}
+
+// Holding or tapping Shift normally offers to turn on Sticky Keys or Filter Keys,
+// which would interrupt running. Turns those shortcuts off while the game has the
+// focus, unless the player uses the features.
+static void AllowShiftShortcuts(BOOL allow)
+{
+    static STICKYKEYS sSticky = {sizeof(sSticky)};
+    static FILTERKEYS sFilter = {sizeof(sFilter)};
+    static BOOL sOff;
+
+    if (sOff == !allow)
+        return;
+    if (!allow)
+    {
+        STICKYKEYS sticky;
+        FILTERKEYS filter;
+
+        if (!SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(sSticky), &sSticky, 0)
+         || !SystemParametersInfoA(SPI_GETFILTERKEYS, sizeof(sFilter), &sFilter, 0))
+            return;
+        sticky = sSticky;
+        filter = sFilter;
+        if (!(sticky.dwFlags & SKF_STICKYKEYSON))
+            sticky.dwFlags &= ~(SKF_HOTKEYACTIVE | SKF_CONFIRMHOTKEY);
+        if (!(filter.dwFlags & FKF_FILTERKEYSON))
+            filter.dwFlags &= ~(FKF_HOTKEYACTIVE | FKF_CONFIRMHOTKEY);
+        SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(sticky), &sticky, 0);
+        SystemParametersInfoA(SPI_SETFILTERKEYS, sizeof(filter), &filter, 0);
+    }
+    else
+    {
+        SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(sSticky), &sSticky, 0);
+        SystemParametersInfoA(SPI_SETFILTERKEYS, sizeof(sFilter), &sFilter, 0);
+    }
+    sOff = !allow;
 }
 
 void HostGetMouse(struct HostMouse *mouse)
@@ -730,6 +791,7 @@ static LONG WINAPI OnException(EXCEPTION_POINTERS *exception)
             fprintf(file, "%08lx%c", stack[i], i % 8 == 7 ? '\n' : ' ');
         fclose(file);
     }
+    AllowShiftShortcuts(TRUE);
     snprintf(message, sizeof(message), "The game crashed. Your last save is safe.\n\nDetails were written to:\n%s", sCrashPath);
     MessageBoxA(sWindow, message, WINDOW_TITLE, MB_OK | MB_ICONERROR);
     ExitProcess(1);
@@ -760,11 +822,13 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         return 1;
     case WM_SETFOCUS:
         sHasFocus = TRUE;
+        AllowShiftShortcuts(FALSE);
         return 0;
     case WM_KILLFOCUS:
         sHasFocus = FALSE;
         sFastForward = FALSE;
         sMouseHeld = 0;
+        AllowShiftShortcuts(TRUE);
         return 0;
     case WM_MOUSEACTIVATE:
         // The click that switches to the game shouldn't also choose something.
@@ -827,6 +891,7 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             return 0;
         break;
     case WM_DESTROY:
+        AllowShiftShortcuts(TRUE);
         // Wait for any save in progress, then stop the game thread for good.
         EnterCriticalSection(&sSaveLock);
         ExitProcess(0);
