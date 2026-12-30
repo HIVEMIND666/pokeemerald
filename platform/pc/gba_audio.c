@@ -13,15 +13,15 @@
 
 // PCM
 
-static s8 sPcm[2][PCM_BLOCK_MAX + 3]; // 3 samples of history, then the new block
+static s8 sPcm[NUM_BUSES][2][PCM_BLOCK_MAX + 3]; // 3 samples of history, then the new block
 static int sPcmCount;
 
-void PcAudioPushPcm(const s8 *left, const s8 *right, int count)
+void PcAudioPushPcm(int bus, const s8 *left, const s8 *right, int count)
 {
     if (count > PCM_BLOCK_MAX)
         count = PCM_BLOCK_MAX;
-    memcpy(&sPcm[0][3], left, count);
-    memcpy(&sPcm[1][3], right, count);
+    memcpy(&sPcm[bus][0][3], left, count);
+    memcpy(&sPcm[bus][1][3], right, count);
     sPcmCount = count;
 }
 
@@ -55,6 +55,8 @@ struct ToneChannel
 };
 
 static struct ToneChannel sTone[4];
+static u8 sToneBus[4];
+static float sBusVolume[NUM_BUSES];
 static int sSequencerTimer;
 static int sSequencerStep;
 
@@ -62,6 +64,11 @@ static const u16 sControlRegs[4] = {REG_OFFSET_NR14, REG_OFFSET_NR24, REG_OFFSET
 static const u16 sEnvelopeRegs[4] = {REG_OFFSET_NR12, REG_OFFSET_NR22, 0, REG_OFFSET_NR42};
 static const u16 sLengthRegs[4] = {REG_OFFSET_NR11, REG_OFFSET_NR21, REG_OFFSET_NR31, REG_OFFSET_NR41};
 static const u16 sFreqRegs[4] = {REG_OFFSET_NR13, REG_OFFSET_NR23, REG_OFFSET_NR33, REG_OFFSET_NR43};
+
+void PcAudioSetToneBus(int channel, int bus)
+{
+    sToneBus[channel] = bus;
+}
 
 static u32 GetToneFreq(int ch)
 {
@@ -250,7 +257,7 @@ static void RunTones(float *left, float *right)
         }
         for (ch = 0; ch < 4; ch++)
         {
-            float out = RunToneChannel(ch);
+            float out = RunToneChannel(ch) * sBusVolume[sToneBus[ch]];
 
             if (pan & (0x10 << ch))
                 l += out;
@@ -299,12 +306,27 @@ static s16 ToSample(float value, float *average)
     return (s16)value;
 }
 
+// Even steps in volume sound uneven, because hearing isn't linear.
+static float GetVolume(int setting)
+{
+    float volume = (float)PcGetSetting(setting) / PC_MAX_VOLUME;
+
+    return volume * volume;
+}
+
+// Reads one side of the PCM mix, with the player's volume settings.
+static float ReadPcm(int side, int index, float t)
+{
+    return InterpolatePcm(&sPcm[BUS_MUSIC][side][index], t) * sBusVolume[BUS_MUSIC]
+         + InterpolatePcm(&sPcm[BUS_SOUND][side][index], t) * sBusVolume[BUS_SOUND];
+}
+
 void PcAudioRunFrame(void)
 {
     static s16 sOut[MAX_FRAME_SAMPLES * 2];
     static float sAverage[2];
     int count = HostAudioFramesWanted();
-    int side, i;
+    int bus, side, i;
 
     if (count > MAX_FRAME_SAMPLES)
         count = MAX_FRAME_SAMPLES;
@@ -313,11 +335,14 @@ void PcAudioRunFrame(void)
     {
         // The driver is paused, so this frame's PCM is silent.
         sPcmCount = 224;
-        memset(&sPcm[0][3], 0, sPcmCount);
-        memset(&sPcm[1][3], 0, sPcmCount);
+        for (bus = 0; bus < NUM_BUSES; bus++)
+            for (side = 0; side < 2; side++)
+                memset(&sPcm[bus][side][3], 0, sPcmCount);
     }
 
     ReadTriggers();
+    sBusVolume[BUS_MUSIC] = GetVolume(PC_SETTING_MUSIC_VOLUME);
+    sBusVolume[BUS_SOUND] = GetVolume(PC_SETTING_SOUND_VOLUME);
 
     for (i = 0; i < count; i++)
     {
@@ -325,8 +350,8 @@ void PcAudioRunFrame(void)
         int index = (int)pos;
         float t = pos - index;
         float left, right;
-        float pcmB = InterpolatePcm(&sPcm[0][index], t);
-        float pcmA = InterpolatePcm(&sPcm[1][index], t);
+        float pcmB = ReadPcm(0, index, t);
+        float pcmA = ReadPcm(1, index, t);
 
         RunTones(&left, &right);
         left = MixSide(left, pcmA, pcmB, REG_SOUNDCNT_H & SOUND_A_LEFT_OUTPUT, REG_SOUNDCNT_H & SOUND_B_LEFT_OUTPUT);
@@ -335,8 +360,9 @@ void PcAudioRunFrame(void)
         sOut[i * 2 + 1] = ToSample(right, &sAverage[1]);
     }
 
-    for (side = 0; side < 2; side++)
-        memmove(sPcm[side], &sPcm[side][sPcmCount], 3);
+    for (bus = 0; bus < NUM_BUSES; bus++)
+        for (side = 0; side < 2; side++)
+            memmove(sPcm[bus][side], &sPcm[bus][side][sPcmCount], 3);
     sPcmCount = 0;
 
     HostQueueAudio(sOut, count);

@@ -300,6 +300,8 @@ two square waves, one short programmable wave and one noise generator. The game 
 them through registers. [`gba_audio.c`](platform/pc/gba_audio.c) reads those registers and
 calculates the waves, at four times the output rate to reduce distortion.
 
+Music and sound effects stay separate up to this point, so each has its own volume setting.
+
 The same file then smooths the recorded part up to 48,000 samples per second, adds the
 tones, clips the result as the GBA's hardware does, and sends it to Windows.
 
@@ -318,6 +320,12 @@ pointer's position in the window to a position on the GBA's screen, taking moved
 into account. Each menu then checks which of its items is there and moves its cursor. A
 click makes the menu see a press of the A Button in the same frame, so the game's own code
 handles the choice. [`mouse.c`](platform/pc/mouse.c) has the shared part.
+
+**Walking with the mouse:** if you choose to play with only the mouse, a click on the map
+picks a tile. [`click_to_move.c`](src/click_to_move.c) searches for the shortest way there
+with Dijkstra's algorithm, asking the game's own collision checks which steps are possible.
+It then holds the d-pad in the right direction for each step, so the game sees ordinary
+walking.
 
 ## Saving, the clock and random numbers
 

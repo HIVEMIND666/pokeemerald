@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle_pyramid.h"
+#include "click_to_move.h"
 #include "bg.h"
 #include "fieldmap.h"
 #include "fldeff.h"
@@ -622,6 +623,7 @@ bool8 CameraMove(s32 x, s32 y)
         gSaveBlock1Ptr->pos.x += x;
         gSaveBlock1Ptr->pos.y += y;
         MoveMapViewToBackup(direction);
+        ClickToMoveChangeMap(gCamera.x, gCamera.y);
     }
     return gCamera.active;
 }

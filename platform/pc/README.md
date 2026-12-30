@@ -97,6 +97,15 @@ save where the start menu has no SAVE, such as the Safari Zone.
 - `PcSetNotice` draws a picture over the finished frame. The sign uses it, so it needs no
   sprites or tiles from the map.
 
+## Option menu
+
+`src/option_menu.c` has a table of the options on each of its four pages. To add one, put
+it in the table, `LoadValues` and `ApplyValue`. A page has room for six options.
+
+Options that the GBA version didn't have are in `settings.c`, read with `PcGetSetting`,
+and saved under `[Options]` in `pokeemerald.ini`. Music and sound effects are mixed
+separately (`BUS_MUSIC` and `BUS_SOUND`), so that each can have its own volume.
+
 ## Files
 
 | File | Purpose |
@@ -109,6 +118,7 @@ save where the start menu has no SAVE, such as the Safari Zone.
 | `gba_bios.c` | BIOS functions, start-up and soft reset |
 | `gba_faults.c` | Lets harmless NULL reads and divisions by zero continue, as on a GBA |
 | `game_devices.c` | Save file and clock. There is no link cable or wireless support |
+| `settings.c` | The port's own settings, kept in `pokeemerald.ini` |
 | `mouse.c` | Mouse pointer, clicks and wheel, for the menus in `src/` |
 | `host_win32.c` | Window, keyboard, mouse, gamepad and sound on Windows |
 | `host_headless.c` | Test backend; its commands are listed at the top of the file |
@@ -130,6 +140,10 @@ item was clicked.
 - The selection follows the pointer only while the mouse was used more recently
   than the keys.
 - `PcMouseAddButton` makes an area of the screen press a button, such as a scroll arrow.
+- With PLAY WITH set to MOUSE, `src/click_to_move.c` finds a path to the place that was
+  clicked, and presses the d-pad and the A Button for the player. It uses the game's own
+  collision checks. Keys are ignored on the map and in menus that support the mouse, but
+  still work elsewhere, so that no screen is a dead end.
 - Not done yet: the easy chat, trade, Battle Factory, Battle Dome and Frontier Pass
   screens, the Game Corner, the wall clock and the berry minigames. A click is
   still A there.

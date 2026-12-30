@@ -116,10 +116,10 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
     }
 
     // A right click or the Start Button opens the menu, once the player has finished
-    // their step.
+    // their step. In a menu or a message, a right click is the B Button instead.
     canOpenMenu = ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
                && GetPlayerSpeed() != PLAYER_SPEED_FASTEST;
-    if (PcMouseRightClicked(canOpenMenu) || (canOpenMenu && PauseMenu_IsStartMenuRequested()))
+    if ((!ArePlayerFieldControlsLocked() && PcMouseRightClicked(canOpenMenu)) || (canOpenMenu && PauseMenu_IsStartMenuRequested()))
         input->pressedStartButton = TRUE;
 
     if (forcedMove == FALSE)

@@ -9,6 +9,7 @@
 #include <string.h>
 #include "frame_size.h"
 #include "gba_faults.h"
+#include "pc_port.h"
 
 #define WINDOW_CLASS "PokemonEmeraldPC"
 #define WINDOW_TITLE "Pokemon Emerald"
@@ -233,16 +234,34 @@ int HostSmallInterface(void)
     return sSmallInterface && FrameScaleForWindow(LOWORD(size), HIWORD(size)) >= 2;
 }
 
-static void ToggleSmallInterface(void)
+int HostSmallInterfaceChosen(void)
 {
-    sSmallInterface = !sSmallInterface;
+    return sSmallInterface;
+}
+
+void HostSetSmallInterface(int on)
+{
+    sSmallInterface = on;
     WritePrivateProfileStringA("Display", "SmallInterface", sSmallInterface ? "1" : "0", sSettingsPath);
 }
 
-static void ToggleWideView(void)
+void HostSetWideView(int on)
 {
-    sWideView = !sWideView;
+    sWideView = on;
     WritePrivateProfileStringA("Display", "WideView", sWideView ? "1" : "0", sSettingsPath);
+}
+
+int HostReadSetting(const char *name, int fallback)
+{
+    return GetPrivateProfileIntA("Options", name, fallback, sSettingsPath);
+}
+
+void HostWriteSetting(const char *name, int value)
+{
+    char text[16];
+
+    snprintf(text, sizeof(text), "%d", value);
+    WritePrivateProfileStringA("Options", name, text, sSettingsPath);
 }
 
 // Input
@@ -460,7 +479,7 @@ int HostRunHeld(void)
     return sRunHeld;
 }
 
-uint16_t HostGetKeys(void)
+uint16_t HostGetKeys(int useKeyboard)
 {
     uint16_t keys = 0;
     size_t i;
@@ -470,7 +489,7 @@ uint16_t HostGetKeys(void)
     if (!sHasFocus)
         return 0;
 
-    for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
+    for (i = 0; useKeyboard && i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
         for (j = 0; j < 2; j++)
             if (sBindings[i].keys[j] != 0 && (GetAsyncKeyState(sBindings[i].keys[j]) & 0x8000))
                 keys |= sBindings[i].button;
@@ -679,7 +698,7 @@ void HostPace(void)
     QueryPerformanceCounter(&now);
     time = (double)now.QuadPart / sFrequency.QuadPart;
 
-    if (sFastForward && ++sSkip % 4 != 0)
+    if (sFastForward && ++sSkip % (2 << PcGetSetting(PC_SETTING_FAST_FORWARD)) != 0)
     {
         sNextFrame = time;
         return;
@@ -844,6 +863,14 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
     case WM_SET_SIZE:
         SetWindowSize(LOWORD(lParam), HIWORD(lParam));
         return 0;
+    case WM_SETCURSOR:
+        // The pointer does nothing when playing with the keyboard only.
+        if (LOWORD(lParam) == HTCLIENT && PcGetSetting(PC_SETTING_CONTROLS) == PC_CONTROLS_KEYBOARD)
+        {
+            SetCursor(NULL);
+            return TRUE;
+        }
+        break;
     case WM_ERASEBKGND:
         return 1;
     case WM_SETFOCUS:
@@ -891,9 +918,9 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         else if (wParam >= VK_F1 && wParam <= VK_F6)
             SetWindowSize(MIN_FRAME_W * (wParam - VK_F1 + 1), MIN_FRAME_H * (wParam - VK_F1 + 1));
         else if (wParam == VK_F7)
-            ToggleWideView();
+            HostSetWideView(!sWideView);
         else if (wParam == VK_F8)
-            ToggleSmallInterface();
+            HostSetSmallInterface(!sSmallInterface);
         else if (wParam == 'M')
             sMuted = !sMuted;
         else if (wParam == VK_ESCAPE)
@@ -948,6 +975,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     InitializeCriticalSection(&sSaveLock);
     InitPaths();
     LoadSettings();
+    PcLoadSettings();
     LoadGamepadLibrary();
     InitAudio();
 
