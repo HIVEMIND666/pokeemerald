@@ -69,6 +69,12 @@ static struct
     s32 lastRegX, lastRegY;
 } sAffine[2];
 
+// The picture behind the pause menu.
+static u32 sFrozenFrame[MAX_FRAME_W * MAX_FRAME_H];
+static int sFrozenW, sFrozenH;
+int gPcShowFrozenPicture;
+int gPcFrozenWideView;
+
 #define BG_PALETTE  ((const u16 *)gPcPltt)
 #define OBJ_PALETTE ((const u16 *)(gPcPltt + BG_PLTT_SIZE))
 
@@ -293,6 +299,17 @@ void PpuFrameToScreen(int frameX, int frameY, int *x, int *y)
             }
         }
     }
+}
+
+int PpuFrameToMap(int frameX, int frameY, int *x, int *y)
+{
+    int mapping = sWideView ? MAP_WORLD : MAP_INTERFACE;
+
+    if (frameX < 0 || frameY < 0 || frameX >= sMappedW || frameY >= sMappedH)
+        return FALSE;
+    *x = sHalfX[mapping][frameX] >> 1;
+    *y = sHalfY[mapping][frameY] >> 1;
+    return sWideView || (*x >= 0 && *y >= 0 && *x < SCREEN_W && *y < SCREEN_H);
 }
 
 // Reads the given GBA line of a background.
@@ -898,6 +915,31 @@ static u32 ToRgb888(u16 c)
     return (r << 16) | (g << 8) | b;
 }
 
+void PpuFreezePicture(const u32 *frame)
+{
+    memcpy(sFrozenFrame, frame, gPcFrameW * gPcFrameH * sizeof(*frame));
+    sFrozenW = gPcFrameW;
+    sFrozenH = gPcFrameH;
+    gPcFrozenWideView = sWideView;
+}
+
+static u32 GetFrozenPixel(int x, int y, u16 color)
+{
+    u32 pixel, r, g, b;
+
+    // The window's size can change during a pause.
+    if (gPcFrameW != sFrozenW || gPcFrameH != sFrozenH)
+    {
+        x = x * sFrozenW / gPcFrameW;
+        y = y * sFrozenH / gPcFrameH;
+    }
+    pixel = sFrozenFrame[y * sFrozenW + x];
+    r = ((pixel >> 16) & 0xFF) * (color & 0x1F) / 31;
+    g = ((pixel >> 8) & 0xFF) * ((color >> 5) & 0x1F) / 31;
+    b = (pixel & 0xFF) * ((color >> 10) & 0x1F) / 31;
+    return (r << 16) | (g << 8) | b;
+}
+
 // Draws one line of the frame using the registers as they are on a GBA line.
 // "half" is 1 for the second frame line of a GBA line in the normal view.
 static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
@@ -1016,7 +1058,10 @@ static void DrawFrameLine(int line, int half, int frameLine, u32 *out)
             }
         }
 
-        out[i] = ToRgb888(color[0]);
+        if (gPcShowFrozenPicture && layer[0] == LAYER_BACKDROP)
+            out[i] = GetFrozenPixel(i, frameLine, color[0]);
+        else
+            out[i] = ToRgb888(color[0]);
     }
 }
 
@@ -1049,4 +1094,39 @@ void PpuDrawLine(int line, u32 *frame)
         }
     }
     AdvanceAffineCounters();
+}
+
+static struct
+{
+    const u16 *pixels;
+    int width, height, rows;
+} sNotice;
+
+void PcSetNotice(const u16 *pixels, int width, int height, int rows)
+{
+    sNotice.pixels = pixels;
+    sNotice.width = width;
+    sNotice.height = height;
+    sNotice.rows = rows;
+}
+
+void PpuDrawNotice(u32 *frame)
+{
+    // It has the size of the text, and is in the corner of what the text is in.
+    int scale = sSmallInterface ? 1 : FRAME_SCALE;
+    int right = sSmallInterface ? gPcFrameW : (gPcFrameW + MIN_FRAME_W) / 2;
+    int top = sSmallInterface ? 0 : (gPcFrameH - MIN_FRAME_H) / 2;
+    int left = right - sNotice.width * scale;
+    int x, y;
+
+    if (sNotice.pixels == NULL)
+        return;
+    for (y = 0; y < sNotice.rows * scale; y++)
+    {
+        const u16 *row = &sNotice.pixels[(sNotice.height - sNotice.rows + y / scale) * sNotice.width];
+
+        for (x = 0; x < sNotice.width * scale; x++)
+            if (!(row[x / scale] & PC_NOTICE_TRANSPARENT))
+                frame[(top + y) * gPcFrameW + left + x] = ToRgb888(row[x / scale]);
+    }
 }

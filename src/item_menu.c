@@ -31,6 +31,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
+#include "pause_menu.h"
 #include "player_pc.h"
 #include "pokemon.h"
 #include "pokemon_summary_screen.h"
@@ -1416,6 +1417,8 @@ static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)
 static bool8 CanSwapItems(void)
 {
     // Swaps can only be done from the field or in battle (as opposed to while selling items, for example)
+    if (PauseMenu_IsOpen())
+        return FALSE;
     if (gBagPosition.location == ITEMMENULOCATION_FIELD
      || gBagPosition.location == ITEMMENULOCATION_BATTLE)
     {
@@ -1528,8 +1531,13 @@ static void CancelItemSwap(u8 taskId)
 
 static void OpenContextMenu(u8 taskId)
 {
-    switch (gBagPosition.location)
+    // While the game is paused, the bag is only for looking.
+    switch (PauseMenu_IsOpen() ? ITEMMENULOCATION_LAST : gBagPosition.location)
     {
+    case ITEMMENULOCATION_LAST:
+        gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;
+        gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);
+        break;
     case ITEMMENULOCATION_BATTLE:
     case ITEMMENULOCATION_WALLY:
         if (GetItemBattleUsage(gSpecialVar_ItemId) != ITEM_B_USE_NONE)

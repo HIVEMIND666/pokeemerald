@@ -14,6 +14,7 @@
 #include "dma3.h"
 #include "gba/flash_internal.h"
 #include "load_save.h"
+#include "autosave.h"
 #include "gpu_regs.h"
 #include "agb_flash.h"
 #include "sound.h"
@@ -22,6 +23,7 @@
 #include "text.h"
 #include "intro.h"
 #include "main.h"
+#include "pause_menu.h"
 #include "trainer_hill.h"
 #include "constants/rgb.h"
 
@@ -76,6 +78,7 @@ static u16 sTrainerId = 0;
 static void UpdateLinkAndCallCallbacks(void);
 static void InitMainCallbacks(void);
 static void CallCallbacks(void);
+static void CheckSoftReset(void);
 #ifdef BUGFIX
 static void SeedRngWithRtc(void);
 #endif
@@ -118,15 +121,8 @@ void AgbMain(void)
     for (;;)
     {
         ReadKeys();
-
-        if (gSoftResetDisabled == FALSE
-         && JOY_HELD_RAW(A_BUTTON)
-         && JOY_HELD_RAW(B_START_SELECT) == B_START_SELECT)
-        {
-            rfu_REQ_stopMode();
-            rfu_waitREQComplete();
-            DoSoftReset();
-        }
+        CheckSoftReset();
+        PauseMenu_Update();
 
         if (Overworld_SendKeysToLinkIsRunning() == TRUE)
         {
@@ -150,9 +146,33 @@ void AgbMain(void)
         }
 
         PlayTimeCounter_Update();
+        UpdateAutosave();
         MapMusicMain();
         WaitForVBlank();
     }
+}
+
+static void CheckSoftReset(void)
+{
+    if (gSoftResetDisabled == FALSE
+     && JOY_HELD_RAW(A_BUTTON)
+     && JOY_HELD_RAW(B_START_SELECT) == B_START_SELECT)
+    {
+        rfu_REQ_stopMode();
+        rfu_waitREQComplete();
+        DoSoftReset();
+    }
+}
+
+// The main loop's work while the pause menu is open.
+void RunPausedFrame(void)
+{
+    ReadKeys();
+    CheckSoftReset();
+    PauseMenu_Update();
+    CallCallbacks();
+    MapMusicMain();
+    WaitForVBlank();
 }
 
 static void UpdateLinkAndCallCallbacks(void)
@@ -236,7 +256,7 @@ void InitKeys(void)
 
 static void ReadKeys(void)
 {
-    u16 keyInput = REG_KEYINPUT ^ KEYS_MASK;
+    u16 keyInput = PauseMenu_FilterKeys(REG_KEYINPUT ^ KEYS_MASK);
     gMain.newKeysRaw = keyInput & ~gMain.heldKeysRaw;
     gMain.newKeys = gMain.newKeysRaw;
     gMain.newAndRepeatedKeys = gMain.newKeysRaw;

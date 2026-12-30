@@ -292,6 +292,30 @@ void SoftReset(u32 resetFlags)
     longjmp(gPcResetPoint, 1);
 }
 
+// The pause menu's copy of the game's memory. The markers bound all of it. The stack
+// isn't included, so the caller has to be in the main loop both times.
+
+extern u8 *gPcSavedState;
+
+void PcSaveState(void)
+{
+    u32 dataSize = gPcDataEnd - gPcDataStart;
+    u32 bssSize = gPcBssEnd - gPcBssStart;
+
+    if (gPcSavedState == NULL)
+        gPcSavedState = malloc(dataSize + bssSize);
+    memcpy(gPcSavedState, gPcDataStart, dataSize);
+    memcpy(gPcSavedState + dataSize, gPcBssStart, bssSize);
+}
+
+void PcRestoreState(void)
+{
+    u32 dataSize = gPcDataEnd - gPcDataStart;
+
+    memcpy(gPcDataStart, gPcSavedState, dataSize);
+    memcpy(gPcBssStart, gPcSavedState + dataSize, gPcBssEnd - gPcBssStart);
+}
+
 void PcGameMain(void)
 {
     u32 dataSize = gPcDataEnd - gPcDataStart;

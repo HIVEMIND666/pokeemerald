@@ -135,7 +135,7 @@ MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o mouse.o typing.o field_view.o resolutions.o \
   gba_audio.o m4a_engine.o game_devices.o)
 # The program around it, which keeps running through a soft reset.
-PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o $(HOST).o)
+PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o settings.o $(HOST).o)
 
 # The order matters: see PcGameMain in gba_bios.c.
 OBJS := $(PC_BUILDDIR)/data_start.o $(C_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS) $(PC_GAME_OBJS) \

@@ -21,6 +21,7 @@
 #include "menu_helpers.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "party_menu.h"
 #include "task.h"
 #include "text_window.h"
@@ -889,7 +890,7 @@ static void Task_HandlePyramidBagInput(u8 taskId)
 
     if (JOY_NEW(SELECT_BUTTON))
     {
-        if (gPyramidBagMenuState.location != PYRAMIDBAG_LOC_PARTY)
+        if (gPyramidBagMenuState.location != PYRAMIDBAG_LOC_PARTY && !PauseMenu_IsOpen())
         {
             ListMenuGetScrollAndRow(tListTaskId, &gPyramidBagMenuState.scrollPosition, &gPyramidBagMenuState.cursorPosition);
             if (gPyramidBagMenuState.scrollPosition + gPyramidBagMenuState.cursorPosition != gPyramidBagMenu->listMenuCount - 1)
@@ -956,6 +957,13 @@ static void OpenContextMenu(u8 taskId)
         gPyramidBagMenu->menuActionIds = sMenuActionIds_ChooseToss;
         gPyramidBagMenu->menuActionsCount = ARRAY_COUNT(sMenuActionIds_ChooseToss);
         break;
+    }
+
+    // While the game is paused, the bag is only for looking.
+    if (PauseMenu_IsOpen())
+    {
+        gPyramidBagMenu->menuActionIds = sMenuActionIds_BattleCannotUse;
+        gPyramidBagMenu->menuActionsCount = ARRAY_COUNT(sMenuActionIds_BattleCannotUse);
     }
 
     CopyItemName(gSpecialVar_ItemId, gStringVar1);

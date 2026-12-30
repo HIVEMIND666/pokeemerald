@@ -13,6 +13,7 @@
 #include "m4a.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "pokedex.h"
 #include "pokedex_area_screen.h"
 #include "pokedex_cry_screen.h"
@@ -1733,7 +1734,7 @@ static void Task_HandlePokedexInput(u8 taskId)
             PlaySE(SE_PIN);
             FreeWindowAndBgBuffers();
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (IsStartButtonPressed())
         {
             sPokedexView->menuY = 0;
             sPokedexView->menuIsOpen = TRUE;
@@ -1942,7 +1943,7 @@ static void Task_HandleSearchResultsInput(u8 taskId)
             PlaySE(SE_PIN);
             FreeWindowAndBgBuffers();
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (IsStartButtonPressed())
         {
             sPokedexView->menuY = 0;
             sPokedexView->menuIsOpen = TRUE;

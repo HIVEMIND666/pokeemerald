@@ -24,8 +24,9 @@ void HostGetFrameSize(int *width, int *height);
 void HostPresent(const uint32_t *pixels, int width, int height);
 // Blocks until the next frame is due.
 void HostPace(void);
-// Returns the held buttons as GBA KEYINPUT bits, 1 = held.
-uint16_t HostGetKeys(void);
+// Returns the held buttons as GBA KEYINPUT bits, 1 = held. The gamepad always
+// counts, and the keyboard only if asked.
+uint16_t HostGetKeys(int useKeyboard);
 // Whether the key for running is held.
 int HostRunHeld(void);
 
@@ -33,6 +34,9 @@ int HostRunHeld(void);
 void HostSetTyping(int on);
 // Returns the next typed character: ASCII, '\b' or '\r'. 0 if there is none.
 int HostGetTypedChar(void);
+
+// Whether the menu key was pressed since the last call.
+int HostMenuPressed(void);
 
 struct HostMouse
 {
@@ -46,6 +50,13 @@ void HostGetMouse(struct HostMouse *mouse);
 int HostWideView(void);
 // Whether the wide map view draws text and menus at the map's scale, not doubled.
 int HostSmallInterface(void);
+// The player's choice, which HostSmallInterface ignores in a small window.
+int HostSmallInterfaceChosen(void);
+void HostSetWideView(int on);
+void HostSetSmallInterface(int on);
+// Read and write a number in the settings file.
+int HostReadSetting(const char *name, int fallback);
+void HostWriteSetting(const char *name, int value);
 // The sizes, in pixels, of the monitor and of the picture area of the window.
 void HostGetMonitorSize(int *width, int *height);
 void HostGetWindowSize(int *width, int *height);
@@ -63,6 +74,11 @@ const char *HostSavePath(void);
 // Held while the save file is written, so closing the window can't cut it short.
 void HostLockSave(void);
 void HostUnlockSave(void);
+// Renames a file, replacing any that has the new name. Returns 0 if it can't.
+int HostMoveFile(const char *from, const char *to);
+// Whether the player wants autosaves.
+int HostGetAutosave(void);
+void HostSetAutosave(int on);
 
 // Boots the game. Never returns.
 void PcGameMain(void);

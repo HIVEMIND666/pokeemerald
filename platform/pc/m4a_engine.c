@@ -24,6 +24,12 @@ u32 MidiKeyToFreq(struct WaveData *wav, u8 key, u8 fineAdjust);
 
 static s8 sDecodingBuffer[0x40];
 
+// Music is mixed in the driver's own buffer, and other sounds in this one.
+static s8 sSoundBuffer[PCM_DMA_BUF_SIZE * 2];
+static u8 sChannelBus[MAX_DIRECTSOUND_CHANNELS];
+
+extern struct MusicPlayerInfo gMPlayInfo_BGM;
+
 u32 umul3232H32(u32 multiplier, u32 multiplicand)
 {
     return ((u64)multiplier * multiplicand) >> 32;
@@ -31,9 +37,9 @@ u32 umul3232H32(u32 multiplier, u32 multiplicand)
 
 // Mixer
 
-static void ApplyReverb(struct SoundInfo *soundInfo, s8 *buffer, s32 count)
+static void ApplyReverb(struct SoundInfo *soundInfo, s8 *start, s8 *buffer, s32 count)
 {
-    s8 *next = (soundInfo->pcmDmaCounter == 2) ? soundInfo->pcmBuffer : buffer + count;
+    s8 *next = (soundInfo->pcmDmaCounter == 2) ? start : buffer + count;
     s32 reverb = soundInfo->reverb;
 
     while (count-- > 0)
@@ -326,9 +332,10 @@ static void MixChannel(struct SoundInfo *soundInfo, struct SoundChannel *chan, s
 void SoundMain(void)
 {
     struct SoundInfo *soundInfo = SOUND_INFO_PTR;
-    s32 samples;
-    s8 *buffer;
-    int i;
+    s8 *const starts[NUM_BUSES] = {soundInfo->pcmBuffer, sSoundBuffer};
+    s8 *buffers[NUM_BUSES];
+    s32 samples, offset;
+    int i, bus;
 
     if (soundInfo->ident != ID_NUMBER)
         return;
@@ -339,27 +346,33 @@ void SoundMain(void)
     soundInfo->CgbSound();
 
     samples = soundInfo->pcmSamplesPerVBlank;
-    buffer = soundInfo->pcmBuffer;
+    offset = 0;
     if (soundInfo->pcmDmaCounter > 1)
-        buffer += samples * (soundInfo->pcmDmaPeriod - (soundInfo->pcmDmaCounter - 1));
+        offset = samples * (soundInfo->pcmDmaPeriod - (soundInfo->pcmDmaCounter - 1));
 
-    if (soundInfo->reverb != 0)
+    for (bus = 0; bus < NUM_BUSES; bus++)
     {
-        ApplyReverb(soundInfo, buffer, samples);
-    }
-    else
-    {
-        memset(buffer, 0, samples);
-        memset(buffer + PCM_DMA_BUF_SIZE, 0, samples);
+        s8 *buffer = buffers[bus] = starts[bus] + offset;
+
+        if (soundInfo->reverb != 0)
+        {
+            ApplyReverb(soundInfo, starts[bus], buffer, samples);
+        }
+        else
+        {
+            memset(buffer, 0, samples);
+            memset(buffer + PCM_DMA_BUF_SIZE, 0, samples);
+        }
     }
 
     for (i = 0; i < soundInfo->maxChans; i++)
         if (UpdateEnvelope(soundInfo, &soundInfo->chans[i]))
-            MixChannel(soundInfo, &soundInfo->chans[i], buffer, samples);
+            MixChannel(soundInfo, &soundInfo->chans[i], buffers[sChannelBus[i]], samples);
 
     // On hardware DMA would play this block from the ring buffer. The ring is
     // still needed here because reverb reads earlier blocks from it.
-    PcAudioPushPcm(buffer + PCM_DMA_BUF_SIZE, buffer, samples);
+    for (bus = 0; bus < NUM_BUSES; bus++)
+        PcAudioPushPcm(bus, buffers[bus] + PCM_DMA_BUF_SIZE, buffers[bus], samples);
 
     soundInfo->ident = ID_NUMBER;
 }
@@ -663,6 +676,7 @@ void ply_note(u32 note_cmd, struct MusicPlayerInfo *mplayInfo, struct MusicPlaye
     u32 cgbType;
     s32 rhythmPan = 0;
     s32 pitch;
+    int bus = (mplayInfo == &gMPlayInfo_BGM) ? BUS_MUSIC : BUS_SOUND;
 
     track->gateTime = gClockTable[note_cmd];
     if (*track->cmdPtr < 0x80)
@@ -707,12 +721,14 @@ void ply_note(u32 note_cmd, struct MusicPlayerInfo *mplayInfo, struct MusicPlaye
          && !(chan->statusFlags & SOUND_CHANNEL_SF_STOP)
          && (chan->priority > priority || (chan->priority == priority && chan->track < track)))
             return;
+        PcAudioSetToneBus(cgbType - 1, bus);
     }
     else
     {
         chan = FindPcmChannel(soundInfo, track, priority);
         if (chan == NULL)
             return;
+        sChannelBus[chan - soundInfo->chans] = bus;
     }
 
     ClearChain(chan);

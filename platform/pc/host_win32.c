@@ -9,6 +9,7 @@
 #include <string.h>
 #include "frame_size.h"
 #include "gba_faults.h"
+#include "pc_port.h"
 
 #define WINDOW_CLASS "PokemonEmeraldPC"
 #define WINDOW_TITLE "Pokemon Emerald"
@@ -42,6 +43,7 @@ static volatile LONG sHasFocus;
 static volatile LONG sMuted;
 static volatile LONG sWideView = TRUE;
 static volatile LONG sSmallInterface = TRUE;
+static int sAutosave = TRUE;
 static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
 static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
 static volatile LONG sMouseClicks;
@@ -49,6 +51,7 @@ static volatile LONG sMouseWheel;
 static volatile LONG sTyping;
 static volatile char sTyped[64]; // a queue from the window's thread to the game's
 static volatile LONG sTypedStart, sTypedEnd;
+static volatile LONG sMenuPressed;
 static DWORD sGameThreadId;
 
 // Video
@@ -234,16 +237,34 @@ int HostSmallInterface(void)
     return sSmallInterface && FrameScaleForWindow(LOWORD(size), HIWORD(size)) >= 2;
 }
 
-static void ToggleSmallInterface(void)
+int HostSmallInterfaceChosen(void)
 {
-    sSmallInterface = !sSmallInterface;
+    return sSmallInterface;
+}
+
+void HostSetSmallInterface(int on)
+{
+    sSmallInterface = on;
     WritePrivateProfileStringA("Display", "SmallInterface", sSmallInterface ? "1" : "0", sSettingsPath);
 }
 
-static void ToggleWideView(void)
+void HostSetWideView(int on)
 {
-    sWideView = !sWideView;
+    sWideView = on;
     WritePrivateProfileStringA("Display", "WideView", sWideView ? "1" : "0", sSettingsPath);
+}
+
+int HostReadSetting(const char *name, int fallback)
+{
+    return GetPrivateProfileIntA("Options", name, fallback, sSettingsPath);
+}
+
+void HostWriteSetting(const char *name, int value)
+{
+    char text[16];
+
+    snprintf(text, sizeof(text), "%d", value);
+    WritePrivateProfileStringA("Options", name, text, sSettingsPath);
 }
 
 // Input
@@ -340,7 +361,9 @@ static void LoadSettings(void)
                       "[Display]\nWideView=1\n"
                       "; 1 draws text and menus at the size of the map, 0 twice as large.\n"
                       "; F8 switches while playing.\n"
-                      "SmallInterface=1\n");
+                      "SmallInterface=1\n"
+                      "\n; 1 saves the game by itself now and then, in a file of its own.\n"
+                      "[Game]\nAutosave=1\n");
         fclose(file);
         return;
     }
@@ -360,6 +383,7 @@ static void LoadSettings(void)
 
     sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
     sSmallInterface = GetPrivateProfileIntA("Display", "SmallInterface", 1, sSettingsPath) != 0;
+    sAutosave = GetPrivateProfileIntA("Game", "Autosave", 1, sSettingsPath) != 0;
 
     for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
     {
@@ -501,7 +525,7 @@ static int IsTypingKey(int key)
     return (MapVirtualKeyA(key, MAPVK_VK_TO_CHAR) & 0xFFFF) >= ' ';
 }
 
-uint16_t HostGetKeys(void)
+uint16_t HostGetKeys(int useKeyboard)
 {
     // Keys held since typing. They stay off until they are released, so that the Enter
     // that finishes a name doesn't also open the start menu.
@@ -523,7 +547,7 @@ uint16_t HostGetKeys(void)
                 sIgnored[i][j] = FALSE;
             else if (sTyping && IsTypingKey(key))
                 sIgnored[i][j] = TRUE;
-            else if (!sIgnored[i][j])
+            else if (useKeyboard && !sIgnored[i][j])
                 keys |= sBindings[i].button;
         }
     // Alt+Enter toggles fullscreen and shouldn't also press Start.
@@ -576,6 +600,11 @@ static void AllowShiftShortcuts(BOOL allow)
         SystemParametersInfoA(SPI_SETFILTERKEYS, sizeof(sFilter), &sFilter, 0);
     }
     sOff = !allow;
+}
+
+int HostMenuPressed(void)
+{
+    return InterlockedExchange(&sMenuPressed, 0);
 }
 
 void HostGetMouse(struct HostMouse *mouse)
@@ -726,7 +755,7 @@ void HostPace(void)
     QueryPerformanceCounter(&now);
     time = (double)now.QuadPart / sFrequency.QuadPart;
 
-    if (sFastForward && ++sSkip % 4 != 0)
+    if (sFastForward && ++sSkip % (2 << PcGetSetting(PC_SETTING_FAST_FORWARD)) != 0)
     {
         sNextFrame = time;
         return;
@@ -773,6 +802,22 @@ void HostLockSave(void)
 void HostUnlockSave(void)
 {
     LeaveCriticalSection(&sSaveLock);
+}
+
+int HostMoveFile(const char *from, const char *to)
+{
+    return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING);
+}
+
+int HostGetAutosave(void)
+{
+    return sAutosave;
+}
+
+void HostSetAutosave(int on)
+{
+    sAutosave = on;
+    WritePrivateProfileStringA("Game", "Autosave", on ? "1" : "0", sSettingsPath);
 }
 
 static void InitPaths(void)
@@ -875,6 +920,14 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
     case WM_SET_SIZE:
         SetWindowSize(LOWORD(lParam), HIWORD(lParam));
         return 0;
+    case WM_SETCURSOR:
+        // The pointer does nothing when playing with the keyboard only.
+        if (LOWORD(lParam) == HTCLIENT && PcGetSetting(PC_SETTING_CONTROLS) == PC_CONTROLS_KEYBOARD)
+        {
+            SetCursor(NULL);
+            return TRUE;
+        }
+        break;
     case WM_ERASEBKGND:
         return 1;
     case WM_SETFOCUS:
@@ -906,6 +959,9 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         if (sMouseHeld == 0)
             ReleaseCapture();
         return 0;
+    case WM_MBUTTONDOWN:
+        sMenuPressed = TRUE;
+        return 0;
     case WM_MOUSEWHEEL:
         InterlockedExchangeAdd(&sMouseWheel, GET_WHEEL_DELTA_WPARAM(wParam));
         return 0;
@@ -919,13 +975,13 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         else if (wParam >= VK_F1 && wParam <= VK_F6)
             SetWindowSize(MIN_FRAME_W * (wParam - VK_F1 + 1), MIN_FRAME_H * (wParam - VK_F1 + 1));
         else if (wParam == VK_F7)
-            ToggleWideView();
+            HostSetWideView(!sWideView);
         else if (wParam == VK_F8)
-            ToggleSmallInterface();
+            HostSetSmallInterface(!sSmallInterface);
         else if (wParam == 'M' && !sTyping)
             sMuted = !sMuted;
-        else if (wParam == VK_ESCAPE && !HasBorder())
-            ToggleFullscreen();
+        else if (wParam == VK_ESCAPE)
+            sMenuPressed = TRUE;
         return 0;
     case WM_CHAR:
         QueueTypedChar(wParam, (lParam & (1 << 30)) != 0);
@@ -979,6 +1035,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     InitializeCriticalSection(&sSaveLock);
     InitPaths();
     LoadSettings();
+    PcLoadSettings();
     LoadGamepadLibrary();
     InitAudio();
 

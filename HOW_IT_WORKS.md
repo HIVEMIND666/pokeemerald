@@ -16,6 +16,7 @@ replaced, how each part works, and how a frame gets from the game's code to your
 - [Saving, the clock and random numbers](#saving-the-clock-and-random-numbers)
 - [Surviving the original game's bugs](#surviving-the-original-games-bugs)
 - [Soft reset](#soft-reset)
+- [The start menu at any time](#the-start-menu-at-any-time)
 - [Testing](#testing)
 - [What doesn't work](#what-doesnt-work)
 
@@ -299,6 +300,8 @@ two square waves, one short programmable wave and one noise generator. The game 
 them through registers. [`gba_audio.c`](platform/pc/gba_audio.c) reads those registers and
 calculates the waves, at four times the output rate to reduce distortion.
 
+Music and sound effects stay separate up to this point, so each has its own volume setting.
+
 The same file then smooths the recorded part up to 48,000 samples per second, adds the
 tones, clips the result as the GBA's hardware does, and sends it to Windows.
 
@@ -318,12 +321,22 @@ into account. Each menu then checks which of its items is there and moves its cu
 click makes the menu see a press of the A Button in the same frame, so the game's own code
 handles the choice. [`mouse.c`](platform/pc/mouse.c) has the shared part.
 
+**Walking with the mouse:** if you choose to play with only the mouse, a click on the map
+picks a tile. [`click_to_move.c`](src/click_to_move.c) searches for the shortest way there
+with Dijkstra's algorithm, asking the game's own collision checks which steps are possible.
+It then holds the d-pad in the right direction for each step, so the game sees ordinary
+walking.
+
 ## Saving, the clock and random numbers
 
 **Saves:** the GBA cartridge has a 128 KB flash chip, written in 4 KB sectors. The port
 keeps a copy in memory and writes each change to `pokeemerald.sav` straight away. The
 layout is the same as on the chip, so the file also works in GBA emulators. If you close
 the window during a save, the program finishes the current write to the file first.
+
+**Autosave:** the game also saves by itself to a second file, `pokeemerald-autosave.sav`,
+and leaves your own save alone. CONTINUE loads whichever is newer.
+[The developer notes](platform/pc/README.md#autosave) have the details.
 
 **Clock:** berries, tides and daily events use your computer's local time.
 
@@ -359,6 +372,15 @@ jumps to the beginning. The window and sound keep running.
 
 This is why the order of files in the `Makefile` matters. The game's variables must sit
 between two markers, `data_start.c` and `data_end.c`, so the port knows what to reset.
+
+## The start menu at any time
+
+The start menu also opens in battles, cutscenes and other menus. The original game has no
+way to stop in those places, so the port uses the same trick as the soft reset: all of the
+game's variables sit between two markers. It copies everything between them, along with the
+GBA's memory, runs the menu, and puts the copy back when the menu closes. The game carries
+on from the exact same frame, with the same music and the same random numbers. Only changed
+options are carried over. The code is in [`pause_menu.c`](src/pause_menu.c).
 
 ## Testing
 

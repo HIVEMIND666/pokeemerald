@@ -1,10 +1,12 @@
 #include "global.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
+#include "autosave.h"
 #include "battle_setup.h"
 #include "berry.h"
 #include "bg.h"
 #include "cable_club.h"
+#include "click_to_move.h"
 #include "clock.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -38,6 +40,7 @@
 #include "money.h"
 #include "new_game.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "play_time.h"
 #include "random.h"
 #include "roamer.h"
@@ -1441,6 +1444,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
 
     UpdatePlayerAvatarTransitionState();
     FieldClearPlayerInput(&inputStruct);
+    ClickToMove(&newKeys, &heldKeys);
     FieldGetPlayerInput(&inputStruct, newKeys, heldKeys);
     if (!ArePlayerFieldControlsLocked())
     {
@@ -1451,6 +1455,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
         }
         else
         {
+            TryAutosave();
             PlayerStep(inputStruct.dpadDirection, newKeys, heldKeys);
         }
     }
@@ -1537,6 +1542,7 @@ void CB2_NewGame(void)
     NewGameInitData();
     ResetInitialPlayerAvatarState();
     PlayTimeCounter_Start();
+    ResetAutosaveTimer();
     ScriptContext_Init();
     UnlockPlayerFieldControls();
     gFieldCallback = ExecuteTruckSequence;
@@ -1669,6 +1675,11 @@ void CB2_ReturnToFieldFromMultiplayer(void)
 
 void CB2_ReturnToFieldWithOpenMenu(void)
 {
+    if (PauseMenu_IsOpen())
+    {
+        SetMainCallback2(CB2_InitPauseMenu);
+        return;
+    }
     FieldClearVBlankHBlankCallbacks();
     gFieldCallback2 = FieldCB_ReturnToFieldOpenStartMenu;
     CB2_ReturnToField();
@@ -1733,6 +1744,7 @@ void CB2_ContinueSavedGame(void)
         InitMapFromSavedGame();
 
     PlayTimeCounter_Start();
+    ResetAutosaveTimer();
     ScriptContext_Init();
     UnlockPlayerFieldControls();
     InitMatchCallCounters();

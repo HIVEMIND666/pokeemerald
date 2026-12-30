@@ -16,6 +16,7 @@
 #include "constants/field_effects.h"
 #include "field_view.h"
 #include "host.h"
+#include "pc_internal.h"
 
 #define MAX_TILESETS 16
 #define TILESET_BYTES 0x4000
@@ -276,6 +277,14 @@ void PcUpdateFieldView(void)
 {
     s32 mapWidth, mapHeight;
     int col, row, firstCol, lastCol, firstRow, lastRow, margin;
+
+    // The pause menu looks like the start menu on the map, if that is behind it.
+    if (gPcShowFrozenPicture)
+    {
+        gPcFieldView.active = gPcFrozenWideView;
+        gPcFieldView.fillInterface = FALSE;
+        return;
+    }
 
     gPcFieldView.active = HostWideView()
                        && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_OverworldBasic)

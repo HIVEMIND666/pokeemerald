@@ -15,6 +15,7 @@
 //   click left|right [N]     clicks in the next frame, and holds for N frames
 //   wheel N                  turns the wheel, positive for up
 //   type TEXT                types text, with < for Backspace and > for Enter
+//   menu                     presses the menu key
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -33,13 +34,15 @@
 #include <unistd.h>
 
 static int sWideView = 1;
+static int sAutosave = 1;
 static int sSmallInterface = 1;
 static int sWindowW = 960;
 static int sWindowH = 640;
 static struct HostMouse sMouse = {-1, -1};
 static int sHoldFrames;
 static int sTyping;
-static char sTyped[256];
+static char sTyped[1024];
+static int sMenuPressed;
 
 struct Event
 {
@@ -107,6 +110,30 @@ int HostWideView(void)
 int HostSmallInterface(void)
 {
     return sSmallInterface && FrameScaleForWindow(sWindowW, sWindowH) >= 2;
+}
+
+int HostSmallInterfaceChosen(void)
+{
+    return sSmallInterface;
+}
+
+void HostSetWideView(int on)
+{
+    sWideView = on;
+}
+
+void HostSetSmallInterface(int on)
+{
+    sSmallInterface = on;
+}
+
+int HostReadSetting(const char *name, int fallback)
+{
+    return fallback;
+}
+
+void HostWriteSetting(const char *name, int value)
+{
 }
 
 void HostGetFrameSize(int *width, int *height)
@@ -227,6 +254,10 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
         {
             sMouse.wheel = atoi(words[1]);
         }
+        else if (strcmp(words[0], "menu") == 0)
+        {
+            sMenuPressed = 1;
+        }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
             SaveShot(words[1], pixels, width, height);
@@ -305,9 +336,9 @@ static uint16_t GetKeys(void)
     return keys;
 }
 
-uint16_t HostGetKeys(void)
+uint16_t HostGetKeys(int useKeyboard)
 {
-    return GetKeys() & ~KEY_RUN;
+    return useKeyboard ? GetKeys() & ~KEY_RUN : 0;
 }
 
 int HostRunHeld(void)
@@ -329,6 +360,14 @@ int HostGetTypedChar(void)
     if (c != '\0')
         memmove(sTyped, sTyped + 1, strlen(sTyped));
     return c == '<' ? '\b' : c == '>' ? '\r' : c;
+}
+
+int HostMenuPressed(void)
+{
+    int pressed = sMenuPressed;
+
+    sMenuPressed = 0;
+    return pressed;
 }
 
 void HostGetMouse(struct HostMouse *mouse)
@@ -369,6 +408,21 @@ void HostLockSave(void)
 
 void HostUnlockSave(void)
 {
+}
+
+int HostMoveFile(const char *from, const char *to)
+{
+    return rename(from, to) == 0;
+}
+
+int HostGetAutosave(void)
+{
+    return sAutosave;
+}
+
+void HostSetAutosave(int on)
+{
+    sAutosave = on;
 }
 
 static void OnFault(int sig, siginfo_t *info, void *context)
