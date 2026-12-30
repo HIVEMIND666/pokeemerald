@@ -915,7 +915,7 @@ Route110_Text_TrainerTipsPrlzSleep:
 Route110_Text_TrainerTipsRegisterItems:
 	.string "TRAINER TIPS\p"
 	.string "The items in the BAG can be reorganized\n"
-	.string "by pressing SELECT.$"
+	.string "by pressing {SELECT_BUTTON}.$"
 
 Route110_Text_TrickHouseSign:
 	.string "“Three steps {RIGHT_ARROW} and two steps {UP_ARROW}\n"

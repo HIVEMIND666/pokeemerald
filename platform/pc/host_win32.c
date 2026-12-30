@@ -14,18 +14,6 @@
 #define WINDOW_CLASS "PokemonEmeraldPC"
 #define WINDOW_TITLE "Pokemon Emerald"
 
-#define KEY_A      0x001
-#define KEY_B      0x002
-#define KEY_SELECT 0x004
-#define KEY_START  0x008
-#define KEY_RIGHT  0x010
-#define KEY_LEFT   0x020
-#define KEY_UP     0x040
-#define KEY_DOWN   0x080
-#define KEY_R      0x100
-#define KEY_L      0x200
-#define KEY_RUN    0x400 // not a GBA button
-
 #define WM_SET_SIZE (WM_APP + 0)
 
 static HWND sWindow;
@@ -45,13 +33,13 @@ static volatile LONG sWideView = TRUE;
 static volatile LONG sSmallInterface = TRUE;
 static int sAutosave = TRUE;
 static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
-static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
+static volatile LONG sMouseHeld; // a bit for each PC_MOUSE_ button
 static volatile LONG sMouseClicks;
 static volatile LONG sMouseWheel;
 static volatile LONG sTyping;
 static volatile char sTyped[64]; // a queue from the window's thread to the game's
 static volatile LONG sTypedStart, sTypedEnd;
-static volatile LONG sMenuPressed;
+static volatile LONG sPressedKey;
 static DWORD sGameThreadId;
 
 // Video
@@ -259,6 +247,16 @@ int HostReadSetting(const char *name, int fallback)
     return GetPrivateProfileIntA("Options", name, fallback, sSettingsPath);
 }
 
+void HostReadText(const char *section, const char *name, char *text, int size)
+{
+    GetPrivateProfileStringA(section, name, "", text, size, sSettingsPath);
+}
+
+void HostWriteText(const char *section, const char *name, const char *text)
+{
+    WritePrivateProfileStringA(section, name, text, sSettingsPath);
+}
+
 void HostWriteSetting(const char *name, int value)
 {
     char text[16];
@@ -269,136 +267,37 @@ void HostWriteSetting(const char *name, int value)
 
 // Input
 
-struct Binding
-{
-    const char *name;
-    uint16_t button;
-    int keys[2];
-};
-
-// Defaults. Each can be changed in pokeemerald.ini.
-static struct Binding sBindings[] =
-{
-    {"A",      KEY_A,      {'X', 0}},
-    {"B",      KEY_B,      {'Z', 0}},
-    {"Select", KEY_SELECT, {VK_BACK, 0}},
-    {"Start",  KEY_START,  {VK_RETURN, 0}},
-    {"Right",  KEY_RIGHT,  {VK_RIGHT, 'D'}},
-    {"Left",   KEY_LEFT,   {VK_LEFT, 'A'}},
-    {"Up",     KEY_UP,     {VK_UP, 'W'}},
-    {"Down",   KEY_DOWN,   {VK_DOWN, 'S'}},
-    {"R",      KEY_R,      {'E', 0}},
-    {"L",      KEY_L,      {'Q', 0}},
-    {"Run",    KEY_RUN,    {VK_LSHIFT, VK_RSHIFT}},
-};
-
-static const struct { const char *name; int key; } sKeyNames[] =
-{
-    {"Backspace", VK_BACK}, {"Tab", VK_TAB}, {"Enter", VK_RETURN}, {"Space", VK_SPACE},
-    {"Left", VK_LEFT}, {"Right", VK_RIGHT}, {"Up", VK_UP}, {"Down", VK_DOWN},
-    {"LShift", VK_LSHIFT}, {"RShift", VK_RSHIFT}, {"LCtrl", VK_LCONTROL}, {"RCtrl", VK_RCONTROL},
-    {"Comma", VK_OEM_COMMA}, {"Period", VK_OEM_PERIOD}, {"Semicolon", VK_OEM_1}, {"Slash", VK_OEM_2},
-};
-
-static int ParseKeyName(const char *name)
-{
-    size_t i;
-
-    if (name[0] != '\0' && name[1] == '\0')
-    {
-        char c = name[0];
-
-        if (c >= 'a' && c <= 'z')
-            c -= 'a' - 'A';
-        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
-            return c;
-    }
-    for (i = 0; i < sizeof(sKeyNames) / sizeof(sKeyNames[0]); i++)
-        if (lstrcmpiA(name, sKeyNames[i].name) == 0)
-            return sKeyNames[i].key;
-    return 0;
-}
-
-static const char *GetKeyName(int key, char *buffer)
-{
-    size_t i;
-
-    for (i = 0; i < sizeof(sKeyNames) / sizeof(sKeyNames[0]); i++)
-        if (sKeyNames[i].key == key)
-            return sKeyNames[i].name;
-    buffer[0] = key;
-    buffer[1] = '\0';
-    return buffer;
-}
-
 static void LoadSettings(void)
 {
-    size_t i;
-
     if (GetFileAttributesA(sSettingsPath) == INVALID_FILE_ATTRIBUTES)
     {
-        // Write the defaults so there is something to edit.
+        // Write the defaults so there is something to edit. bindings.c adds the keys.
         FILE *file = fopen(sSettingsPath, "w");
 
         if (file == NULL)
             return;
-        fprintf(file, "; Up to two keys per button, separated by a space. Keys are A-Z, 0-9,\n"
-                      "; Backspace, Tab, Enter, Space, Left, Right, Up, Down, LShift, RShift,\n"
-                      "; LCtrl, RCtrl, Comma, Period, Semicolon and Slash.\n"
-                      "; Delete this file to restore the defaults.\n"
-                      "[Keys]\n");
-        for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
-        {
-            char first[2], second[2];
-
-            fprintf(file, "%s=%s", sBindings[i].name, GetKeyName(sBindings[i].keys[0], first));
-            if (sBindings[i].keys[1] != 0)
-                fprintf(file, " %s", GetKeyName(sBindings[i].keys[1], second));
-            fprintf(file, "\n");
-        }
-        fprintf(file, "\n; 1 shows more of the map while walking around, 0 shows as much as a GBA.\n"
+        fprintf(file, "; The game's own OPTION menu changes everything in this file.\n"
+                      "; Delete it to restore the defaults.\n"
+                      "\n; 1 shows more of the map while walking around, 0 shows as much as a GBA.\n"
                       "; F7 switches while playing.\n"
                       "[Display]\nWideView=1\n"
                       "; 1 draws text and menus at the size of the map, 0 twice as large.\n"
                       "; F8 switches while playing.\n"
                       "SmallInterface=1\n"
                       "\n; 1 saves the game by itself now and then, in a file of its own.\n"
-                      "[Game]\nAutosave=1\n");
+                      "[Game]\nAutosave=1\n"
+                      "\n; Up to two keys for each action, separated by a space. Keys are A-Z, 0-9,\n"
+                      "; Backspace, Tab, Enter, Escape, Space, Left, Right, Up, Down, LShift, RShift,\n"
+                      "; LCtrl, RCtrl, CapsLock, Insert, Home, End, PageUp, PageDown, Comma, Period,\n"
+                      "; Semicolon, Slash, Minus, Equals, LBracket, RBracket, Backslash, Quote,\n"
+                      "; Backquote, Num0-Num9, NumTimes, NumPlus, NumMinus, NumPeriod and NumSlash.\n");
         fclose(file);
         return;
-    }
-
-    // Older settings had no key for running, and had right Shift as Select.
-    {
-        char value[128];
-
-        if (GetPrivateProfileStringA("Keys", "Run", "", value, sizeof(value), sSettingsPath) == 0)
-        {
-            WritePrivateProfileStringA("Keys", "Run", "LShift RShift", sSettingsPath);
-            GetPrivateProfileStringA("Keys", "Select", "", value, sizeof(value), sSettingsPath);
-            if (lstrcmpiA(value, "Backspace RShift") == 0)
-                WritePrivateProfileStringA("Keys", "Select", "Backspace", sSettingsPath);
-        }
     }
 
     sWideView = GetPrivateProfileIntA("Display", "WideView", 1, sSettingsPath) != 0;
     sSmallInterface = GetPrivateProfileIntA("Display", "SmallInterface", 1, sSettingsPath) != 0;
     sAutosave = GetPrivateProfileIntA("Game", "Autosave", 1, sSettingsPath) != 0;
-
-    for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
-    {
-        char value[128];
-        char *name;
-        int keys[2] = {0, 0};
-        int count = 0;
-
-        GetPrivateProfileStringA("Keys", sBindings[i].name, "", value, sizeof(value), sSettingsPath);
-        for (name = strtok(value, " ,"); name != NULL && count < 2; name = strtok(NULL, " ,"))
-            if ((keys[count] = ParseKeyName(name)) != 0)
-                count++;
-        if (count != 0)
-            memcpy(sBindings[i].keys, keys, sizeof(keys));
-    }
 }
 
 // XInput is loaded by hand so the game still starts if it isn't installed.
@@ -426,22 +325,18 @@ static void LoadGamepadLibrary(void)
     }
 }
 
-static uint16_t GetGamepadKeys(void)
+int HostGetGamepad(void)
 {
-    static const struct { WORD pad; uint16_t button; } sButtons[] =
-    {
-        {0x1000, KEY_A}, {0x2000, KEY_B}, {0x4000, KEY_RUN}, // A, B and X
-        {0x0020, KEY_SELECT}, {0x0010, KEY_START},
-        {0x0008, KEY_RIGHT}, {0x0004, KEY_LEFT}, {0x0001, KEY_UP}, {0x0002, KEY_DOWN},
-        {0x0200, KEY_R}, {0x0100, KEY_L},
-    };
+    // In the order of the bits. The triggers aren't buttons for XInput.
+    static const WORD sButtons[] = {0x1000, 0x2000, 0x4000, 0x8000, 0x0100, 0x0200, 0, 0, 0x0020, 0x0010, 0x0040, 0x0080,
+                                    0x0001, 0x0002, 0x0004, 0x0008};
     static int sPad = -1;
     static int sRescanDelay;
     struct GamepadState state;
-    uint16_t result = 0;
+    int result = 0;
     size_t i;
 
-    if (sXInputGetState == NULL)
+    if (sXInputGetState == NULL || !sHasFocus)
         return 0;
     if (sPad < 0)
     {
@@ -462,24 +357,44 @@ static uint16_t GetGamepadKeys(void)
     }
 
     for (i = 0; i < sizeof(sButtons) / sizeof(sButtons[0]); i++)
-        if (state.buttons & sButtons[i].pad)
-            result |= sButtons[i].button;
+        if (state.buttons & sButtons[i])
+            result |= 1 << i;
+    if (state.leftTrigger > 60)
+        result |= 1 << 6;
+    if (state.rightTrigger > 60)
+        result |= 1 << 7;
     if (state.leftX > 16000)
-        result |= KEY_RIGHT;
+        result |= PC_PAD_RIGHT;
     if (state.leftX < -16000)
-        result |= KEY_LEFT;
+        result |= PC_PAD_LEFT;
     if (state.leftY > 16000)
-        result |= KEY_UP;
+        result |= PC_PAD_UP;
     if (state.leftY < -16000)
-        result |= KEY_DOWN;
+        result |= PC_PAD_DOWN;
     return result;
 }
 
-static int sRunHeld;
-
-int HostRunHeld(void)
+int HostKeyHeld(int key)
 {
-    return sRunHeld;
+    // Alt+Enter toggles fullscreen and Alt+Tab switches windows. Neither is for the game.
+    if (!sHasFocus || (GetAsyncKeyState(VK_MENU) & 0x8000))
+        return FALSE;
+    return (GetAsyncKeyState(key) & 0x8000) != 0;
+}
+
+int HostGetPressedKey(void)
+{
+    return InterlockedExchange(&sPressedKey, 0);
+}
+
+void HostSetFastForward(int on)
+{
+    sFastForward = on;
+}
+
+void HostToggleMute(void)
+{
+    sMuted = !sMuted;
 }
 
 // Typing
@@ -517,53 +432,11 @@ static void QueueTypedChar(WPARAM c, int repeated)
     InterlockedExchange(&sTypedEnd, next);
 }
 
-// Whether a key types text, or helps to.
-static int IsTypingKey(int key)
+int HostKeyTypes(int key)
 {
     if (key == VK_LSHIFT || key == VK_RSHIFT || key == VK_BACK || key == VK_RETURN)
         return TRUE;
     return (MapVirtualKeyA(key, MAPVK_VK_TO_CHAR) & 0xFFFF) >= ' ';
-}
-
-uint16_t HostGetKeys(int useKeyboard)
-{
-    // Keys held since typing. They stay off until they are released, so that the Enter
-    // that finishes a name doesn't also open the start menu.
-    static char sIgnored[sizeof(sBindings) / sizeof(sBindings[0])][2];
-    uint16_t keys = 0;
-    size_t i;
-    int j;
-
-    sRunHeld = 0;
-    if (!sHasFocus)
-        return 0;
-
-    for (i = 0; i < sizeof(sBindings) / sizeof(sBindings[0]); i++)
-        for (j = 0; j < 2; j++)
-        {
-            int key = sBindings[i].keys[j];
-
-            if (key == 0 || !(GetAsyncKeyState(key) & 0x8000))
-                sIgnored[i][j] = FALSE;
-            else if (sTyping && IsTypingKey(key))
-                sIgnored[i][j] = TRUE;
-            else if (useKeyboard && !sIgnored[i][j])
-                keys |= sBindings[i].button;
-        }
-    // Alt+Enter toggles fullscreen and shouldn't also press Start.
-    if (GetAsyncKeyState(VK_MENU) & 0x8000)
-        keys &= ~KEY_START;
-    keys |= GetGamepadKeys();
-    sRunHeld = (keys & KEY_RUN) != 0;
-    keys &= ~KEY_RUN;
-
-    // A GBA's d-pad can't press opposite directions together, and the game
-    // misbehaves if they are.
-    if ((keys & (KEY_LEFT | KEY_RIGHT)) == (KEY_LEFT | KEY_RIGHT))
-        keys &= ~(KEY_LEFT | KEY_RIGHT);
-    if ((keys & (KEY_UP | KEY_DOWN)) == (KEY_UP | KEY_DOWN))
-        keys &= ~(KEY_UP | KEY_DOWN);
-    return keys;
 }
 
 // Holding or tapping Shift normally offers to turn on Sticky Keys or Filter Keys,
@@ -602,17 +475,10 @@ static void AllowShiftShortcuts(BOOL allow)
     sOff = !allow;
 }
 
-int HostMenuPressed(void)
-{
-    return InterlockedExchange(&sMenuPressed, 0);
-}
-
 void HostGetMouse(struct HostMouse *mouse)
 {
     LONG pos = sMousePos;
     LONG size = sClientSize;
-    LONG held = sMouseHeld;
-    LONG clicks = InterlockedExchange(&sMouseClicks, 0);
     int x, y, width, height;
 
     FindPictureArea(LOWORD(size), HIWORD(size), sFrameW, sFrameH, &x, &y, &width, &height);
@@ -622,10 +488,8 @@ void HostGetMouse(struct HostMouse *mouse)
         mouse->x = ((short)LOWORD(pos) - x) * sFrameW / width;
         mouse->y = ((short)HIWORD(pos) - y) * sFrameH / height;
     }
-    mouse->leftHeld = (held & MK_LBUTTON) != 0;
-    mouse->rightHeld = (held & MK_RBUTTON) != 0;
-    mouse->leftClicked = (clicks & MK_LBUTTON) != 0;
-    mouse->rightClicked = (clicks & MK_RBUTTON) != 0;
+    mouse->held = sMouseHeld;
+    mouse->clicked = InterlockedExchange(&sMouseClicks, 0);
     // Smooth wheels report fractions of a step. Keep them until they add up.
     mouse->wheel = sMouseWheel / WHEEL_DELTA;
     InterlockedExchangeAdd(&sMouseWheel, -mouse->wheel * WHEEL_DELTA);
@@ -901,6 +765,25 @@ static LONG WINAPI OnException(EXCEPTION_POINTERS *exception)
 
 // Window
 
+static LONG GetMouseButtons(WPARAM flags)
+{
+    return ((flags & MK_LBUTTON) ? 1 << PC_MOUSE_LEFT : 0)
+         | ((flags & MK_RBUTTON) ? 1 << PC_MOUSE_RIGHT : 0)
+         | ((flags & MK_MBUTTON) ? 1 << PC_MOUSE_MIDDLE : 0)
+         | ((flags & MK_XBUTTON1) ? 1 << PC_MOUSE_SIDE_1 : 0)
+         | ((flags & MK_XBUTTON2) ? 1 << PC_MOUSE_SIDE_2 : 0);
+}
+
+// Messages don't say which of the two Shift or Ctrl keys it was.
+static LONG GetExactKey(WPARAM key, LPARAM flags)
+{
+    if (key == VK_SHIFT)
+        return MapVirtualKeyA((flags >> 16) & 0xFF, MAPVK_VSC_TO_VK_EX);
+    if (key == VK_CONTROL)
+        return (flags & (1 << 24)) ? VK_RCONTROL : VK_LCONTROL;
+    return key;
+}
+
 static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -948,26 +831,25 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         return 0;
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+    case WM_XBUTTONDOWN:
         sMousePos = lParam;
-        sMouseHeld = wParam & (MK_LBUTTON | MK_RBUTTON);
-        InterlockedOr(&sMouseClicks, message == WM_LBUTTONDOWN ? MK_LBUTTON : MK_RBUTTON);
+        InterlockedOr(&sMouseClicks, GetMouseButtons(wParam) & ~sMouseHeld);
+        sMouseHeld = GetMouseButtons(wParam);
         SetCapture(window); // to notice the release outside the window too
-        return 0;
+        return message == WM_XBUTTONDOWN;
     case WM_LBUTTONUP:
     case WM_RBUTTONUP:
-        sMouseHeld = wParam & (MK_LBUTTON | MK_RBUTTON);
+    case WM_MBUTTONUP:
+    case WM_XBUTTONUP:
+        sMouseHeld = GetMouseButtons(wParam);
         if (sMouseHeld == 0)
             ReleaseCapture();
-        return 0;
-    case WM_MBUTTONDOWN:
-        sMenuPressed = TRUE;
-        return 0;
+        return message == WM_XBUTTONUP;
     case WM_MOUSEWHEEL:
         InterlockedExchangeAdd(&sMouseWheel, GET_WHEEL_DELTA_WPARAM(wParam));
         return 0;
     case WM_KEYDOWN:
-        if (wParam == VK_TAB)
-            sFastForward = TRUE;
         if (lParam & (1 << 30))
             return 0; // held down
         if (wParam == VK_F11)
@@ -978,17 +860,11 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             HostSetWideView(!sWideView);
         else if (wParam == VK_F8)
             HostSetSmallInterface(!sSmallInterface);
-        else if (wParam == 'M' && !sTyping)
-            sMuted = !sMuted;
-        else if (wParam == VK_ESCAPE)
-            sMenuPressed = TRUE;
+        else if (wParam < VK_F1 || wParam > VK_F24)
+            sPressedKey = GetExactKey(wParam, lParam);
         return 0;
     case WM_CHAR:
         QueueTypedChar(wParam, (lParam & (1 << 30)) != 0);
-        return 0;
-    case WM_KEYUP:
-        if (wParam == VK_TAB)
-            sFastForward = FALSE;
         return 0;
     case WM_SYSKEYDOWN:
         if (wParam == VK_RETURN && !(lParam & (1 << 30)))

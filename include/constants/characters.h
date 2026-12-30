@@ -193,6 +193,9 @@
 #define CHAR_DPAD_UPDOWN    0x0A
 #define CHAR_DPAD_LEFTRIGHT 0x0B
 #define CHAR_DPAD_NONE      0x0C
+#define CHAR_RUN_BUTTON     0x0D
+#define CHAR_SORT_BUTTON    0x0E
+#define CHAR_MORE_BUTTON    0x0F
 
 // CHAR_EXTRA_SYMBOL chars
 #define CHAR_UP_ARROW_2    0x00

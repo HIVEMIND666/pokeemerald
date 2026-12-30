@@ -10,11 +10,14 @@
 static int sKeepFrames;
 
 // Runs between frames, before the buttons are read.
-void PcTypingRunFrame(void)
+int PcTypingRunFrame(void)
 {
-    HostSetTyping(sKeepFrames != 0);
-    if (sKeepFrames != 0)
+    bool32 typing = (sKeepFrames != 0);
+
+    HostSetTyping(typing);
+    if (typing)
         sKeepFrames--;
+    return typing;
 }
 
 void PcKeepTyping(void)
@@ -22,11 +25,19 @@ void PcKeepTyping(void)
     sKeepFrames = KEEP_FRAMES;
 }
 
+int PcIsTyping(void)
+{
+    return sKeepFrames != 0;
+}
+
 int PcGetTypedChar(void)
 {
     int c = sKeepFrames != 0 ? HostGetTypedChar() : 0;
 
     if (c != 0)
+    {
         PcMouseRest();
+        PcUseKeyboardHints();
+    }
     return c;
 }

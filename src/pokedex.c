@@ -14,6 +14,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "pause_menu.h"
+#include "key_hints.h"
 #include "pokedex.h"
 #include "pokedex_area_screen.h"
 #include "pokedex_cry_screen.h"
@@ -1671,8 +1672,8 @@ static bool32 PokedexListFollowMouse(void)
     s32 item = -1;
     s32 x, y;
 
-    PcMouseAddButton(0, 112, 72, 16, START_BUTTON);
-    PcMouseAddButton(0, 136, 72, 16, SELECT_BUTTON);
+    PcMouseAddButton(0, 112, 72, 16, MORE_BUTTON);
+    PcMouseAddButton(0, 136, 72, 16, SORT_BUTTON);
     PcMouseAddButton(172, 0, 24, 12, DPAD_UP);
     PcMouseAddButton(172, DISPLAY_HEIGHT - 12, 24, 12, DPAD_DOWN);
 
@@ -1734,7 +1735,7 @@ static void Task_HandlePokedexInput(u8 taskId)
             PlaySE(SE_PIN);
             FreeWindowAndBgBuffers();
         }
-        else if (IsStartButtonPressed())
+        else if (JOY_NEW(MORE_BUTTON))
         {
             sPokedexView->menuY = 0;
             sPokedexView->menuIsOpen = TRUE;
@@ -1742,7 +1743,7 @@ static void Task_HandlePokedexInput(u8 taskId)
             gTasks[taskId].func = Task_HandlePokedexStartMenuInput;
             PlaySE(SE_SELECT);
         }
-        else if (JOY_NEW(SELECT_BUTTON))
+        else if (JOY_NEW(SORT_BUTTON))
         {
             PlaySE(SE_SELECT);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
@@ -1796,21 +1797,21 @@ static void Task_HandlePokedexStartMenuInput(u8 taskId)
             {
             case 0: //BACK TO LIST
             default:
-                gMain.newKeys |= START_BUTTON;  //Exit menu
+                gMain.newKeys |= B_BUTTON;  //Exit menu
                 break;
             case 1: //LIST TOP
                 sPokedexView->selectedPokemon = 0;
                 sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP;
                 ClearMonSprites();
                 CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
-                gMain.newKeys |= START_BUTTON;  //Exit menu
+                gMain.newKeys |= B_BUTTON;  //Exit menu
                 break;
             case 2: //LIST BOTTOM
                 sPokedexView->selectedPokemon = sPokedexView->pokemonListCount - 1;
                 sPokedexView->pokeBallRotation = sPokedexView->pokemonListCount * 16 + POKEBALL_ROTATION_BOTTOM;
                 ClearMonSprites();
                 CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
-                gMain.newKeys |= START_BUTTON;  //Exit menu
+                gMain.newKeys |= B_BUTTON;  //Exit menu
                 break;
             case 3: //CLOSE POKéDEX
                 BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
@@ -1820,8 +1821,8 @@ static void Task_HandlePokedexStartMenuInput(u8 taskId)
             }
         }
 
-        //Exit menu when Start or B is pressed
-        if (JOY_NEW(START_BUTTON | B_BUTTON))
+        //Exit menu when More or B is pressed
+        if (JOY_NEW(MORE_BUTTON | B_BUTTON))
         {
             sPokedexView->menuIsOpen = FALSE;
             gTasks[taskId].func = Task_HandlePokedexInput;
@@ -1943,7 +1944,7 @@ static void Task_HandleSearchResultsInput(u8 taskId)
             PlaySE(SE_PIN);
             FreeWindowAndBgBuffers();
         }
-        else if (IsStartButtonPressed())
+        else if (JOY_NEW(MORE_BUTTON))
         {
             sPokedexView->menuY = 0;
             sPokedexView->menuIsOpen = TRUE;
@@ -1951,7 +1952,7 @@ static void Task_HandleSearchResultsInput(u8 taskId)
             gTasks[taskId].func = Task_HandleSearchResultsStartMenuInput;
             PlaySE(SE_SELECT);
         }
-        else if (JOY_NEW(SELECT_BUTTON))
+        else if (JOY_NEW(SORT_BUTTON))
         {
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
             gTasks[taskId].tLoadScreenTaskId = LoadSearchMenu();
@@ -1999,21 +2000,21 @@ static void Task_HandleSearchResultsStartMenuInput(u8 taskId)
             {
             case 0: //BACK TO LIST
             default:
-                gMain.newKeys |= START_BUTTON;
+                gMain.newKeys |= B_BUTTON;
                 break;
             case 1: //LIST TOP
                 sPokedexView->selectedPokemon = 0;
                 sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP;
                 ClearMonSprites();
                 CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
-                gMain.newKeys |= START_BUTTON;
+                gMain.newKeys |= B_BUTTON;
                 break;
             case 2: //LIST BOTTOM
                 sPokedexView->selectedPokemon = sPokedexView->pokemonListCount - 1;
                 sPokedexView->pokeBallRotation = sPokedexView->pokemonListCount * 16 + POKEBALL_ROTATION_BOTTOM;
                 ClearMonSprites();
                 CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
-                gMain.newKeys |= START_BUTTON;
+                gMain.newKeys |= B_BUTTON;
                 break;
             case 3: //BACK TO POKéDEX
                 BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
@@ -2028,8 +2029,8 @@ static void Task_HandleSearchResultsStartMenuInput(u8 taskId)
             }
         }
 
-        //Exit menu when Start or B is pressed
-        if (JOY_NEW(START_BUTTON | B_BUTTON))
+        //Exit menu when More or B is pressed
+        if (JOY_NEW(MORE_BUTTON | B_BUTTON))
         {
             sPokedexView->menuIsOpen = FALSE;
             gTasks[taskId].func = Task_HandleSearchResultsInput;
@@ -2104,6 +2105,17 @@ static void Task_ClosePokedexFromSearchResultsStartMenu(u8 taskId)
     }
 }
 
+// Writes the keys for the search and the menu on their buttons.
+static void DrawKeyNames(void)
+{
+    u8 *tiles = (u8 *)OBJ_VRAM0 + GetSpriteTileStartByTag(TAG_DEX_INTERFACE) * TILE_SIZE_4BPP;
+
+    FillTilesRect(tiles, 4, 3, 68, 19, 7, 11);
+    DrawKeyNameOnTiles(tiles, 4, PC_ACTION_SORT, 3, 21, 69, 15);
+    FillTilesRect(tiles, 4, 3, 100, 19, 7, 11);
+    DrawKeyNameOnTiles(tiles, 4, PC_ACTION_MORE, 3, 21, 101, 15);
+}
+
 #undef tLoadScreenTaskId
 
 // For loading main pokedex page or Pokédex search results
@@ -2149,6 +2161,7 @@ static bool8 LoadPokedexListPage(u8 page)
         FreeAllSpritePalettes();
         gReservedSpritePaletteCount = 8;
         LoadCompressedSpriteSheet(&sInterfaceSpriteSheet[0]);
+        DrawKeyNames();
         LoadSpritePalettes(sInterfaceSpritePalette);
         CreateInterfaceSprites(page);
         gMain.state++;
@@ -3484,7 +3497,7 @@ static void Task_HandleInfoScreenInput(u8 taskId)
         return;
     }
     if ((JOY_NEW(DPAD_LEFT)
-     || (JOY_NEW(L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR))
+     || JOY_NEW(L_BUTTON))
      && sPokedexView->selectedScreen > 0)
     {
         sPokedexView->selectedScreen--;
@@ -3493,7 +3506,7 @@ static void Task_HandleInfoScreenInput(u8 taskId)
         return;
     }
     if ((JOY_NEW(DPAD_RIGHT)
-     || (JOY_NEW(R_BUTTON) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR))
+     || JOY_NEW(R_BUTTON))
      && sPokedexView->selectedScreen < CANCEL_SCREEN)
     {
         sPokedexView->selectedScreen++;
@@ -3731,7 +3744,7 @@ static void Task_HandleCryScreenInput(u8 taskId)
             return;
         }
         if (JOY_NEW(DPAD_LEFT)
-         || (JOY_NEW(L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR))
+         || JOY_NEW(L_BUTTON))
         {
             BeginNormalPaletteFade(PALETTES_ALL & ~(0x14), 0, 0, 0x10, RGB_BLACK);
             m4aMPlayContinue(&gMPlayInfo_BGM);
@@ -3741,7 +3754,7 @@ static void Task_HandleCryScreenInput(u8 taskId)
             return;
         }
         if (JOY_NEW(DPAD_RIGHT)
-         || (JOY_NEW(R_BUTTON) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR))
+         || JOY_NEW(R_BUTTON))
         {
             if (!sPokedexListItem->owned)
             {
@@ -3901,7 +3914,7 @@ static void Task_HandleSizeScreenInput(u8 taskId)
         PlaySE(SE_PC_OFF);
     }
     else if (JOY_NEW(DPAD_LEFT)
-     || (JOY_NEW(L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR))
+     || JOY_NEW(L_BUTTON))
     {
         BeginNormalPaletteFade(PALETTES_ALL & ~(0x14), 0, 0, 0x10, RGB_BLACK);
         sPokedexView->screenSwitchState = 2;

@@ -888,7 +888,7 @@ static void Task_HandlePyramidBagInput(u8 taskId)
     if (MenuHelpers_ShouldWaitForLinkRecv() == TRUE || gPaletteFade.active)
         return;
 
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(SORT_BUTTON))
     {
         if (gPyramidBagMenuState.location != PYRAMIDBAG_LOC_PARTY && !PauseMenu_IsOpen())
         {
@@ -1337,7 +1337,7 @@ static void Task_ItemSwapHandleInput(u8 taskId)
     s16 *data = gTasks[taskId].data;
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             PlaySE(SE_SELECT);
             ListMenuGetScrollAndRow(tListTaskId, &gPyramidBagMenuState.scrollPosition, &gPyramidBagMenuState.cursorPosition);

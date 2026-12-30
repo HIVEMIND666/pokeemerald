@@ -37,11 +37,16 @@
 #include "string_util.h"
 #include "task.h"
 #include "text.h"
+#include "text_window.h"
 #include "trainer_card.h"
 #include "window.h"
 #include "gba/m4a_internal.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+
+#define BUTTON_WIDTH      48
+#define BUTTON_HEIGHT     24
+#define BUTTON_TEXT_WIDTH 32
 
 // How long the normal start menu may take to open. Longer than a step.
 #define REQUEST_FRAMES 24
@@ -59,7 +64,6 @@ enum
 static bool8 sInGame; // past the title screen and introduction
 static bool8 sIsOpen;
 static bool8 sIsClosing;
-static bool8 sStartButtonUsed; // a screen checked for the Start Button in the last frame
 static u8 sRequestTimer;
 static u16 sIgnoredKeys;
 
@@ -87,7 +91,6 @@ static const u8 sTextColors[][3] =
 
 struct Options
 {
-    u8 buttonMode;
     u8 textSpeed;
     u8 windowFrameType;
     u8 sound;
@@ -97,7 +100,6 @@ struct Options
 
 static void GetOptions(struct Options *options)
 {
-    options->buttonMode = gSaveBlock2Ptr->optionsButtonMode;
     options->textSpeed = gSaveBlock2Ptr->optionsTextSpeed;
     options->windowFrameType = gSaveBlock2Ptr->optionsWindowFrameType;
     options->sound = gSaveBlock2Ptr->optionsSound;
@@ -107,7 +109,6 @@ static void GetOptions(struct Options *options)
 
 static void KeepOptions(const struct Options *options)
 {
-    gSaveBlock2Ptr->optionsButtonMode = options->buttonMode;
     gSaveBlock2Ptr->optionsTextSpeed = options->textSpeed;
     gSaveBlock2Ptr->optionsWindowFrameType = options->windowFrameType;
     gSaveBlock2Ptr->optionsBattleStyle = options->battleStyle;
@@ -127,12 +128,6 @@ bool32 PauseMenu_IsOpen(void)
 bool32 PauseMenu_IsStartMenuRequested(void)
 {
     return sRequestTimer != 0;
-}
-
-bool32 IsStartButtonPressed(void)
-{
-    sStartButtonUsed = TRUE;
-    return JOY_NEW(START_BUTTON) != 0;
 }
 
 u16 PauseMenu_FilterKeys(u16 keys)
@@ -346,7 +341,9 @@ static void RunPauseMenu(void)
     sIsOpen = TRUE;
     sIsClosing = FALSE;
     sCursorPos = 0;
-    PcSetNotice(NULL, 0, 0, 0); // it is in the frozen picture
+    // They are in the frozen picture.
+    PcSetNotice(PC_NOTICE_AUTOSAVE, NULL, 0, 0, 0);
+    PcSetNotice(PC_NOTICE_MENU_BUTTON, NULL, 0, 0, 0);
     m4aMPlayAllStop();
     ResetMapMusic();
     // The pages check these to find out if they are part of a battle.
@@ -368,31 +365,54 @@ static void RunPauseMenu(void)
     sIgnoredKeys = heldKeys;
 }
 
+// With the mouse alone, there is a button on the map that opens the start menu. Not
+// every mouse has a wheel to press, and touchpads don't. Returns whether it was clicked.
+static bool32 UpdateMenuButton(void)
+{
+    static const u8 sText_Gfx[] = INCGFX_U8("graphics/interface/menu_button.png", ".4bpp");
+    static u16 sPixels[BUTTON_WIDTH * BUTTON_HEIGHT];
+    static u8 sFrameType = 0xFF;
+    static bool8 sShown;
+    bool32 show = sInGame && !sIsOpen && PcGetSetting(PC_SETTING_CONTROLS) == PC_CONTROLS_MOUSE
+               && gMain.callback2 == CB2_Overworld && !ArePlayerFieldControlsLocked() && !gPaletteFade.active;
+
+    if (show && (!sShown || sFrameType != gSaveBlock2Ptr->optionsWindowFrameType))
+    {
+        u32 x, y;
+
+        sFrameType = gSaveBlock2Ptr->optionsWindowFrameType;
+        DrawWindowPixels(sPixels, BUTTON_WIDTH, BUTTON_HEIGHT);
+        for (y = 0; y < 16; y++)
+            for (x = 0; x < BUTTON_TEXT_WIDTH; x++)
+            {
+                u8 pixel = GetTilePixel(sText_Gfx, BUTTON_TEXT_WIDTH / 8, x, y);
+
+                if (pixel != 0)
+                    sPixels[(y + 4) * BUTTON_WIDTH + (BUTTON_WIDTH - BUTTON_TEXT_WIDTH) / 2 + x] = gStandardMenuPalette[pixel];
+            }
+    }
+    if (show || sShown)
+        PcSetNotice(PC_NOTICE_MENU_BUTTON, show ? sPixels : NULL, BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_HEIGHT);
+    sShown = show;
+    return show && PcMouseOnNotice(PC_NOTICE_MENU_BUTTON) && PcMouseClicked();
+}
+
 void PauseMenu_Update(void)
 {
-    bool32 menuKey = PcMenuKeyPressed();
-    bool32 startUsed = sStartButtonUsed;
+    bool32 open = JOY_NEW(START_BUTTON) != 0;
 
-    sStartButtonUsed = FALSE;
     if (gMain.callback2 == CB2_Overworld)
         sInGame = TRUE;
-    if (!sInGame)
+    if (UpdateMenuButton())
+        open = TRUE;
+    if (!sInGame || sIsOpen)
         return;
-
-    if (sIsOpen)
-    {
-        if (menuKey && gMain.callback2 == CB2_PauseMenu)
-            gMain.newKeys |= START_BUTTON;
-        return;
-    }
 
     if (gMain.callback2 == CB2_Overworld)
     {
         if (IsStartMenuActive())
         {
             sRequestTimer = 0;
-            if (menuKey)
-                gMain.newKeys |= START_BUTTON; // closes it
             return;
         }
         // The normal start menu opens as soon as the player finishes their step. If it
@@ -401,17 +421,17 @@ void PauseMenu_Update(void)
         {
             if (sRequestTimer == 0)
             {
-                if (menuKey || JOY_NEW(START_BUTTON))
+                if (open)
                     sRequestTimer = REQUEST_FRAMES;
                 return;
             }
             if (--sRequestTimer != 0)
                 return;
-            menuKey = TRUE;
+            open = TRUE;
         }
     }
     if (sRequestTimer != 0) // something else started first
-        menuKey = TRUE;
-    if (menuKey || (JOY_NEW(START_BUTTON) && !startUsed))
+        open = TRUE;
+    if (open)
         RunPauseMenu();
 }

@@ -1213,7 +1213,7 @@ static void ItemStorage_PrintMessage(const u8 *string)
 static void ItemStorage_ProcessInput(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(SORT_BUTTON))
     {
         // 'Select' starts input for swapping items if not on Cancel
         ListMenuGetScrollAndRow(tListTaskId, &gPlayerPCItemPageInfo.itemsAbove, &gPlayerPCItemPageInfo.cursorPos);
@@ -1288,7 +1288,7 @@ static void ItemStorage_ProcessItemSwapInput(u8 taskId)
     s32 id;
 
     data = gTasks[taskId].data;
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(SORT_BUTTON))
     {
         ListMenuGetScrollAndRow(tListTaskId, &gPlayerPCItemPageInfo.itemsAbove, &gPlayerPCItemPageInfo.cursorPos);
         ItemStorage_FinishItemSwap(taskId, FALSE);

@@ -1,10 +1,12 @@
 // Mouse control. Menus ask what the mouse points at and move their own cursors.
 // Each click does one of these:
 // - If it is on an item of an open menu, that menu selects the item and sees a
-//   press of the A Button in the same frame. Clicks beside the items do nothing.
+//   press of the A Button in the same frame. A click beside the items is also the
+//   A Button, for the item that is already selected.
 // - If no menu asked about the mouse this frame, the click is the A Button from
 //   the next frame on, which advances text, talks to people and so on.
-// A right click is the B Button in the same way, and the wheel is up and down.
+// The wheel is up and down. The other buttons do what the player chose: see
+// bindings.c.
 
 #include "global.h"
 #include "host.h"
@@ -21,6 +23,8 @@ struct MouseButton
     int buttons;
 };
 
+#define LEFT (1 << PC_MOUSE_LEFT)
+
 #define MAX_BUTTONS 8
 #define REPEAT_START 20
 #define REPEAT_CONTINUE 5
@@ -31,8 +35,8 @@ struct MouseButton
 static struct HostMouse sMouse;
 static int sX, sY; // on the GBA's screen
 static bool32 sInUse; // more recently than the buttons
-static bool32 sClicked, sRightClicked;
-static bool32 sClickUsed, sRightClickUsed;
+static bool32 sClicked;
+static bool32 sClickUsed;
 static bool32 sMenuOpen; // a menu asked about the mouse this frame
 static bool32 sWait;
 static int sWaitTimer;
@@ -55,14 +59,12 @@ static void FinishClicks(void)
     if (sWaitTimer != 0 && !sMenuOpen)
     {
         if (--sWaitTimer == 0)
-            sClicked = sRightClicked = FALSE;
+            sClicked = FALSE;
         return;
     }
     if (sClicked && !sClickUsed && !sMenuOpen)
         sHeldButtons |= A_BUTTON;
-    if (sRightClicked && !sRightClickUsed)
-        sHeldButtons |= B_BUTTON;
-    sClicked = sRightClicked = FALSE;
+    sClicked = FALSE;
     sWaitTimer = 0;
 }
 
@@ -77,9 +79,9 @@ static u16 PressMouseButtons(void)
 
         if (!PcMouseInBox(button->left, button->top, button->width, button->height))
             continue;
-        if (sMouse.leftClicked)
+        if (sMouse.clicked & LEFT)
             sRepeatTimer = REPEAT_START;
-        else if (!sMouse.leftHeld || sRepeatTimer == 0 || --sRepeatTimer != 0)
+        else if (!(sMouse.held & LEFT) || sRepeatTimer == 0 || --sRepeatTimer != 0)
             return 0;
         else
             sRepeatTimer = REPEAT_CONTINUE;
@@ -93,7 +95,7 @@ static u16 PressMouseButtons(void)
             return button->buttons;
         return 0;
     }
-    if (!sMouse.leftHeld)
+    if (!(sMouse.held & LEFT))
         sRepeatTimer = 0;
     return 0;
 }
@@ -101,22 +103,17 @@ static u16 PressMouseButtons(void)
 int PcMouseAllowsKeyboard(void)
 {
     // With mouse controls, the keyboard only works in the few places that the
-    // mouse can't handle, so that nobody gets stuck there.
+    // mouse can't handle, so that nobody gets stuck there. A few keys always work: see
+    // PcReadActions.
     return PcGetSetting(PC_SETTING_CONTROLS) != PC_CONTROLS_MOUSE
         || (!sMenuOpen && (gMain.callback2 != CB2_Overworld || ArePlayerFieldControlsLocked()));
 }
 
-// Runs between frames. Takes the buttons that are held, and adds the mouse's.
-u16 PcMouseRunFrame(u16 keys)
+u32 PcMouseReadActions(void)
 {
-    struct HostMouse old = sMouse;
-    u16 buttons;
-
-    FinishClicks();
-    // Out on the map, the wheel would turn the player around.
-    if (sMenuOpen || gMain.callback2 != CB2_Overworld)
-        sWheelPresses = min(max(sWheelPresses + sWheel, -8), 8);
-    sWait = sMenuOpen = sClickUsed = sRightClickUsed = FALSE;
+    int oldX = sMouse.x, oldY = sMouse.y;
+    u32 actions = 0;
+    int i;
 
     HostGetMouse(&sMouse);
     if (PcGetSetting(PC_SETTING_CONTROLS) == PC_CONTROLS_KEYBOARD)
@@ -124,21 +121,35 @@ u16 PcMouseRunFrame(u16 keys)
         memset(&sMouse, 0, sizeof(sMouse));
         sMouse.x = sMouse.y = -1;
     }
-    PpuFrameToScreen(sMouse.x, sMouse.y, &sX, &sY);
-    if (sMouse.x != old.x || sMouse.y != old.y || sMouse.leftClicked || sMouse.rightClicked)
+    if (sMouse.x != oldX || sMouse.y != oldY || sMouse.clicked)
         sInUse = TRUE;
-    if (sMouse.leftClicked)
+    for (i = PC_MOUSE_RIGHT; i < PC_MOUSE_BUTTON_COUNT; i++)
+        if (((sMouse.held | sMouse.clicked) & (1 << i)) && PcGetMouseAction(i) != PC_ACTION_NONE)
+            actions |= 1 << PcGetMouseAction(i);
+    return actions;
+}
+
+// Runs between frames, after PcMouseReadActions. Takes the buttons that are held on
+// other devices, and returns the mouse's.
+u16 PcMouseRunFrame(u16 keys)
+{
+    u16 buttons;
+
+    FinishClicks();
+    // Out on the map, the wheel would turn the player around.
+    if (sMenuOpen || gMain.callback2 != CB2_Overworld)
+        sWheelPresses = min(max(sWheelPresses + sWheel, -8), 8);
+    sWait = sMenuOpen = sClickUsed = FALSE;
+
+    PpuFrameToScreen(sMouse.x, sMouse.y, &sX, &sY);
+    if (sMouse.clicked & LEFT)
         sClicked = TRUE;
-    if (sMouse.rightClicked)
-        sRightClicked = TRUE;
     sWheel = sMouse.wheel;
 
     buttons = sHeldButtons | PressMouseButtons();
     sNumButtons = 0;
-    if (!sMouse.leftHeld)
+    if (!(sMouse.held & LEFT))
         sHeldButtons &= ~A_BUTTON;
-    if (!sMouse.rightHeld)
-        sHeldButtons &= ~B_BUTTON;
 
     // Each step of the wheel is a press and a release.
     if (sWheelPresses != 0 && sWheelReleased)
@@ -154,7 +165,7 @@ u16 PcMouseRunFrame(u16 keys)
     // Leave the cursor alone while something else moves it.
     if (keys != 0 || (buttons & DPAD_ANY))
         sInUse = FALSE;
-    return keys | buttons;
+    return buttons;
 }
 
 void PcMouseRest(void)
@@ -190,14 +201,16 @@ void PcMouseGetPos(int *x, int *y)
 int PcMouseSelect(int item, int current)
 {
     sMenuOpen = TRUE;
-    if (item < 0 || (!sClicked && !sInUse))
-        return FALSE;
     if (sClicked && !sClickUsed)
     {
         gMain.newKeys |= A_BUTTON;
         sClickUsed = TRUE;
     }
-    return item != current;
+    else if (!sInUse)
+    {
+        return FALSE;
+    }
+    return item >= 0 && item != current;
 }
 
 int PcMouseClicked(void)
@@ -208,22 +221,14 @@ int PcMouseClicked(void)
     return TRUE;
 }
 
-int PcMouseRightClicked(int ready)
+int PcMouseOnNotice(int layer)
 {
-    if (!sRightClicked)
-        return FALSE;
-    if (!ready)
-    {
-        sWait = TRUE;
-        return FALSE;
-    }
-    sRightClickUsed = TRUE;
-    return TRUE;
+    return PpuIsOnNotice(layer, sMouse.x, sMouse.y);
 }
 
 int PcMouseHeld(void)
 {
-    return sMouse.leftHeld;
+    return (sMouse.held & LEFT) != 0;
 }
 
 int PcMouseGetMapPos(int *x, int *y)

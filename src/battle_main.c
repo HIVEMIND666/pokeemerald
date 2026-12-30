@@ -228,7 +228,6 @@ u8 gBattlerStatusSummaryTaskId[MAX_BATTLERS_COUNT] = {0};
 u8 gBattlerInMenuId = 0;
 bool8 gDoingBattleAnim = FALSE;
 u32 gTransformedPersonalities[MAX_BATTLERS_COUNT] = {0};
-u8 gPlayerDpadHoldFrames = 0;
 struct BattleSpriteData *gBattleSpritesDataPtr = NULL;
 struct MonSpritesGfx *gMonSpritesGfxPtr = NULL;
 struct BattleHealthboxInfo *gBattleControllerOpponentHealthboxData = NULL; // Never read

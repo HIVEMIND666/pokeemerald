@@ -7,6 +7,7 @@
 #include "constants/songs.h"
 #include "string_util.h"
 #include "window.h"
+#include "key_hints.h"
 #include "text.h"
 #include "blit.h"
 #include "menu.h"
@@ -92,26 +93,17 @@ static const struct GlyphWidthFunc sGlyphWidthFuncs[] =
     { FONT_SMALL_NARROW, GetGlyphWidth_SmallNarrow }
 };
 
-struct
+#define DPAD_ICON_WIDTH 8
+
+static const u8 sDpadIconTiles[] =
 {
-    u16 tileOffset;
-    u8 width;
-    u8 height;
-} static const sKeypadIcons[] =
-{
-    [CHAR_A_BUTTON]       = { 0x00,  8, 12 },
-    [CHAR_B_BUTTON]       = { 0x01,  8, 12 },
-    [CHAR_L_BUTTON]       = { 0x02, 16, 12 },
-    [CHAR_R_BUTTON]       = { 0x04, 16, 12 },
-    [CHAR_START_BUTTON]   = { 0x06, 24, 12 },
-    [CHAR_SELECT_BUTTON]  = { 0x09, 24, 12 },
-    [CHAR_DPAD_UP]        = { 0x0C,  8, 12 },
-    [CHAR_DPAD_DOWN]      = { 0x0D,  8, 12 },
-    [CHAR_DPAD_LEFT]      = { 0x0E,  8, 12 },
-    [CHAR_DPAD_RIGHT]     = { 0x0F,  8, 12 },
-    [CHAR_DPAD_UPDOWN]    = { 0x20,  8, 12 },
-    [CHAR_DPAD_LEFTRIGHT] = { 0x21,  8, 12 },
-    [CHAR_DPAD_NONE]      = { 0x22,  8, 12 }
+    [CHAR_DPAD_UP - CHAR_DPAD_UP]        = 0x0C,
+    [CHAR_DPAD_DOWN - CHAR_DPAD_UP]      = 0x0D,
+    [CHAR_DPAD_LEFT - CHAR_DPAD_UP]      = 0x0E,
+    [CHAR_DPAD_RIGHT - CHAR_DPAD_UP]     = 0x0F,
+    [CHAR_DPAD_UPDOWN - CHAR_DPAD_UP]    = 0x20,
+    [CHAR_DPAD_LEFTRIGHT - CHAR_DPAD_UP] = 0x21,
+    [CHAR_DPAD_NONE - CHAR_DPAD_UP]      = 0x22
 };
 
 static const u8 sKeypadIconTiles[] = INCGFX_U8("graphics/fonts/keypad_icons.png", ".4bpp");
@@ -1590,35 +1582,56 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
     return 1;
 }
 
+// Which action's key an icon shows, or PC_ACTION_NONE for the pictures of the d-pad
+static u32 GetKeypadIconAction(u8 keypadIconId)
+{
+    static const u8 sActions[] =
+    {
+        [CHAR_A_BUTTON]      = PC_ACTION_CONFIRM,
+        [CHAR_B_BUTTON]      = PC_ACTION_CANCEL,
+        [CHAR_L_BUTTON]      = PC_ACTION_PAGE_LEFT,
+        [CHAR_R_BUTTON]      = PC_ACTION_PAGE_RIGHT,
+        [CHAR_START_BUTTON]  = PC_ACTION_MENU,
+        [CHAR_SELECT_BUTTON] = PC_ACTION_ITEM,
+    };
+
+    switch (keypadIconId)
+    {
+    case CHAR_RUN_BUTTON:
+        return PC_ACTION_RUN;
+    case CHAR_SORT_BUTTON:
+        return PC_ACTION_SORT;
+    case CHAR_MORE_BUTTON:
+        return PC_ACTION_MORE;
+    }
+    return keypadIconId < ARRAY_COUNT(sActions) ? sActions[keypadIconId] : PC_ACTION_NONE;
+}
+
 u8 DrawKeypadIcon(u8 windowId, u8 keypadIconId, u16 x, u16 y)
 {
+    u32 action = GetKeypadIconAction(keypadIconId);
+
+    if (action != PC_ACTION_NONE)
+        return DrawKeyCap(windowId, action, x, y);
     BlitBitmapRectToWindow(
         windowId,
-        sKeypadIconTiles + (sKeypadIcons[keypadIconId].tileOffset * 0x20),
+        sKeypadIconTiles + (sDpadIconTiles[keypadIconId - CHAR_DPAD_UP] * 0x20),
         0,
         0,
         0x80,
         0x80,
         x,
         y,
-        sKeypadIcons[keypadIconId].width,
-        sKeypadIcons[keypadIconId].height);
-    return sKeypadIcons[keypadIconId].width;
-}
-
-u8 GetKeypadIconTileOffset(u8 keypadIconId)
-{
-    return sKeypadIcons[keypadIconId].tileOffset;
+        DPAD_ICON_WIDTH,
+        KEY_CAP_HEIGHT);
+    return DPAD_ICON_WIDTH;
 }
 
 u8 GetKeypadIconWidth(u8 keypadIconId)
 {
-    return sKeypadIcons[keypadIconId].width;
-}
+    u32 action = GetKeypadIconAction(keypadIconId);
 
-u8 GetKeypadIconHeight(u8 keypadIconId)
-{
-    return sKeypadIcons[keypadIconId].height;
+    return action != PC_ACTION_NONE ? GetKeyCapWidth(action) : DPAD_ICON_WIDTH;
 }
 
 void SetDefaultFontsPointer(void)

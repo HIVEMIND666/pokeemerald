@@ -33,8 +33,8 @@ Roulette_Text_SpecialRateTable::
 	.string "Special rate table right now!$"
 
 Roulette_Text_ControlsInstruction::
-	.string "Place your wager with the + Control\n"
-	.string "Pad, then press the A Button.$"
+	.string "Place your wager with the {DPAD_NONE}\n"
+	.string "keys, then press {A_BUTTON}.$"
 
 Roulette_Text_ItsAHit::
 	.string "It's a hit!$"

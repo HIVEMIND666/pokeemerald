@@ -13,9 +13,9 @@ GBA's hardware rewritten for PC, so it doesn't use an emulator.
 - **More options in the game:** resolution, volume, controls, running, autosave and more.
 - **Mouse control** in most menus. You can also play with only the mouse: click a place
   to walk there.
-- **Running on its own key**, separate from the B Button.
+- **Consistent controls:** each key does the same thing on every screen.
 - **Fast text** by default.
-- **Keyboard and gamepad**, with keys you can change.
+- **Keyboard and gamepad**, with keys you can change in the game.
 - **GBA-compatible saves:** the save file has the same format as on a GBA.
 - **Autosave:** the game also saves by itself, beside your own save. CONTINUE loads the
   newest, and left and right on it switch to your own.
@@ -40,32 +40,41 @@ creates `pokeemerald.sav` (your save) and `pokeemerald.ini` (settings) beside it
 
 ## Controls
 
-| Action | Keyboard | Xbox-style gamepad |
-| --- | --- | --- |
-| Move | Arrow keys or WASD | D-pad or left stick |
-| A | X | A |
-| B | Z | B |
-| Run (needs the Running Shoes) | Shift | X |
-| Start | Enter | Menu |
-| Select | Backspace | View |
-| L / R | Q / E | LB / RB |
+Each key does one thing, on every screen:
+
+| Action | Keyboard | Xbox-style gamepad | What it does |
+| --- | --- | --- | --- |
+| Move | Arrow keys or WASD | D-pad or left stick | Moves you and the cursor |
+| Confirm | X or Enter | A | Talks, chooses, continues text (the GBA's A) |
+| Cancel | Z or Backspace | B | Goes back (the GBA's B) |
+| Menu | Esc | Menu | Opens the start menu anywhere, and pauses |
+| Run | Shift | X | Runs with the Running Shoes, and does Acro Bike tricks |
+| Use item | C | Y | Uses the registered item |
+| Sort | R | LT | Rearranges items and moves, searches the Pokédex |
+| More | F | View | Shows more of a screen, or jumps to OK |
+| Page left / right | Q / E | LB / RB | Changes the page, box or tab |
+| Fast-forward (hold) | Tab | RT | Speeds up the game |
+| Mute | M | | Turns the sound off and on |
+
+To change them, open OPTION, go to the CONTROLS page and choose CHANGE KEYS. The hints on
+the screen show the keys you chose. When you name something, letters type instead, Enter
+confirms and Backspace deletes.
+
+These keys are fixed:
 
 | Key | What it does |
 | --- | --- |
-| Tab (hold) | Fast-forward |
-| M | Mute |
 | F1 to F6 | Window size |
 | F7 | Wide map view on or off |
 | F8 | Small or large text and menus on the map |
 | F11 or Alt+Enter | Fullscreen |
-| Esc or middle click | Start menu, on any screen |
 
-With the mouse, left click chooses menu items, continues text and talks to the
-person you're facing. Right click goes back, or opens the start menu on the map. The
-wheel scrolls. To change the keys, edit `pokeemerald.ini`.
+Mouse buttons are consistent too: left click is Confirm, right click is Cancel, and the
+wheel moves through lists. Pressing the wheel is Menu, and the side buttons are Run and Use
+item. All but the left click and the wheel's turning can be changed.
 
-To play without the keyboard, open OPTION, go to the CONTROLS page and set PLAY WITH to
-MOUSE. Then:
+To play without the keyboard, set PLAY WITH to MOUSE on the CONTROLS page. A MENU button
+appears in the corner of the map, and you walk by clicking:
 
 | Mouse | What it does on the map |
 | --- | --- |
@@ -73,9 +82,7 @@ MOUSE. Then:
 | Click a person, sign, door or water | Walk there and use it |
 | Click twice | Run there |
 | Hold | Keep walking towards the pointer, which also pushes boulders |
-| Click yourself | The A Button, such as to pick up a hidden item in front of you |
-
-The Acro Bike's tricks still need the keyboard.
+| Click yourself | Confirm, such as to pick up a hidden item in front of you |
 
 ## Development
 

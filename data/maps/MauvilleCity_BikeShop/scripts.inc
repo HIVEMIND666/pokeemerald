@@ -266,9 +266,9 @@ MauvilleCity_BikeShop_Text_MachHandbookWhichPage:
 
 MauvilleCity_BikeShop_Text_HowToRideMachBike:
 	.string "A BIKE moves in the direction that\n"
-	.string "the + Control Pad is pressed.\p"
+	.string "the {DPAD_NONE} keys point to.\p"
 	.string "It will speed up once it gets rolling.\p"
-	.string "To stop, release the + Control Pad.\n"
+	.string "To stop, release the {DPAD_NONE} keys.\n"
 	.string "The BIKE will slow to a stop.\p"
 	.string "Want to read a different page?$"
 
@@ -277,7 +277,7 @@ MauvilleCity_BikeShop_Text_HowToTurnMachBike:
 	.string "stop very quickly.\p"
 	.string "It gets a little tricky to get around\n"
 	.string "a corner.\p"
-	.string "Release the + Control Pad a little\n"
+	.string "Release the {DPAD_NONE} keys a little\n"
 	.string "before the corner and slow down.\p"
 	.string "Want to read a different page?$"
 
@@ -295,24 +295,24 @@ MauvilleCity_BikeShop_Text_AcroHandbookWhichPage:
 	.string "Which page do you want to read?$"
 
 MauvilleCity_BikeShop_Text_Wheelies:
-	.string "Press the B Button while riding,\n"
+	.string "Press {RUN_BUTTON} while riding,\n"
 	.string "and the front wheel lifts up.\p"
 	.string "You can zip around with the front\n"
-	.string "wheel up using the + Control Pad.\p"
+	.string "wheel up using the {DPAD_NONE} keys.\p"
 	.string "This technique is called a wheelie.\p"
 	.string "Want to read a different page?$"
 
 MauvilleCity_BikeShop_Text_BunnyHops:
-	.string "Keeping the B Button pressed,\n"
+	.string "Keeping {RUN_BUTTON} pressed,\n"
 	.string "your BIKE can hop on the spot.\p"
 	.string "This technique is called a bunny hop.\p"
 	.string "You can ride while hopping, too.\p"
 	.string "Want to read a different page?$"
 
 MauvilleCity_BikeShop_Text_Jumps:
-	.string "Press the B Button and the + Control\n"
-	.string "Pad at the same time to jump.\p"
-	.string "Press the + Control Pad to the side\n"
+	.string "Press {RUN_BUTTON} and the {DPAD_NONE}\n"
+	.string "keys at the same time to jump.\p"
+	.string "Press the {DPAD_NONE} keys to the side\n"
 	.string "to jump sideways.\p"
 	.string "Press it backwards to make the BIKE\n"
 	.string "change directions while jumping.\p"

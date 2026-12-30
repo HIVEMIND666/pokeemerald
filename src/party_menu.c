@@ -1271,7 +1271,7 @@ void Task_HandleChooseMonInput(u8 taskId)
         case B_BUTTON: // Selected Cancel / pressed B
             HandleChooseMonCancel(taskId, slotPtr);
             break;
-        case START_BUTTON:
+        case MORE_BUTTON:
             if (sPartyMenuInternal->chooseHalf)
             {
                 PlaySE(SE_SELECT);
@@ -1512,8 +1512,8 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
         break;
     }
 
-    if (sPartyMenuInternal->chooseHalf && IsStartButtonPressed())
-        return START_BUTTON;
+    if (sPartyMenuInternal->chooseHalf && JOY_NEW(MORE_BUTTON))
+        return MORE_BUTTON;
 
     if (movementDir)
     {

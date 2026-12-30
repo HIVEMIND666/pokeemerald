@@ -67,38 +67,16 @@ void ResetAutosaveTimer(void)
     sMapNum = gSaveBlock1Ptr->location.mapNum;
 }
 
-static u8 GetPixel(const u8 *tiles, u32 widthInTiles, u32 x, u32 y)
-{
-    const u8 *tile = &tiles[((y / 8) * widthInTiles + x / 8) * TILE_SIZE_4BPP];
-
-    return (tile[(y % 8) * 4 + (x % 8) / 2] >> ((x % 2) * 4)) & 0xF;
-}
-
 static void DrawSignWindow(void)
 {
-    const struct TilesPal *frame = GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType);
     u32 x, y;
 
-    for (y = 0; y < SIGN_HEIGHT; y++)
-    {
-        for (x = 0; x < SIGN_WIDTH; x++)
-        {
-            // The frame's picture is 3x3 tiles, and the middle ones repeat.
-            u32 col = x < 8 ? 0 : x < SIGN_WIDTH - 8 ? 1 : 2;
-            u32 row = y < 8 ? 0 : y < SIGN_HEIGHT - 8 ? 1 : 2;
-            u8 pixel = GetPixel(frame->tiles, 3, col * 8 + x % 8, row * 8 + y % 8);
-            u16 color = pixel != 0 ? frame->pal[pixel] : PC_NOTICE_TRANSPARENT;
-
-            if (col == 1 && row == 1)
-                color = gStandardMenuPalette[TEXT_COLOR_WHITE];
-            sSign[y * SIGN_WIDTH + x] = color;
-        }
-    }
+    DrawWindowPixels(sSign, SIGN_WIDTH, SIGN_HEIGHT);
     for (y = 0; y < SIGN_HEIGHT - TEXT_Y - 8; y++)
     {
         for (x = 0; x < TEXT_WIDTH; x++)
         {
-            u8 pixel = GetPixel(sText_Gfx, TEXT_WIDTH / 8, x, y);
+            u8 pixel = GetTilePixel(sText_Gfx, TEXT_WIDTH / 8, x, y);
 
             if (pixel != 0)
                 sSign[(TEXT_Y + y) * SIGN_WIDTH + TEXT_X + x] = gStandardMenuPalette[pixel];
@@ -129,7 +107,7 @@ static void DrawSignBall(void)
 
             if (ballX >= 0 && ballX < BALL_SIZE && ballY >= 0 && ballY < BALL_SIZE)
             {
-                u8 pixel = GetPixel(sBall_Gfx, BALL_SIZE / 8, ballX, picture + ballY);
+                u8 pixel = GetTilePixel(sBall_Gfx, BALL_SIZE / 8, ballX, picture + ballY);
 
                 if (pixel != 0)
                     color = sBall_Pal[pixel];
@@ -157,7 +135,7 @@ static void UpdateSign(void)
     if (sSignTimer >= SIGN_END_TIME || gMain.callback2 != CB2_Overworld || ArePlayerFieldControlsLocked())
     {
         sSignShown = FALSE;
-        PcSetNotice(NULL, 0, 0, 0);
+        PcSetNotice(PC_NOTICE_AUTOSAVE, NULL, 0, 0, 0);
         return;
     }
     if (sSignTimer < SIGN_SLIDE_TIME)
@@ -165,7 +143,7 @@ static void UpdateSign(void)
     else
         rows = min((SIGN_END_TIME - sSignTimer) * SIGN_SLIDE_SPEED, SIGN_HEIGHT);
     DrawSignBall();
-    PcSetNotice(sSign, SIGN_WIDTH, SIGN_HEIGHT, rows);
+    PcSetNotice(PC_NOTICE_AUTOSAVE, sSign, SIGN_WIDTH, SIGN_HEIGHT, rows);
 }
 
 // Runs every frame, whatever the game is doing.

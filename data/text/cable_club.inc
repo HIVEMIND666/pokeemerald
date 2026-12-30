@@ -38,21 +38,21 @@ CableClub_Text_CantTradeEnigmaBerry:
 
 gText_PleaseWaitForLink::
 	.string "Please wait.\n"
-	.string "… … B Button: Cancel$"
+	.string "… … {B_BUTTON}: Cancel$"
 
 gText_ConfirmLinkWhenPlayersReady::
 	.string "When all players are ready…\n"
-	.string "A Button: Confirm\l"
-	.string "B Button: Cancel$"
+	.string "{A_BUTTON}: Confirm\l"
+	.string "{B_BUTTON}: Cancel$"
 
 gText_ConfirmStartLinkWithXPlayers::
 	.string "Start link with {STR_VAR_1} players.\n"
-	.string "A Button: Confirm\l"
-	.string "B Button: Cancel$"
+	.string "{A_BUTTON}: Confirm\l"
+	.string "{B_BUTTON}: Cancel$"
 
 gText_AwaitingLinkup::
 	.string "Awaiting linkup…\n"
-	.string "… … B Button: Cancel$"
+	.string "… … {B_BUTTON}: Cancel$"
 
 @ Unused
 CableClub_Text_OkayToSaveProgress::
@@ -254,7 +254,7 @@ MossdeepCity_GameCorner_1F_Text_DescribeWhichGame:
 MossdeepCity_GameCorner_1F_Text_PokemonJumpInfo:
 	.string "“POKéMON JUMP”\p"
 	.string "Make your POKéMON skip the VINE WHIP\n"
-	.string "rope with the A Button.\p"
+	.string "rope with {A_BUTTON}.\p"
 	.string "Only mini POKéMON around 28 inches\n"
 	.string "or less may participate.\p"
 	.string "POKéMON that only swim, burrow,\n"
@@ -269,7 +269,7 @@ MossdeepCity_GameCorner_1F_Text_DodrioBerryPickingInfo:
 	.string "Command DODRIO's three heads to\n"
 	.string "catch falling BERRIES.\p"
 	.string "Press right, up, or left on the\n"
-	.string "{PLUS} Control Pad to move the heads.\p"
+	.string "{DPAD_NONE} keys to move the heads.\p"
 	.string "To play this game, you must have\n"
 	.string "a DODRIO.$"
 

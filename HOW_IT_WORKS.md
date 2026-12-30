@@ -68,7 +68,7 @@ enough that the game can't tell the difference.
 | BIOS functions (decompression, square root, rotation) | Rewritten in C | `gba_bios.c` |
 | Flash chip that holds the save | A file | `game_devices.c` |
 | Battery-powered clock | The computer's clock | `game_devices.c` |
-| Buttons | Keyboard, mouse and gamepad | `host_win32.c`, `mouse.c`, `typing.c` |
+| Buttons | Keyboard, mouse and gamepad | `host_win32.c`, `bindings.c`, `mouse.c`, `typing.c` |
 | Link cable and wireless adapter | Always reports that nothing is connected | `game_devices.c` |
 
 ## Compiling GBA code for a PC
@@ -311,9 +311,14 @@ to stay there, which prevents gaps without an audible change in pitch.
 
 ## Input
 
-**Keyboard and gamepad:** before each frame, the port writes the held buttons to the
-register where the GBA's buttons would be. The game reads it as usual. Running isn't a GBA
-button in this port, so the game asks for it separately with `PcRunHeld()`.
+**Keyboard and gamepad:** before each frame, the port finds which actions the held keys
+stand for, using the player's choices in [`bindings.c`](platform/pc/bindings.c). It writes
+them to the register where the GBA's buttons would be, and the game reads it as usual.
+
+The GBA has only ten buttons, so games gave some of them several jobs: B went back, ran and
+did bike tricks, and Select did something else on every screen. The register has room to
+spare, so the port adds three buttons to it, for running, sorting and showing more. Each
+button now has one job.
 
 **Mouse:** the GBA had nothing like it, so this part is new. The port converts the
 pointer's position in the window to a position on the GBA's screen, taking moved menu boxes

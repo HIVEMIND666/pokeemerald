@@ -4,6 +4,7 @@
 #include "random.h"
 #include "sound.h"
 #include "main.h"
+#include "key_hints.h"
 #include "slot_machine.h"
 #include "string_util.h"
 #include "decompress.h"
@@ -1348,13 +1349,13 @@ static bool8 SlotTask_HandleBetInput(struct Task *task)
 {
     s16 i;
 
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(MORE_BUTTON))
     {
         OpenInfoBox(DIG_DISPLAY_INSERT_BET);
         sSlotMachine->state = SLOTTASK_WAIT_INFO_BOX;
     }
     // Try to bet the max amount
-    else if (JOY_NEW(R_BUTTON))
+    else if (JOY_NEW(DPAD_UP))
     {
         if (sSlotMachine->coins - (MAX_BET - sSlotMachine->bet) >= 0)
         {
@@ -2137,7 +2138,7 @@ static bool8 PayoutTask_GivePayout(struct Task *task)
         if (JOY_HELD(A_BUTTON))
             task->tTimer = 4;
     }
-    if (IsFanfareTaskInactive() && IsStartButtonPressed())
+    if (IsFanfareTaskInactive() && JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_PIN);
         sSlotMachine->coins += sSlotMachine->payout;
@@ -3943,7 +3944,7 @@ static void InfoBox_AddText(struct Task *task)
 
 static void InfoBox_WaitInput(struct Task *task)
 {
-    if (JOY_NEW(B_BUTTON | SELECT_BUTTON))
+    if (JOY_NEW(B_BUTTON | MORE_BUTTON))
     {
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         ClearWindowTilemap(WIN_INFO);
@@ -5062,6 +5063,11 @@ static void LoadMenuGfx(void)
 {
     sMenuGfx = Alloc(0x2200);
     LZDecompressWram(gSlotMachineMenu_Gfx, sMenuGfx);
+    // The names of the keys for the info and for quitting
+    FillTilesRect(sMenuGfx, 16, 32, 109, 32, 7, 1);
+    DrawKeyNameOnTiles(sMenuGfx, 16, PC_ACTION_MORE, 32, 64, 110, 3);
+    FillTilesRect(sMenuGfx, 16, 5, 109, 12, 7, 1);
+    DrawKeyNameOnTiles(sMenuGfx, 16, PC_ACTION_CANCEL, 4, 18, 110, 3);
     LoadBgTiles(2, sMenuGfx, 0x2200, 0);
     LoadPalette(gSlotMachineMenu_Pal, BG_PLTT_ID(0), 5 * PLTT_SIZE_4BPP);
     LoadPalette(sUnkPalette, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
