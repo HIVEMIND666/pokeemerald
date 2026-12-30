@@ -326,6 +326,10 @@ keeps a copy in memory and writes each change to `pokeemerald.sav` straight away
 layout is the same as on the chip, so the file also works in GBA emulators. If you close
 the window during a save, the program finishes the current write to the file first.
 
+**Autosave:** the game also saves by itself to a second file, `pokeemerald-autosave.sav`,
+and leaves your own save alone. CONTINUE loads whichever is newer.
+[The developer notes](platform/pc/README.md#autosave) have the details.
+
 **Clock:** berries, tides and daily events use your computer's local time.
 
 **Random numbers:** when you start a new game, the GBA version takes your trainer ID and

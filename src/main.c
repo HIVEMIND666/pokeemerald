@@ -14,6 +14,7 @@
 #include "dma3.h"
 #include "gba/flash_internal.h"
 #include "load_save.h"
+#include "autosave.h"
 #include "gpu_regs.h"
 #include "agb_flash.h"
 #include "sound.h"
@@ -145,6 +146,7 @@ void AgbMain(void)
         }
 
         PlayTimeCounter_Update();
+        UpdateAutosave();
         MapMusicMain();
         WaitForVBlank();
     }

@@ -346,6 +346,7 @@ static void RunPauseMenu(void)
     sIsOpen = TRUE;
     sIsClosing = FALSE;
     sCursorPos = 0;
+    PcSetNotice(NULL, 0, 0, 0); // it is in the frozen picture
     m4aMPlayAllStop();
     ResetMapMusic();
     // The pages check these to find out if they are part of a battle.

@@ -11,6 +11,8 @@
 
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
+// Draws the picture of PcSetNotice, once the lines are done.
+void PpuDrawNotice(uint32_t *frame);
 
 // Copies the finished frame, and shows the copy behind the interface if "show" is set.
 void PpuFreezePicture(const uint32_t *frame);

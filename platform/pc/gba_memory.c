@@ -210,6 +210,7 @@ void PcRunFrame(void)
     for (line = 0; line < SCREEN_H; line++)
         RunLine(line);
 
+    PpuDrawNotice(sFramebuffer);
     HostPresent(sFramebuffer, gPcFrameW, gPcFrameH);
     HostPace();
     HostGetFrameSize(&gPcFrameW, &gPcFrameH);

@@ -4,6 +4,8 @@
 #include "fieldmap.h"
 #include "save.h"
 #include "task.h"
+#include "autosave.h"
+#include "new_game.h"
 #include "decompress.h"
 #include "load_save.h"
 #include "overworld.h"
@@ -94,6 +96,10 @@ u16 gSaveAttemptStatus = 0;
 struct SaveSector gSaveDataBuffer = {0}; // Buffer used for reading/writing sectors
 static u8 sUnusedVar = 0;
 
+static bool8 sAutosaveLoaded = FALSE;
+static bool8 sHasOtherSave = FALSE; // the main menu can switch between the autosave and the save
+static bool8 sKeepOldAutosave = FALSE; // the autosave has progress that isn't in this game
+
 void ClearSaveData(void)
 {
     u16 i;
@@ -104,6 +110,7 @@ void ClearSaveData(void)
         EraseFlashSector(i);
         EraseFlashSector(i + SECTORS_COUNT / 2);
     }
+    PcDeleteAutosave();
 }
 
 void Save_ResetSaveCounters(void)
@@ -758,7 +765,124 @@ u8 HandleSavingData(u8 saveType)
         break;
     }
     gTrainerHillVBlankCounter = backupVar;
+    if (saveType != SAVE_LINK && saveType != SAVE_EREADER)
+        ResetAutosaveTimer();
     return 0;
+}
+
+// Saves to the autosave file, which is what the save file would be after a normal
+// save. The save file doesn't change.
+bool8 WriteAutosave(void)
+{
+    u16 lastWrittenSector = gLastWrittenSector;
+    u32 saveCounter = gSaveCounter;
+    u32 damagedSectors = gDamagedSaveSectors;
+    u32 *backupVar = gTrainerHillVBlankCounter;
+
+    if (gFlashMemoryPresent != TRUE)
+        return FALSE;
+
+    gTrainerHillVBlankCounter = NULL;
+    UpdateSaveAddresses();
+    SaveMapView();
+    CopyPartyAndObjectsToSave();
+    PcStartAutosave();
+    WriteSaveSectorOrSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
+    gLastWrittenSector = lastWrittenSector;
+    gSaveCounter = saveCounter;
+    gDamagedSaveSectors = damagedSectors;
+    gTrainerHillVBlankCounter = backupVar;
+
+    if (!PcFinishAutosave(sKeepOldAutosave))
+        return FALSE;
+    sKeepOldAutosave = FALSE;
+    return TRUE;
+}
+
+// For when a new game starts.
+void KeepAutosaveOfOtherGame(void)
+{
+    if (sAutosaveLoaded)
+        sKeepOldAutosave = TRUE;
+}
+
+bool8 IsAutosaveLoaded(void)
+{
+    return sAutosaveLoaded;
+}
+
+bool8 HasOtherSave(void)
+{
+    return sHasOtherSave;
+}
+
+// Loads the newest progress. That is the autosave, unless the player saved after it.
+// The save itself is loaded if preferSave is set and there is one.
+static u8 LoadSaveOrAutosave(bool8 preferSave)
+{
+    u8 status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
+    bool32 hasSave = (status == SAVE_STATUS_OK || status == SAVE_STATUS_ERROR);
+    u16 lastWrittenSector = gLastWrittenSector;
+    u32 saveCounter = gSaveCounter;
+    u8 trainerId[TRAINER_ID_LENGTH];
+    u8 autosaveStatus;
+
+    sAutosaveLoaded = FALSE;
+    sHasOtherSave = FALSE;
+    sKeepOldAutosave = FALSE;
+    gDifferentSaveFile = FALSE;
+
+    // An autosave also contains the save that was there when it was made. If that is
+    // still the current one, the autosave is newer.
+    PcUseAutosave(TRUE);
+    autosaveStatus = GetSaveValidStatus(gRamSaveSectorLocations);
+    if ((autosaveStatus == SAVE_STATUS_OK || autosaveStatus == SAVE_STATUS_ERROR)
+     && (!hasSave || (gSaveCounter == saveCounter + 1
+                   && PcAutosaveHasSameSectors(NUM_SECTORS_PER_SLOT * (saveCounter % NUM_SAVE_SLOTS), NUM_SECTORS_PER_SLOT))))
+    {
+        sHasOtherSave = hasSave;
+        if (hasSave && preferSave)
+        {
+            sKeepOldAutosave = TRUE;
+        }
+        else
+        {
+            CopyTrainerId(trainerId, gSaveBlock2Ptr->playerTrainerId);
+            CopySaveSlotData(FULL_SAVE_SLOT, gRamSaveSectorLocations);
+            // Warn before a save replaces the save of another game.
+            if (hasSave && memcmp(trainerId, gSaveBlock2Ptr->playerTrainerId, TRAINER_ID_LENGTH) != 0)
+                gDifferentSaveFile = TRUE;
+            sAutosaveLoaded = TRUE;
+            status = SAVE_STATUS_OK;
+        }
+    }
+    PcUseAutosave(FALSE);
+    gLastWrittenSector = lastWrittenSector;
+    gSaveCounter = saveCounter;
+    return status;
+}
+
+static void FinishLoadingSave(u8 status)
+{
+    CopyPartyAndObjectsFromSave();
+    // Saves from before fast text was the default get it once. After that the
+    // choice in the option menu stays.
+    if (!gSaveBlock2Ptr->pcTextSpeedSet)
+    {
+        gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
+        gSaveBlock2Ptr->pcTextSpeedSet = TRUE;
+    }
+    gSaveFileStatus = status;
+    gGameContinueCallback = NULL;
+}
+
+// Switches between the autosave and the save. For the main menu.
+void LoadOtherSave(void)
+{
+    if (!sHasOtherSave)
+        return;
+    UpdateSaveAddresses();
+    FinishLoadingSave(LoadSaveOrAutosave(sAutosaveLoaded));
 }
 
 u8 TrySavingData(u8 saveType)
@@ -882,17 +1006,8 @@ u8 LoadGameSave(u8 saveType)
     {
     case SAVE_NORMAL:
     default:
-        status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
-        CopyPartyAndObjectsFromSave();
-        // Saves from before fast text was the default get it once. After that the
-        // choice in the option menu stays.
-        if (!gSaveBlock2Ptr->pcTextSpeedSet)
-        {
-            gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
-            gSaveBlock2Ptr->pcTextSpeedSet = TRUE;
-        }
-        gSaveFileStatus = status;
-        gGameContinueCallback = NULL;
+        status = LoadSaveOrAutosave(FALSE);
+        FinishLoadingSave(status);
         break;
     case SAVE_HALL_OF_FAME:
         status = TryLoadSaveSector(SECTOR_ID_HOF_1, gDecompressionBuffer, SECTOR_DATA_SIZE);

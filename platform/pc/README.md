@@ -78,6 +78,25 @@ same menu and pauses the game:
   The menu key (Esc) opens the menu there.
 - It can't open before the player is in the game, such as on the title screen.
 
+## Autosave
+
+`src/autosave.c` decides when to autosave, and shows the sign. While the player stands
+still on the map with nothing going on, it saves if the last save was a minute ago and
+there was a battle or a change of map since, or if it was three minutes ago. It doesn't
+save where the start menu has no SAVE, such as the Safari Zone.
+
+- Autosaves go to `pokeemerald-autosave.sav` and never change `pokeemerald.sav`.
+- The file is a full save file, holding what `pokeemerald.sav` would after a normal save.
+  To restore it by hand, copy it over `pokeemerald.sav`.
+- It also contains the save it was made after. If that is still the current one, the
+  autosave is newer, and CONTINUE loads it. Left and right on CONTINUE switch to the
+  manual save. See `LoadSaveOrAutosave` in `src/save.c`.
+- If the player starts a new game or goes back to the manual save, the next autosave
+  first renames the old one to `pokeemerald-autosave-previous.sav`.
+- `Autosave=0` under `[Game]` in `pokeemerald.ini` turns it off (`PcSetAutosave`).
+- `PcSetNotice` draws a picture over the finished frame. The sign uses it, so it needs no
+  sprites or tiles from the map.
+
 ## Files
 
 | File | Purpose |
