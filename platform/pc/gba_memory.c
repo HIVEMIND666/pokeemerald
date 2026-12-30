@@ -169,6 +169,21 @@ int PcRunHeld(void)
     return sRunHeld;
 }
 
+int PcMenuKeyPressed(void)
+{
+    return HostMenuPressed();
+}
+
+void PcFreezePicture(void)
+{
+    PpuFreezePicture(sFramebuffer);
+}
+
+void PcShowFrozenPicture(int show)
+{
+    gPcShowFrozenPicture = show;
+}
+
 static int sVBlankPolls;
 static bool8 sInFrame;
 

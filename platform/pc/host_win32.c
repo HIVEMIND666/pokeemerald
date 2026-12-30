@@ -47,6 +47,7 @@ static volatile LONG sMousePos = MAKELONG(-1, -1); // in the window
 static volatile LONG sMouseHeld; // MK_LBUTTON and MK_RBUTTON
 static volatile LONG sMouseClicks;
 static volatile LONG sMouseWheel;
+static volatile LONG sMenuPressed;
 static DWORD sGameThreadId;
 
 // Video
@@ -525,6 +526,11 @@ static void AllowShiftShortcuts(BOOL allow)
     sOff = !allow;
 }
 
+int HostMenuPressed(void)
+{
+    return InterlockedExchange(&sMenuPressed, 0);
+}
+
 void HostGetMouse(struct HostMouse *mouse)
 {
     LONG pos = sMousePos;
@@ -869,6 +875,9 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
         if (sMouseHeld == 0)
             ReleaseCapture();
         return 0;
+    case WM_MBUTTONDOWN:
+        sMenuPressed = TRUE;
+        return 0;
     case WM_MOUSEWHEEL:
         InterlockedExchangeAdd(&sMouseWheel, GET_WHEEL_DELTA_WPARAM(wParam));
         return 0;
@@ -887,8 +896,8 @@ static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPA
             ToggleSmallInterface();
         else if (wParam == 'M')
             sMuted = !sMuted;
-        else if (wParam == VK_ESCAPE && !HasBorder())
-            ToggleFullscreen();
+        else if (wParam == VK_ESCAPE)
+            sMenuPressed = TRUE;
         return 0;
     case WM_KEYUP:
         if (wParam == VK_TAB)

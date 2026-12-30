@@ -52,6 +52,20 @@ void PcSetNotice(const unsigned short *pixels, int width, int height, int rows);
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
 
+// Whether the menu key was pressed since the last call. It isn't one of the GBA's
+// buttons, so it works on screens where the Start Button does something else.
+int PcMenuKeyPressed(void);
+
+// For the pause menu. PcSaveState copies all of the game's memory: its variables,
+// the GBA's memory and registers, and the state of the picture and sound.
+// PcRestoreState puts it all back. Call both between frames, from the main loop.
+void PcSaveState(void);
+void PcRestoreState(void);
+// Keeps a copy of the picture on the screen. While it is shown, it takes the place of
+// the backdrop, multiplied by the backdrop's color. PcRestoreState stops showing it.
+void PcFreezePicture(void);
+void PcShowFrozenPicture(int show);
+
 // Mouse control. Positions are in pixels on the GBA's screen, and the functions
 // that return int return TRUE or FALSE, except PcMouseWheel.
 

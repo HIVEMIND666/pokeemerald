@@ -2,6 +2,7 @@
 #include "naming_screen.h"
 #include "malloc.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "task.h"
 #include "sprite.h"
 #include "string_util.h"
@@ -1619,7 +1620,7 @@ static void Input_Enabled(struct Task *task)
         task->tKeyboardEvent = INPUT_B_BUTTON;
     else if (JOY_NEW(SELECT_BUTTON))
         task->tKeyboardEvent = INPUT_SELECT;
-    else if (JOY_NEW(START_BUTTON))
+    else if (IsStartButtonPressed())
         task->tKeyboardEvent = INPUT_START;
     else
         HandleDpadMovement(task);

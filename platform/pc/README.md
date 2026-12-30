@@ -60,6 +60,24 @@ the title bar, such as the monitor's own, gets a window without a border. The
 choice is kept in `pokeemerald.ini`, not in the save file, so saves still work on a
 GBA.
 
+## Start menu
+
+`ShowStartMenu` opens the start menu while the player can walk around. Everywhere
+else, such as in battles, cutscenes and other menus, `src/pause_menu.c` opens the
+same menu and pauses the game:
+
+- `PcSaveState` copies all of the game's memory, the menu and its pages then run as
+  usual, and `PcRestoreState` puts the memory back. Nothing in the game has to know
+  about it.
+- So only the options outlast a pause. **A new option that is kept in game memory
+  must be added to `struct Options` there**, or it is lost when it's changed during a
+  battle. Settings in `pokeemerald.ini` need nothing.
+- The bag and party can't change anything during a pause, and SAVE is gray. A page
+  can check `PauseMenu_IsOpen()`.
+- A screen that uses the Start Button must read it with `IsStartButtonPressed()`.
+  The menu key (Esc) opens the menu there.
+- It can't open before the player is in the game, such as on the title screen.
+
 ## Autosave
 
 `src/autosave.c` decides when to autosave, and shows the sign. While the player stands
@@ -120,8 +138,10 @@ item was clicked.
 
 X = A, Z = B, Enter = Start, Backspace = Select, Shift = run, arrows or
 WASD = D-pad, Q = L, E = R. Hold Tab to fast-forward, M mutes, F1-F6 set the
-window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen. Xbox-style gamepads work, with X to run.
-Mouse: left click selects, right click is B or opens the start menu, the wheel scrolls.
+window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen.
+Esc opens the start menu on every screen, and Enter does unless the screen uses Start. Xbox-style gamepads work, with X to run.
+Mouse: left click selects, right click is B or opens the start menu, the wheel scrolls, and the
+middle button is the same as Esc.
 `pokeemerald.ini`, created beside the exe, changes the keys.
 
 Running has its own key, `PcRunHeld()`, so B no longer runs. Text prints at the speed set in

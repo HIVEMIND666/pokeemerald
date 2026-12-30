@@ -29,6 +29,9 @@ uint16_t HostGetKeys(void);
 // Whether the key for running is held.
 int HostRunHeld(void);
 
+// Whether the menu key was pressed since the last call.
+int HostMenuPressed(void);
+
 struct HostMouse
 {
     int x, y; // in the frame, and may be outside it
