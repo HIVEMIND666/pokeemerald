@@ -1100,33 +1100,56 @@ static struct
 {
     const u16 *pixels;
     int width, height, rows;
-} sNotice;
+} sNotices[PC_NOTICE_COUNT];
 
-void PcSetNotice(const u16 *pixels, int width, int height, int rows)
+void PcSetNotice(int layer, const u16 *pixels, int width, int height, int rows)
 {
-    sNotice.pixels = pixels;
-    sNotice.width = width;
-    sNotice.height = height;
-    sNotice.rows = rows;
+    sNotices[layer].pixels = pixels;
+    sNotices[layer].width = width;
+    sNotices[layer].height = height;
+    sNotices[layer].rows = rows;
 }
 
-void PpuDrawNotice(u32 *frame)
+// They have the size of the text, and are in the corner of what the text is in.
+static int GetNoticePlace(int layer, int *left, int *top)
 {
-    // It has the size of the text, and is in the corner of what the text is in.
     int scale = sSmallInterface ? 1 : FRAME_SCALE;
     int right = sSmallInterface ? gPcFrameW : (gPcFrameW + MIN_FRAME_W) / 2;
-    int top = sSmallInterface ? 0 : (gPcFrameH - MIN_FRAME_H) / 2;
-    int left = right - sNotice.width * scale;
-    int x, y;
 
-    if (sNotice.pixels == NULL)
-        return;
-    for (y = 0; y < sNotice.rows * scale; y++)
+    *top = sSmallInterface ? 0 : (gPcFrameH - MIN_FRAME_H) / 2;
+    *left = right - sNotices[layer].width * scale;
+    return scale;
+}
+
+void PpuDrawNotices(u32 *frame)
+{
+    int layer, left, top, x, y;
+
+    for (layer = 0; layer < PC_NOTICE_COUNT; layer++)
     {
-        const u16 *row = &sNotice.pixels[(sNotice.height - sNotice.rows + y / scale) * sNotice.width];
+        const u16 *pixels = sNotices[layer].pixels;
+        int width = sNotices[layer].width;
+        int rows = sNotices[layer].rows;
+        int scale = GetNoticePlace(layer, &left, &top);
 
-        for (x = 0; x < sNotice.width * scale; x++)
-            if (!(row[x / scale] & PC_NOTICE_TRANSPARENT))
-                frame[(top + y) * gPcFrameW + left + x] = ToRgb888(row[x / scale]);
+        if (pixels == NULL)
+            continue;
+        for (y = 0; y < rows * scale; y++)
+        {
+            const u16 *row = &pixels[(sNotices[layer].height - rows + y / scale) * width];
+
+            for (x = 0; x < width * scale; x++)
+                if (!(row[x / scale] & PC_NOTICE_TRANSPARENT))
+                    frame[(top + y) * gPcFrameW + left + x] = ToRgb888(row[x / scale]);
+        }
     }
+}
+
+int PpuIsOnNotice(int layer, int frameX, int frameY)
+{
+    int left, top;
+    int scale = GetNoticePlace(layer, &left, &top);
+
+    return sNotices[layer].pixels != NULL && frameX >= left && frameX < left + sNotices[layer].width * scale
+        && frameY >= top && frameY < top + sNotices[layer].rows * scale;
 }

@@ -24,25 +24,35 @@ void HostGetFrameSize(int *width, int *height);
 void HostPresent(const uint32_t *pixels, int width, int height);
 // Blocks until the next frame is due.
 void HostPace(void);
-// Returns the held buttons as GBA KEYINPUT bits, 1 = held. The gamepad always
-// counts, and the keyboard only if asked.
-uint16_t HostGetKeys(int useKeyboard);
-// Whether the key for running is held.
-int HostRunHeld(void);
+// Whether a key is held, by its Windows code. bindings.c decides what it does.
+int HostKeyHeld(int key);
+// Whether a key types text, or helps to.
+int HostKeyTypes(int key);
+// Returns a key that was pressed since the last call, or 0. Leaves out keys that
+// belong to the window, such as F11.
+int HostGetPressedKey(void);
 
-// While typing is on, the keys that type text are not buttons.
+// The held buttons of the gamepad: A, B, X, Y, LB, RB, LT, RT, Back, Start, and
+// pushing in the sticks, from bit 0 on.
+#define PC_PAD_BUTTONS 0x0FFF
+#define PC_PAD_UP      0x1000
+#define PC_PAD_DOWN    0x2000
+#define PC_PAD_LEFT    0x4000
+#define PC_PAD_RIGHT   0x8000
+int HostGetGamepad(void);
+
+void HostSetFastForward(int on);
+void HostToggleMute(void);
+
+// Typed characters are only kept while typing is on.
 void HostSetTyping(int on);
 // Returns the next typed character: ASCII, '\b' or '\r'. 0 if there is none.
 int HostGetTypedChar(void);
 
-// Whether the menu key was pressed since the last call.
-int HostMenuPressed(void);
-
 struct HostMouse
 {
     int x, y; // in the frame, and may be outside it
-    int leftHeld, rightHeld;
-    int leftClicked, rightClicked; // since the last call
+    int held, clicked; // since the last call. A bit for each PC_MOUSE_ button
     int wheel; // steps since the last call, positive when away from the player
 };
 void HostGetMouse(struct HostMouse *mouse);
@@ -57,6 +67,9 @@ void HostSetSmallInterface(int on);
 // Read and write a number in the settings file.
 int HostReadSetting(const char *name, int fallback);
 void HostWriteSetting(const char *name, int value);
+// Read and write text in a section of it. The text is empty if there is no such line.
+void HostReadText(const char *section, const char *name, char *text, int size);
+void HostWriteText(const char *section, const char *name, const char *text);
 // The sizes, in pixels, of the monitor and of the picture area of the window.
 void HostGetMonitorSize(int *width, int *height);
 void HostGetWindowSize(int *width, int *height);

@@ -1226,7 +1226,7 @@ static void Task_BagMenu_HandleInput(u8 taskId)
             SwitchBagPocket(taskId, MENU_CURSOR_DELTA_RIGHT, FALSE);
             return;
         default:
-            if (JOY_NEW(SELECT_BUTTON))
+            if (JOY_NEW(SORT_BUTTON))
             {
                 if (CanSwapItems() == TRUE)
                 {
@@ -1453,7 +1453,7 @@ static void Task_HandleSwappingItemsInput(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             PlaySE(SE_SELECT);
             ListMenuGetScrollAndRow(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);

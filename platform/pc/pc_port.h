@@ -74,10 +74,18 @@ void PcDeleteAutosave(void);
 int PcGetAutosave(void);
 void PcSetAutosave(int on);
 
-// Shows a small picture in the top right corner, over everything else, until it is
-// called again with NULL. Shows only the lowest rows, so that it can slide in.
+// Shows small pictures in the top right corner, over everything else, until it is
+// called again with NULL. Shows only the lowest rows, so that they can slide in. Each
+// layer has one picture, and the later ones cover the earlier ones.
+enum
+{
+    PC_NOTICE_MENU_BUTTON,
+    PC_NOTICE_AUTOSAVE,
+    PC_NOTICE_COUNT
+};
+
 #define PC_NOTICE_TRANSPARENT 0x8000
-void PcSetNotice(const unsigned short *pixels, int width, int height, int rows);
+void PcSetNotice(int layer, const unsigned short *pixels, int width, int height, int rows);
 
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
@@ -88,9 +96,69 @@ int PcRunHeld(void);
 void PcKeepTyping(void);
 int PcGetTypedChar(void);
 
-// Whether the menu key was pressed since the last call. It isn't one of the GBA's
-// buttons, so it works on screens where the Start Button does something else.
-int PcMenuKeyPressed(void);
+// What the player can do with the keys, the mouse and the gamepad. Each action does the
+// same everywhere, and all but the last two are also bits in REG_KEYINPUT.
+enum
+{
+    PC_ACTION_UP,
+    PC_ACTION_DOWN,
+    PC_ACTION_LEFT,
+    PC_ACTION_RIGHT,
+    PC_ACTION_CONFIRM,      // A_BUTTON
+    PC_ACTION_CANCEL,       // B_BUTTON
+    PC_ACTION_MENU,         // START_BUTTON
+    PC_ACTION_RUN,          // RUN_BUTTON
+    PC_ACTION_ITEM,         // SELECT_BUTTON
+    PC_ACTION_SORT,         // SORT_BUTTON
+    PC_ACTION_MORE,         // MORE_BUTTON
+    PC_ACTION_PAGE_LEFT,    // L_BUTTON
+    PC_ACTION_PAGE_RIGHT,   // R_BUTTON
+    PC_ACTION_FAST_FORWARD,
+    PC_ACTION_MUTE,
+    PC_ACTION_COUNT,
+    PC_ACTION_NONE = PC_ACTION_COUNT
+};
+
+enum
+{
+    PC_DEVICE_KEYBOARD,
+    PC_DEVICE_GAMEPAD,
+    PC_DEVICE_MOUSE,
+    PC_DEVICE_COUNT
+};
+
+enum
+{
+    PC_MOUSE_LEFT, // always PC_ACTION_CONFIRM
+    PC_MOUSE_RIGHT,
+    PC_MOUSE_MIDDLE,
+    PC_MOUSE_SIDE_1,
+    PC_MOUSE_SIDE_2,
+    PC_MOUSE_BUTTON_COUNT
+};
+
+// The keys of an action: slots 0 and 1 on the keyboard, and only 0 on the gamepad. 0 is
+// no key. PcSetBinding takes the key from the action that had it, which gets the old
+// one in return. If an action would be left without a key that it needs, it changes
+// nothing and returns that action. Otherwise it returns PC_ACTION_NONE.
+int PcGetBinding(int device, int action, int slot);
+int PcSetBinding(int device, int action, int slot, int key);
+const char *PcGetKeyLabel(int device, int key);
+int PcGetMouseAction(int button);
+void PcSetMouseAction(int button, int action);
+void PcResetBindings(int device);
+
+// Waits for a new key. Until PcStopCapture, the keys and buttons do nothing else.
+// PcGetCapturedKey returns 0 if there is none yet.
+#define PC_KEY_DELETE   0x2E // not for actions
+#define PC_CAPTURE_STOP (-1)
+void PcStartCapture(int device);
+int PcGetCapturedKey(void);
+void PcStopCapture(void);
+
+// The name of the key or button for an action, on what the player used last. Letters,
+// digits and spaces only.
+const char *PcGetActionHint(int action);
 
 // For the pause menu. PcSaveState copies all of the game's memory: its variables,
 // the GBA's memory and registers, and the state of the picture and sound.
@@ -112,13 +180,12 @@ int PcMouseInWindow(int windowId, int *x, int *y);
 void PcMouseGetPos(int *x, int *y);
 // Call this each frame that a menu takes input, before it reads the buttons, with
 // the item that the mouse points at or -1. Returns TRUE if the menu's cursor should
-// move there. Also presses the A Button if the item was clicked.
+// move there. Also presses the A Button if there was a click that nothing has used.
 int PcMouseSelect(int item, int current);
 // Whether there was a click that nothing has used. This uses it.
 int PcMouseClicked(void);
-// Whether there was a right click, which then isn't also the B Button. If the game
-// isn't ready for it, it stays for later.
-int PcMouseRightClicked(int ready);
+// Whether the mouse points at a picture of PcSetNotice.
+int PcMouseOnNotice(int layer);
 // Whether the left button is held down.
 int PcMouseHeld(void);
 // Finds the place on the map under the mouse, in pixels from the corner of the GBA's

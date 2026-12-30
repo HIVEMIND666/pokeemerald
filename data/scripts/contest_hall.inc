@@ -1602,7 +1602,7 @@ LilycoveCity_ContestLobby_Text_PlayersMadeDifferentChoice:
 
 LilycoveCity_ContestLobby_Text_PleaseWaitBButtonCancel:
 	.string "Please wait.\n"
-	.string "… … B Button: Cancel$"
+	.string "… … {B_BUTTON}: Cancel$"
 
 @ Unused
 LilycoveCity_ContestLobby_Text_ParticipateAnotherTime2:

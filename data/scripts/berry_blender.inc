@@ -22,7 +22,7 @@ BerryBlender_Text_ExplainBerryBlending:
 	.string "Okay, a little explanation, then.\p"
 	.string "Oh, don't worry, it's quite simple.\p"
 	.string "When the BLENDER's arrow comes to\n"
-	.string "your marker, just press the A Button.\p"
+	.string "your marker, just press {A_BUTTON}.\p"
 	.string "That's all you have to do.\n"
 	.string "You'll see how easy it is when you try.$"
 
@@ -87,7 +87,7 @@ BerryBlender_Text_ExplainBerryBlending2:
 	.string "Let me explain it to you!\p"
 	.string "When the spinning BLENDER's arrow\n"
 	.string "reaches your marker, just press\l"
-	.string "the A Button.\p"
+	.string "{A_BUTTON}.\p"
 	.string "That's all it takes.\n"
 	.string "Pretty easy, don't you think?$"
 
@@ -136,7 +136,7 @@ BerryBlender_Text_ExplainBerryBlending3:
 	.string "Oh, dear!\p"
 	.string "Then, I'll explain it to you nicely.\p"
 	.string "When the BLENDER's arrow spins to\n"
-	.string "your marker, press the A Button.\p"
+	.string "your marker, press {A_BUTTON}.\p"
 	.string "That's all it takes.\n"
 	.string "Isn't it simple?$"
 
@@ -182,7 +182,7 @@ BerryBlender_Text_SaveGameBeforeBerryBlenderLink:
 
 BerryBlender_Text_SearchingForFriends:
 	.string "Searching for your friends…\n"
-	.string "… … B Button: Cancel$"
+	.string "… … {B_BUTTON}: Cancel$"
 
 BerryBlender_Text_Player1Arrived:
 	.string "{STR_VAR_1} arrived.$"

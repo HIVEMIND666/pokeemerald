@@ -1,4 +1,5 @@
 #include "global.h"
+#include "key_hints.h"
 #include "naming_screen.h"
 #include "malloc.h"
 #include "palette.h"
@@ -40,8 +41,8 @@ enum {
     INPUT_A_BUTTON,
     INPUT_B_BUTTON,
     INPUT_LR_BUTTON,
-    INPUT_SELECT,
-    INPUT_START,
+    INPUT_PAGE,
+    INPUT_OK,
 };
 
 #define KBROW_COUNT 4
@@ -1468,7 +1469,7 @@ static bool8 HandleKeyboardEvent(void)
     u8 input = GetInputEvent();
     u8 keyRole = GetKeyRoleAtCursorPos();
 
-    if (input == INPUT_SELECT)
+    if (input == INPUT_PAGE)
     {
         return SwapKeyboardPage();
     }
@@ -1477,7 +1478,7 @@ static bool8 HandleKeyboardEvent(void)
         DeleteTextCharacter();
         return FALSE;
     }
-    else if (input == INPUT_START)
+    else if (input == INPUT_OK)
     {
         MoveCursorToOKButton();
         return FALSE;
@@ -1746,10 +1747,10 @@ static void Input_Enabled(struct Task *task)
         task->tKeyboardEvent = INPUT_A_BUTTON;
     else if (JOY_NEW(B_BUTTON))
         task->tKeyboardEvent = INPUT_B_BUTTON;
-    else if (JOY_NEW(SELECT_BUTTON))
-        task->tKeyboardEvent = INPUT_SELECT;
-    else if (IsStartButtonPressed())
-        task->tKeyboardEvent = INPUT_START;
+    else if (JOY_NEW(L_BUTTON | R_BUTTON))
+        task->tKeyboardEvent = INPUT_PAGE;
+    else if (JOY_NEW(MORE_BUTTON))
+        task->tKeyboardEvent = INPUT_OK;
     else
         HandleDpadMovement(task);
 }
@@ -2025,6 +2026,15 @@ static void SaveInputText(void)
     }
 }
 
+// Writes the name of a key on the label of one of the big buttons.
+static void DrawButtonKeyName(u16 tag, u32 action, s32 left, s32 right, s32 y)
+{
+    u8 *tiles = (u8 *)OBJ_VRAM0 + GetSpriteTileStartByTag(tag) * TILE_SIZE_4BPP;
+
+    FillTilesRect(tiles, 5, left, y - 1, right - left, 7, 15);
+    DrawKeyNameOnTiles(tiles, 5, action, left, right, y, 1);
+}
+
 static void LoadGfx(void)
 {
     LZ77UnCompWram(gNamingScreenMenu_Gfx, sNamingScreen->tileBuffer);
@@ -2032,6 +2042,10 @@ static void LoadGfx(void)
     LoadBgTiles(2, sNamingScreen->tileBuffer, sizeof(sNamingScreen->tileBuffer), 0);
     LoadBgTiles(3, sNamingScreen->tileBuffer, sizeof(sNamingScreen->tileBuffer), 0);
     LoadSpriteSheets(sSpriteSheets);
+    PcKeepTyping(); // the names of the keys depend on it
+    DrawButtonKeyName(GFXTAG_PAGE_SWAP_FRAME, PC_ACTION_PAGE_RIGHT, 5, 28, 20);
+    DrawButtonKeyName(GFXTAG_BACK_BUTTON, PC_ACTION_CANCEL, 4, 36, 17);
+    DrawButtonKeyName(GFXTAG_OK_BUTTON, PC_ACTION_MORE, 7, 28, 15);
     LoadSpritePalettes(sSpritePalettes);
 }
 

@@ -728,7 +728,12 @@ extern unsigned char gPcIoRegs[];
 #define DPAD_DOWN       0x0080
 #define R_BUTTON        0x0100
 #define L_BUTTON        0x0200
-#define KEYS_MASK       0x03FF
+// These aren't on a GBA. They have the parts that its buttons played on the side, so
+// that each button does the same thing everywhere.
+#define SORT_BUTTON     0x0400 // rearranges and sorts things
+#define MORE_BUTTON     0x0800 // shows more of a screen, or jumps to another part of it
+#define RUN_BUTTON      0x1000 // runs, and does tricks on the Acro Bike
+#define KEYS_MASK       0x1FFF
 #define KEY_INTR_ENABLE 0x4000
 #define KEY_OR_INTR     0x0000
 #define KEY_AND_INTR    0x8000

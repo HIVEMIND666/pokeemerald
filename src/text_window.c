@@ -195,3 +195,35 @@ void LoadUserWindowBorderGfxOnBg(u8 bg, u16 destOffset, u8 palOffset)
     LoadBgTiles(bg, sWindowFrames[gSaveBlock2Ptr->optionsWindowFrameType].tiles, 0x120, destOffset);
     LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal, palOffset, PLTT_SIZE_4BPP);
 }
+
+// For pictures that aren't on the GBA's screen (PcSetNotice)
+
+u8 GetTilePixel(const u8 *tiles, u32 widthInTiles, u32 x, u32 y)
+{
+    const u8 *tile = &tiles[((y / 8) * widthInTiles + x / 8) * TILE_SIZE_4BPP];
+
+    return (tile[(y % 8) * 4 + (x % 8) / 2] >> ((x % 2) * 4)) & 0xF;
+}
+
+// Draws an empty window with the player's frame.
+void DrawWindowPixels(u16 *pixels, u32 width, u32 height)
+{
+    const struct TilesPal *frame = GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType);
+    u32 x, y;
+
+    for (y = 0; y < height; y++)
+    {
+        for (x = 0; x < width; x++)
+        {
+            // The frame's picture is 3x3 tiles, and the middle ones repeat.
+            u32 col = x < 8 ? 0 : x < width - 8 ? 1 : 2;
+            u32 row = y < 8 ? 0 : y < height - 8 ? 1 : 2;
+            u8 pixel = GetTilePixel(frame->tiles, 3, col * 8 + x % 8, row * 8 + y % 8);
+            u16 color = pixel != 0 ? frame->pal[pixel] : PC_NOTICE_TRANSPARENT;
+
+            if (col == 1 && row == 1)
+                color = gStandardMenuPalette[TEXT_COLOR_WHITE];
+            pixels[y * width + x] = color;
+        }
+    }
+}

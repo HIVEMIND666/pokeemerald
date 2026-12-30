@@ -32,10 +32,10 @@ BerryBlender_Text_BlendMasterExplainBerryBlending:
 	.string "Hmmm!\p"
 	.string "Ah, but it is a simple process!\p"
 	.string "When the BLENDER's arrow comes to\n"
-	.string "your marker, just press the A Button.\p"
+	.string "your marker, just press {A_BUTTON}.\p"
 	.string "That's all you have to do.\p"
 	.string "When you see how precisely I press\n"
-	.string "the A Button, you will understand.$"
+	.string "{A_BUTTON}, you will understand.$"
 
 BerryBlender_Text_BlendMasterLetsBerryBlender:
 	.string "Fine!\p"
@@ -73,7 +73,7 @@ BerryBlender_Text_MadeAmazingPokeblocksWithMaster:
 BerryBlender_Text_QualitiesOfBlendMaster:
 	.string "Eyes that track the arrow with\n"
 	.string "machinelike intensity…\p"
-	.string "A hand that taps the A Button\n"
+	.string "A hand that taps {A_BUTTON}\n"
 	.string "with clockwork-like precision…\p"
 	.string "Possessing these qualities makes\n"
 	.string "the BLEND MASTER truly great.$"

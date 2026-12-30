@@ -1006,7 +1006,7 @@ static void Task_HandlePokeblockMenuInput(u8 taskId)
 
     if (!gPaletteFade.active && MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             ListMenuGetScrollAndRow(tListTaskId, &sSavedPokeblockData.scrollOffset, &sSavedPokeblockData.selectedRow);
             if (sSavedPokeblockData.scrollOffset + sSavedPokeblockData.selectedRow != sPokeblockMenu->itemsNo - 1)
@@ -1060,7 +1060,7 @@ static void Task_HandlePokeblocksSwapInput(u8 taskId)
     if (MenuHelpers_ShouldWaitForLinkRecv() == TRUE)
         return;
 
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(SORT_BUTTON))
     {
         // Swap items
         PlaySE(SE_SELECT);

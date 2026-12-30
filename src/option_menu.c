@@ -1,6 +1,7 @@
 #include "global.h"
 #include "option_menu.h"
 #include "bg.h"
+#include "controls_menu.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
 #include "m4a.h"
@@ -44,7 +45,7 @@ enum
     OPTION_FRAME,
     OPTION_CONTROLS,
     OPTION_RUNNING,
-    OPTION_BUTTON_MODE,
+    OPTION_CHANGE_KEYS,
     OPTION_MUSIC_VOLUME,
     OPTION_SOUND_VOLUME,
     OPTION_SPEAKERS,
@@ -59,7 +60,8 @@ enum
 {
     STYLE_CHOICES, // shows every value side by side
     STYLE_LIST,    // shows only the current value
-    STYLE_BAR
+    STYLE_BAR,
+    STYLE_PAGE     // opens a page of its own
 };
 
 struct Option
@@ -68,12 +70,6 @@ struct Option
     u8 style;
     const u8 *name;
     const u8 *choices[3];
-};
-
-enum
-{
-    WIN_HEADER,
-    WIN_OPTIONS
 };
 
 #define ROW_TABS (-1)
@@ -132,8 +128,7 @@ static const struct Option sOptions[OPTION_COUNT] =
         {COMPOUND_STRING("KEYBOARD"), COMPOUND_STRING("KEYS & MOUSE"), COMPOUND_STRING("MOUSE")}},
     [OPTION_RUNNING] = {PAGE_CONTROLS, STYLE_CHOICES, COMPOUND_STRING("RUNNING"),
         {COMPOUND_STRING("HOLD KEY"), COMPOUND_STRING("ALWAYS")}},
-    [OPTION_BUTTON_MODE] = {PAGE_CONTROLS, STYLE_CHOICES, gText_ButtonMode,
-        {COMPOUND_STRING("NORMAL"), COMPOUND_STRING("LR"), COMPOUND_STRING("L=A")}},
+    [OPTION_CHANGE_KEYS] = {PAGE_CONTROLS, STYLE_PAGE, COMPOUND_STRING("CHANGE KEYS")},
     [OPTION_MUSIC_VOLUME] = {PAGE_SOUND, STYLE_BAR, COMPOUND_STRING("MUSIC")},
     [OPTION_SOUND_VOLUME] = {PAGE_SOUND, STYLE_BAR, COMPOUND_STRING("SOUND EFFECTS")},
     [OPTION_SPEAKERS] = {PAGE_SOUND, STYLE_CHOICES, COMPOUND_STRING("OUTPUT"),
@@ -150,12 +145,12 @@ static const u8 *const sControlsHelp[PC_CONTROLS_COUNT] =
 {
     [PC_CONTROLS_KEYBOARD] = COMPOUND_STRING("The mouse does nothing."),
     [PC_CONTROLS_KEYS_AND_MOUSE] = COMPOUND_STRING("Walk with the keys. The mouse\nworks in menus."),
-    [PC_CONTROLS_MOUSE] = COMPOUND_STRING("Click to walk, twice to run.\nHold to steer. Right click: menu."),
+    [PC_CONTROLS_MOUSE] = COMPOUND_STRING("Click to walk, twice to run.\nHold to steer."),
 };
 
 static const struct WindowTemplate sOptionMenuWinTemplates[] =
 {
-    [WIN_HEADER] = {
+    [WIN_OPTION_HEADER] = {
         .bg = 1,
         .tilemapLeft = 2,
         .tilemapTop = 1,
@@ -275,7 +270,7 @@ void CB2_InitOptionMenu(void)
         break;
     case 6:
         LoadValues();
-        PutWindowTilemap(WIN_HEADER);
+        PutWindowTilemap(WIN_OPTION_HEADER);
         DrawTabs();
         gMain.state++;
         break;
@@ -314,7 +309,6 @@ static void LoadValues(void)
     sMenu.values[OPTION_FRAME] = gSaveBlock2Ptr->optionsWindowFrameType;
     sMenu.values[OPTION_CONTROLS] = PcGetSetting(PC_SETTING_CONTROLS);
     sMenu.values[OPTION_RUNNING] = PcGetSetting(PC_SETTING_ALWAYS_RUN);
-    sMenu.values[OPTION_BUTTON_MODE] = gSaveBlock2Ptr->optionsButtonMode;
     sMenu.values[OPTION_MUSIC_VOLUME] = PcGetSetting(PC_SETTING_MUSIC_VOLUME);
     sMenu.values[OPTION_SOUND_VOLUME] = PcGetSetting(PC_SETTING_SOUND_VOLUME);
     sMenu.values[OPTION_SPEAKERS] = gSaveBlock2Ptr->optionsSound;
@@ -374,9 +368,6 @@ static void ApplyValue(u8 option)
     case OPTION_RUNNING:
         PcSetSetting(PC_SETTING_ALWAYS_RUN, value);
         break;
-    case OPTION_BUTTON_MODE:
-        gSaveBlock2Ptr->optionsButtonMode = value;
-        break;
     case OPTION_MUSIC_VOLUME:
         PcSetSetting(PC_SETTING_MUSIC_VOLUME, value);
         break;
@@ -397,14 +388,19 @@ static void ApplyValue(u8 option)
     }
 }
 
-static void PrintColored(u8 windowId, const u8 *text, s32 x, s32 y, bool32 selected)
+void OptionMenu_Print(u8 windowId, u8 fontId, const u8 *text, s32 x, s32 y, bool32 selected)
 {
     static const u8 sPlain[] = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}");
     static const u8 sSelected[] = _("{COLOR RED}{SHADOW LIGHT_RED}");
     u8 buffer[100];
 
     StringCopy(StringCopy(buffer, selected ? sSelected : sPlain), text);
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, buffer, x, y, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, fontId, buffer, x, y, TEXT_SKIP_DRAW, NULL);
+}
+
+static void PrintColored(u8 windowId, const u8 *text, s32 x, s32 y, bool32 selected)
+{
+    OptionMenu_Print(windowId, FONT_NORMAL, text, x, y, selected);
 }
 
 static s32 GetTabX(s32 page)
@@ -422,15 +418,15 @@ static void DrawTabs(void)
     static const u8 sRight[] = _("{RIGHT_ARROW}");
     s32 i;
 
-    FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
+    FillWindowPixelBuffer(WIN_OPTION_HEADER, PIXEL_FILL(1));
     for (i = 0; i < PAGE_COUNT; i++)
-        PrintColored(WIN_HEADER, sPageNames[i], GetTabX(i), 1, i == sMenu.page);
+        PrintColored(WIN_OPTION_HEADER, sPageNames[i], GetTabX(i), 1, i == sMenu.page);
     if (sMenu.row == ROW_TABS)
     {
-        PrintColored(WIN_HEADER, sLeft, 2, 1, TRUE);
-        PrintColored(WIN_HEADER, sRight, 198, 1, TRUE);
+        PrintColored(WIN_OPTION_HEADER, sLeft, 2, 1, TRUE);
+        PrintColored(WIN_OPTION_HEADER, sRight, 198, 1, TRUE);
     }
-    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
+    CopyWindowToVram(WIN_OPTION_HEADER, COPYWIN_FULL);
 }
 
 static s32 GetChoiceX(u8 option, s32 choice)
@@ -527,9 +523,9 @@ static void DrawPage(void)
     CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
 }
 
-static void HighlightRow(void)
+void OptionMenu_HighlightRow(s32 row)
 {
-    if (sMenu.row == ROW_TABS)
+    if (row == ROW_TABS)
     {
         // The whole list is dark.
         SetGpuReg(REG_OFFSET_WIN0H, 0);
@@ -537,7 +533,12 @@ static void HighlightRow(void)
         return;
     }
     SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, DISPLAY_WIDTH - 16));
-    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(sMenu.row * ROW_HEIGHT + 40, sMenu.row * ROW_HEIGHT + 40 + ROW_HEIGHT));
+    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(row * ROW_HEIGHT + 40, row * ROW_HEIGHT + 40 + ROW_HEIGHT));
+}
+
+static void HighlightRow(void)
+{
+    OptionMenu_HighlightRow(sMenu.row);
 }
 
 static void MoveToRow(s32 row)
@@ -626,7 +627,7 @@ static void FollowMouse(void)
     s32 row = ROW_TABS - 1;
     s32 x, y, i;
 
-    if (PcMouseInWindow(WIN_HEADER, &x, &y))
+    if (PcMouseInWindow(WIN_OPTION_HEADER, &x, &y))
     {
         for (i = 0; i < PAGE_COUNT - 1 && x >= GetTabX(i + 1) - 6; i++)
             ;
@@ -637,7 +638,7 @@ static void FollowMouse(void)
     {
         row = y / ROW_HEIGHT;
         // Clicking a value chooses it. Clicking its name only moves the highlight.
-        if (sMenu.rows[row] != OPTION_CANCEL && PcMouseClicked() && x >= VALUES_LEFT - 4)
+        if (sMenu.rows[row] != OPTION_CANCEL && sOptions[sMenu.rows[row]].style != STYLE_PAGE && PcMouseClicked() && x >= VALUES_LEFT - 4)
             ClickValue(row, x);
     }
     if (PcMouseSelect(row < 0 ? -1 : row, sMenu.row))
@@ -649,6 +650,14 @@ static void CloseMenu(u8 taskId)
     PcSetSetting(PC_SETTING_CONTROLS, sMenu.values[OPTION_CONTROLS]);
     BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
     gTasks[taskId].func = Task_OptionMenuFadeOut;
+}
+
+static void ReturnFromControlsMenu(u8 taskId)
+{
+    DrawTabs();
+    DrawPage();
+    HighlightRow();
+    gTasks[taskId].func = Task_OptionMenuProcessInput;
 }
 
 static void Task_OptionMenuProcessInput(u8 taskId)
@@ -666,6 +675,11 @@ static void Task_OptionMenuProcessInput(u8 taskId)
     {
         CloseMenu(taskId);
     }
+    else if (JOY_NEW(A_BUTTON) && sMenu.row != ROW_TABS && sOptions[sMenu.rows[sMenu.row]].style == STYLE_PAGE)
+    {
+        PlaySE(SE_SELECT);
+        OpenControlsMenu(taskId, ReturnFromControlsMenu);
+    }
     else if (JOY_NEW(DPAD_UP))
     {
         MoveToRow(sMenu.row == ROW_TABS ? sMenu.numRows - 1 : sMenu.row - 1);
@@ -680,7 +694,7 @@ static void Task_OptionMenuProcessInput(u8 taskId)
 
         if (sMenu.row == ROW_TABS)
             ChangePage(sMenu.page + step);
-        else if (sMenu.rows[sMenu.row] != OPTION_CANCEL)
+        else if (sMenu.rows[sMenu.row] != OPTION_CANCEL && sOptions[sMenu.rows[sMenu.row]].style != STYLE_PAGE)
             StepValue(sMenu.row, step);
     }
 }

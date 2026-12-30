@@ -7,6 +7,7 @@
 #include "dewford_trend.h"
 #include "dynamic_placeholder_text_util.h"
 #include "easy_chat.h"
+#include "key_hints.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_message_box.h"
@@ -367,8 +368,8 @@ enum {
     INPUT_LEFT,
     INPUT_UP,
     INPUT_DOWN,
-    INPUT_START,
-    INPUT_SELECT,
+    INPUT_PAGE_UP,
+    INPUT_PAGE_DOWN,
 };
 
 // Types of animations for the lower window (keyboard/word select), given to InitLowerWindowAnim
@@ -1756,7 +1757,7 @@ static u16 HandleEasyChatInput_Phrase(void)
         {
             return StartConfirmExitPrompt();
         }
-        else if (IsStartButtonPressed())
+        else if (JOY_NEW(MORE_BUTTON))
         {
             return TryConfirmWords();
         }
@@ -1839,7 +1840,7 @@ static u16 HandleEasyChatInput_MainScreenButtons(void)
         {
             return StartConfirmExitPrompt();
         }
-        else if (IsStartButtonPressed())
+        else if (JOY_NEW(MORE_BUTTON))
         {
             return TryConfirmWords();
         }
@@ -1912,7 +1913,7 @@ static u16 HandleEasyChatInput_Keyboard(void)
         }
     }
 
-    if (JOY_NEW(SELECT_BUTTON))
+    if (JOY_NEW(SORT_BUTTON))
         return StartSwitchKeyboardMode();
 
     if (JOY_REPEAT(DPAD_UP))
@@ -1942,11 +1943,11 @@ static u16 HandleEasyChatInput_WordSelect(void)
     if (JOY_NEW(A_BUTTON))
         return SelectNewWord();
 
-    if (IsStartButtonPressed())
-        return MoveWordSelectCursor(INPUT_START);
+    if (JOY_NEW(L_BUTTON))
+        return MoveWordSelectCursor(INPUT_PAGE_UP);
 
-    if (JOY_NEW(SELECT_BUTTON))
-        return MoveWordSelectCursor(INPUT_SELECT);
+    if (JOY_NEW(R_BUTTON))
+        return MoveWordSelectCursor(INPUT_PAGE_DOWN);
 
     if (JOY_REPEAT(DPAD_UP))
         return MoveWordSelectCursor(INPUT_UP);
@@ -2575,7 +2576,7 @@ static u16 MoveWordSelectCursor(u32 input)
             sEasyChatScreen->wordSelectColumn = 0;
         }
         return ECFUNC_UPDATE_WORD_SELECT_CURSOR;
-    case INPUT_START:
+    case INPUT_PAGE_UP:
         // Page scroll up
         if (sEasyChatScreen->wordSelectScrollOffset)
         {
@@ -2587,7 +2588,7 @@ static u16 MoveWordSelectCursor(u32 input)
             return ECFUNC_WORD_SELECT_PAGE_UP;
         }
         break;
-    case INPUT_SELECT:
+    case INPUT_PAGE_DOWN:
         // Page scroll down
         if (sEasyChatScreen->wordSelectScrollOffset <= sEasyChatScreen->wordSelectLastRow - NUM_WORD_SELECT_ROWS)
         {
@@ -4623,12 +4624,21 @@ static void SetWindowDimensions(u8 left, u8 top, u8 width, u8 height)
 
 static void LoadEasyChatGfx(void)
 {
+    u8 *tiles;
     u32 i;
 
     LoadSpriteSheets(sSpriteSheets);
+    tiles = (u8 *)OBJ_VRAM0 + GetSpriteTileStartByTag(GFXTAG_START_SELECT_BUTTONS) * TILE_SIZE_4BPP;
+    FillTilesRect(tiles, 8, 2, 1, 19, 5, 9);
+    DrawKeyNameOnTiles(tiles, 8, PC_ACTION_PAGE_LEFT, 2, 20, 1, 15);
+    FillTilesRect(tiles, 8, 34, 1, 20, 5, 9);
+    DrawKeyNameOnTiles(tiles, 8, PC_ACTION_PAGE_RIGHT, 34, 54, 1, 15);
     LoadSpritePalettes(sSpritePalettes);
     for (i = 0; i < ARRAY_COUNT(sCompressedSpriteSheets); i++)
         LoadCompressedSpriteSheet(&sCompressedSpriteSheets[i]);
+    tiles = (u8 *)OBJ_VRAM0 + GetSpriteTileStartByTag(GFXTAG_BUTTON_WINDOW) * TILE_SIZE_4BPP;
+    DrawKeyNameOnTiles(tiles, 8, PC_ACTION_SORT, 24, 45, 9, 15);
+    DrawKeyNameOnTiles(tiles, 8, PC_ACTION_CANCEL, 24, 45, 41, 15);
 }
 
 #define sDelayTimer    data[0]
@@ -4974,7 +4984,7 @@ static void SetScrollIndicatorXPos(bool32 inWordSelect)
     }
 }
 
-// The Start/Select buttons are used as page scroll indicators
+// The page keys are also used as page scroll indicators
 static void CreateStartSelectButtonSprites(void)
 {
     u8 spriteId = CreateSprite(&sSpriteTemplate_StartSelectButton, 220, 84, 1);

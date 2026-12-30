@@ -162,18 +162,6 @@ static void RunLine(int line)
         RaiseInterrupt(INTR_INDEX_HBLANK, INTR_FLAG_HBLANK);
 }
 
-static bool32 sRunHeld;
-
-int PcRunHeld(void)
-{
-    return sRunHeld;
-}
-
-int PcMenuKeyPressed(void)
-{
-    return HostMenuPressed();
-}
-
 void PcFreezePicture(void)
 {
     PpuFreezePicture(sFramebuffer);
@@ -193,6 +181,16 @@ void PcPollVBlank(void)
         PcRunFrame();
 }
 
+static void ReadButtons(void)
+{
+    bool32 typing = PcTypingRunFrame();
+    u32 actions = PcReadActions(PcMouseAllowsKeyboard(), typing);
+    u32 mouseActions = PcMouseReadActions();
+    u16 buttons = PcDoActions(actions | mouseActions);
+
+    REG_KEYINPUT = KEYS_MASK & ~(buttons | PcMouseRunFrame(actions != 0 ? buttons : 0));
+}
+
 void PcRunFrame(void)
 {
     int line;
@@ -210,15 +208,13 @@ void PcRunFrame(void)
     for (line = 0; line < SCREEN_H; line++)
         RunLine(line);
 
-    PpuDrawNotice(sFramebuffer);
+    PpuDrawNotices(sFramebuffer);
     HostPresent(sFramebuffer, gPcFrameW, gPcFrameH);
     HostPace();
     HostGetFrameSize(&gPcFrameW, &gPcFrameH);
     gPcViewExtraX = (gPcFrameW - SCREEN_W) / 2;
     gPcViewExtraY = (gPcFrameH - SCREEN_H) / 2;
-    PcTypingRunFrame();
-    REG_KEYINPUT = KEYS_MASK & ~PcMouseRunFrame(HostGetKeys(PcMouseAllowsKeyboard()));
-    sRunHeld = HostRunHeld();
+    ReadButtons();
 
     // Timer 1 seeds the random number generator and the trainer ID.
     if (REG_TM1CNT_H & TIMER_ENABLE)

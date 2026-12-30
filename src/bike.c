@@ -290,9 +290,9 @@ static u8 AcroBikeHandleInputNormal(u8 *newDirection, u16 newKeys, u16 heldKeys)
     gPlayerAvatar.bikeFrameCounter = 0;
     if (*newDirection == DIR_NONE)
     {
-        if (newKeys & B_BUTTON)
+        if (newKeys & RUN_BUTTON)
         {
-            //We're standing still with the B button held.
+            //We're standing still with the run button held.
             //Do a wheelie.
             *newDirection = direction;
             gPlayerAvatar.runningState = NOT_MOVING;
@@ -306,7 +306,7 @@ static u8 AcroBikeHandleInputNormal(u8 *newDirection, u16 newKeys, u16 heldKeys)
             return ACRO_TRANS_FACE_DIRECTION;
         }
     }
-    if (*newDirection == direction && (heldKeys & B_BUTTON) && gPlayerAvatar.bikeSpeed == PLAYER_SPEED_STANDING)
+    if (*newDirection == direction && (heldKeys & RUN_BUTTON) && gPlayerAvatar.bikeSpeed == PLAYER_SPEED_STANDING)
     {
         gPlayerAvatar.bikeSpeed++;
         gPlayerAvatar.acroBikeState = ACRO_STATE_WHEELIE_MOVING;
@@ -371,13 +371,13 @@ static u8 AcroBikeHandleInputWheelieStanding(u8 *newDirection, u16 newKeys, u16 
     playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
     gPlayerAvatar.runningState = NOT_MOVING;
 
-    if (heldKeys & B_BUTTON)
+    if (heldKeys & RUN_BUTTON)
     {
         gPlayerAvatar.bikeFrameCounter++;
     }
     else
     {
-        // B button was released.
+        // run button was released.
         gPlayerAvatar.bikeFrameCounter = 0;
         if (!MetatileBehavior_IsBumpySlope(playerObjEvent->currentMetatileBehavior))
         {
@@ -418,13 +418,13 @@ static u8 AcroBikeHandleInputBunnyHop(u8 *newDirection, u16 newKeys, u16 heldKey
 
     direction = GetPlayerMovementDirection();
     playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
-    if (!(heldKeys & B_BUTTON))
+    if (!(heldKeys & RUN_BUTTON))
     {
-        // B button was released
+        // run button was released
         Bike_SetBikeStill();
         if (MetatileBehavior_IsBumpySlope(playerObjEvent->currentMetatileBehavior))
         {
-            // even though B was released, dont undo the wheelie on the bumpy slope.
+            // even though it was released, dont undo the wheelie on the bumpy slope.
             gPlayerAvatar.acroBikeState = ACRO_STATE_WHEELIE_STANDING;
             return CheckMovementInputAcroBike(newDirection, newKeys, heldKeys);
         }
@@ -438,7 +438,7 @@ static u8 AcroBikeHandleInputBunnyHop(u8 *newDirection, u16 newKeys, u16 heldKey
         }
     }
 
-    // B Button is still held
+    // run button is still held
 
     if (*newDirection == DIR_NONE)
     {
@@ -465,13 +465,13 @@ static u8 AcroBikeHandleInputWheelieMoving(u8 *newDirection, u16 newKeys, u16 he
 
     direction = GetPlayerFacingDirection();
     playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
-    if (!(heldKeys & B_BUTTON))
+    if (!(heldKeys & RUN_BUTTON))
     {
         // we were moving on a wheelie, but we let go while moving. reset bike still status
         Bike_SetBikeStill();
         if (!MetatileBehavior_IsBumpySlope(playerObjEvent->currentMetatileBehavior))
         {
-            // we let go of B and arent on a bumpy slope, set state to normal because now we need to handle this
+            // we let go of it and arent on a bumpy slope, set state to normal because now we need to handle this
             gPlayerAvatar.acroBikeState = ACRO_STATE_NORMAL;
             if (*newDirection == DIR_NONE)
             {
@@ -780,7 +780,10 @@ static void AcroBike_TryHistoryUpdate(u16 newKeys, u16 heldKeys) // newKeys is u
         gPlayerAvatar.bikeSpeed = PLAYER_SPEED_STANDING;
     }
 
-    direction = heldKeys & (A_BUTTON | B_BUTTON | SELECT_BUTTON | START_BUTTON); // directions is reused for some reason.
+    // The jumps are described with the B Button, which did the tricks on a GBA.
+    direction = heldKeys & (A_BUTTON | SELECT_BUTTON | START_BUTTON); // directions is reused for some reason.
+    if (heldKeys & RUN_BUTTON)
+        direction |= B_BUTTON;
     if (direction == (gPlayerAvatar.abStartSelectHistory & 0xF))
     {
         if (gPlayerAvatar.abStartSelectTimerHistory[0] < 0xFF)

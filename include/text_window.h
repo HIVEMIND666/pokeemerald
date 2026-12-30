@@ -24,4 +24,7 @@ void rbox_fill_rectangle(u8 windowId);
 const u16 *GetTextWindowPalette(u8 id);
 const u16 *GetOverworldTextboxPalettePtr(void);
 
+u8 GetTilePixel(const u8 *tiles, u32 widthInTiles, u32 x, u32 y);
+void DrawWindowPixels(u16 *pixels, u32 width, u32 height);
+
 #endif // GUARD_TEXT_WINDOW_H

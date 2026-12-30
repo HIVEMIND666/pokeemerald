@@ -74,8 +74,7 @@ same menu and pauses the game:
   battle. Settings in `pokeemerald.ini` need nothing.
 - The bag and party can't change anything during a pause, and SAVE is gray. A page
   can check `PauseMenu_IsOpen()`.
-- A screen that uses the Start Button must read it with `IsStartButtonPressed()`.
-  The menu key (Esc) opens the menu there.
+- `START_BUTTON` is only for this menu. Screens must not use it for anything else.
 - It can't open before the player is in the game, such as on the title screen.
 
 ## Autosave
@@ -94,8 +93,8 @@ save where the start menu has no SAVE, such as the Safari Zone.
 - If the player starts a new game or goes back to the manual save, the next autosave
   first renames the old one to `pokeemerald-autosave-previous.sav`.
 - `Autosave=0` under `[Game]` in `pokeemerald.ini` turns it off (`PcSetAutosave`).
-- `PcSetNotice` draws a picture over the finished frame. The sign uses it, so it needs no
-  sprites or tiles from the map.
+- `PcSetNotice` draws a picture over the finished frame. The sign and the MENU button for the
+  mouse use it, so they need no sprites or tiles from the map.
 
 ## Option menu
 
@@ -119,6 +118,7 @@ separately (`BUS_MUSIC` and `BUS_SOUND`), so that each can have its own volume.
 | `gba_faults.c` | Lets harmless NULL reads and divisions by zero continue, as on a GBA |
 | `game_devices.c` | Save file and clock. There is no link cable or wireless support |
 | `settings.c` | The port's own settings, kept in `pokeemerald.ini` |
+| `bindings.c` | What each key and button does, and how the player changes it |
 | `mouse.c` | Mouse pointer, clicks and wheel, for the menus in `src/` |
 | `typing.c` | Typed text, for the screens that ask for a name |
 | `host_win32.c` | Window, keyboard, mouse, gamepad and sound on Windows |
@@ -134,17 +134,17 @@ item was clicked.
 
 - Menus made with `menu.c` or `list_menu.c` already do this. Other screens need
   their own call.
-- A click beside the items of an open menu does nothing. If no menu asked about
-  the mouse, the click becomes the A Button, so text can be clicked through.
-- The right button is B, and opens the start menu on the map. The wheel is up and
-  down in menus.
+- The left button is always A. Beside the items of an open menu, it chooses the item that is
+  already selected. If no menu asked about the mouse, it is A from the next frame on.
+- The other buttons do what `bindings.c` says. The wheel is up and down in menus.
 - The selection follows the pointer only while the mouse was used more recently
   than the keys.
 - `PcMouseAddButton` makes an area of the screen press a button, such as a scroll arrow.
 - With PLAY WITH set to MOUSE, `src/click_to_move.c` finds a path to the place that was
   clicked, and presses the d-pad and the A Button for the player. It uses the game's own
   collision checks. Keys are ignored on the map and in menus that support the mouse, but
-  still work elsewhere, so that no screen is a dead end.
+  still work elsewhere, so that no screen is a dead end. Cancel, Menu, Fast-forward and
+  Mute always work.
 - Not done yet: the easy chat, trade, Battle Factory, Battle Dome and Frontier Pass
   screens, the Game Corner, the wall clock and the berry minigames. A click is
   still A there.
@@ -166,13 +166,36 @@ still work.
 
 ## Controls
 
-X = A, Z = B, Enter = Start, Backspace = Select, Shift = run, arrows or
-WASD = D-pad, Q = L, E = R. Hold Tab to fast-forward, M mutes, F1-F6 set the
-window size, F7 toggles the wide map view, F8 changes the size of text and menus, F11 or Alt+Enter toggles fullscreen.
-Esc opens the start menu on every screen, and Enter does unless the screen uses Start. Xbox-style gamepads work, with X to run.
-Mouse: left click selects, right click is B or opens the start menu, the wheel scrolls, and the
-middle button is the same as Esc.
-`pokeemerald.ini`, created beside the exe, changes the keys.
+Each key has one action, and **an action does the same on every screen**. Code in `src/`
+reads actions as buttons. Before using a button for something new, check that it fits here:
 
-Running has its own key, `PcRunHeld()`, so B no longer runs. Text prints at the speed set in
+| Action | Button | Keys | For |
+| --- | --- | --- | --- |
+| Confirm, Cancel | `A_BUTTON`, `B_BUTTON` | X or Enter, Z or Backspace | Choosing and going back |
+| Menu | `START_BUTTON` | Esc | Only the start menu |
+| Run | `RUN_BUTTON` | Shift | Running and Acro Bike tricks |
+| Use item | `SELECT_BUTTON` | C | Only the registered item, on the map |
+| Sort | `SORT_BUTTON` | R | Rearranging and sorting |
+| More | `MORE_BUTTON` | F | Showing more, or jumping to OK or another part of the screen |
+| Page left, right | `L_BUTTON`, `R_BUTTON` | Q, E | Changing pages, boxes and tabs |
+| Fast-forward, Mute | none | Tab, M | Handled in `bindings.c` |
+
+`RUN_BUTTON`, `SORT_BUTTON` and `MORE_BUTTON` aren't on a GBA. They use free bits of
+`REG_KEYINPUT`.
+
+- The defaults for the keyboard, gamepad and mouse are at the top of `bindings.c`. The
+  player's choices are under `[Keyboard]`, `[Gamepad]` and `[Mouse]` in `pokeemerald.ini`.
+  Keys that were changed under the older `[Keys]` are taken over once.
+- `src/controls_menu.c` is the page for changing them (OPTION, CONTROLS, CHANGE KEYS). A new
+  action needs a line there too.
+- Never write the name of a key in text. `{A_BUTTON}`, `{SORT_BUTTON}` and so on draw a
+  picture of the key that the player chose, on the device they used last.
+  `DrawKeyNameOnTiles` in `src/key_hints.c` does this for labels that are part of a picture.
+- Confirm, Cancel, Menu and the directions can't be left without a key.
+- F1-F6 set the window size, F7 toggles the wide map view, F8 changes the size of text and
+  menus, and F11 or Alt+Enter toggles fullscreen. These are fixed, in `host_win32.c`.
+- The option BUTTON MODE is gone, because L and R always change pages. `optionsButtonMode`
+  stays in the save file, unused.
+
+Text prints at the speed set in
 the option menu, FAST by default, and holding A or B doesn't change it.

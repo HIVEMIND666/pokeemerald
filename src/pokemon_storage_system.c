@@ -7091,7 +7091,7 @@ static u8 InBoxInput_Normal(void)
             }
             break;
         }
-        else if (IsStartButtonPressed())
+        else if (JOY_NEW(MORE_BUTTON))
         {
             retVal = INPUT_MOVE_CURSOR;
             cursorArea = CURSOR_AREA_BOX_TITLE;
@@ -7136,15 +7136,12 @@ static u8 InBoxInput_Normal(void)
         if (JOY_NEW(B_BUTTON))
             return INPUT_PRESSED_B;
 
-        if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR)
-        {
-            if (JOY_HELD(L_BUTTON))
-                return INPUT_SCROLL_LEFT;
-            if (JOY_HELD(R_BUTTON))
-                return INPUT_SCROLL_RIGHT;
-        }
+        if (JOY_HELD(L_BUTTON))
+            return INPUT_SCROLL_LEFT;
+        if (JOY_HELD(R_BUTTON))
+            return INPUT_SCROLL_RIGHT;
 
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             ToggleCursorAutoAction();
             return INPUT_NONE;
@@ -7305,13 +7302,10 @@ static u8 InBoxInput_MovingMultiple(void)
     }
     else
     {
-        if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR)
-        {
-            if (JOY_HELD(L_BUTTON))
-                return INPUT_SCROLL_LEFT;
-            if (JOY_HELD(R_BUTTON))
-                return INPUT_SCROLL_RIGHT;
-        }
+        if (JOY_HELD(L_BUTTON))
+            return INPUT_SCROLL_LEFT;
+        if (JOY_HELD(R_BUTTON))
+            return INPUT_SCROLL_RIGHT;
 
         return INPUT_NONE;
     }
@@ -7423,7 +7417,7 @@ static u8 HandleInput_InParty(void)
             cursorArea = CURSOR_AREA_IN_BOX;
             cursorPosition = 0;
         }
-        else if (JOY_NEW(SELECT_BUTTON))
+        else if (JOY_NEW(SORT_BUTTON))
         {
             ToggleCursorAutoAction();
             return INPUT_NONE;
@@ -7473,13 +7467,10 @@ static u8 HandleInput_OnBox(void)
         if (JOY_HELD(DPAD_RIGHT))
             return INPUT_SCROLL_RIGHT;
 
-        if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_LR)
-        {
-            if (JOY_HELD(L_BUTTON))
-                return INPUT_SCROLL_LEFT;
-            if (JOY_HELD(R_BUTTON))
-                return INPUT_SCROLL_RIGHT;
-        }
+        if (JOY_HELD(L_BUTTON))
+            return INPUT_SCROLL_LEFT;
+        if (JOY_HELD(R_BUTTON))
+            return INPUT_SCROLL_RIGHT;
 
         if (JOY_NEW(A_BUTTON))
         {
@@ -7491,7 +7482,7 @@ static u8 HandleInput_OnBox(void)
         if (JOY_NEW(B_BUTTON))
             return INPUT_PRESSED_B;
 
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             ToggleCursorAutoAction();
             return INPUT_NONE;
@@ -7538,7 +7529,7 @@ static u8 HandleInput_OnButtons(void)
             break;
         }
 
-        if (JOY_REPEAT(DPAD_DOWN | START_BUTTON))
+        if (JOY_REPEAT(DPAD_DOWN) || JOY_NEW(MORE_BUTTON))
         {
             retVal = INPUT_MOVE_CURSOR;
             cursorArea = CURSOR_AREA_BOX_TITLE;
@@ -7569,7 +7560,7 @@ static u8 HandleInput_OnButtons(void)
         if (JOY_NEW(B_BUTTON))
             return INPUT_PRESSED_B;
 
-        if (JOY_NEW(SELECT_BUTTON))
+        if (JOY_NEW(SORT_BUTTON))
         {
             ToggleCursorAutoAction();
             return INPUT_NONE;

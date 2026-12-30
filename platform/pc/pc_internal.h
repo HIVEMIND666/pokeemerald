@@ -11,8 +11,10 @@
 
 void PpuStartFrame(uint32_t *frame);
 void PpuDrawLine(int line, uint32_t *frame);
-// Draws the picture of PcSetNotice, once the lines are done.
-void PpuDrawNotice(uint32_t *frame);
+// Draws the pictures of PcSetNotice, once the lines are done.
+void PpuDrawNotices(uint32_t *frame);
+// Whether a place in the frame is on one of them.
+int PpuIsOnNotice(int layer, int frameX, int frameY);
 
 // Copies the finished frame, and shows the copy behind the interface if "show" is set.
 void PpuFreezePicture(const uint32_t *frame);
@@ -27,10 +29,20 @@ void PpuFrameToScreen(int frameX, int frameY, int *x, int *y);
 // screen. Returns FALSE outside the picture.
 int PpuFrameToMap(int frameX, int frameY, int *x, int *y);
 
+// Reads the mouse, and returns the actions of the buttons that are held except the left.
+uint32_t PcMouseReadActions(void);
 uint16_t PcMouseRunFrame(uint16_t keys);
 // Keeps the mouse from moving cursors until it is used again.
 void PcMouseRest(void);
-void PcTypingRunFrame(void);
+// Returns whether typing is on.
+int PcTypingRunFrame(void);
+int PcIsTyping(void);
+
+// bindings.c
+void PcLoadBindings(void);
+uint32_t PcReadActions(int useKeyboard, int typing);
+uint16_t PcDoActions(uint32_t actions);
+void PcUseKeyboardHints(void);
 
 // Whether the keyboard's game buttons work, for the chosen controls.
 int PcMouseAllowsKeyboard(void);

@@ -4,18 +4,21 @@
 //                             [--view wide|normal] [--size WxH] [--every N] [--commands -] [--wav FILE] [--save FILE]
 //
 // SCRIPT holds lines of "FRAME BUTTONS DURATION", such as "600 A 4". BUTTONS
-// is a comma-separated list, which can include RUN. "FRAME SHOT NAME" saves DIR/NAME.ppm.
+// is a comma-separated list. "FRAME SHOT NAME" saves DIR/NAME.ppm. The buttons are
+// those of the gamepad with their first settings: A, B, START, SELECT (ITEM), L, R,
+// RUN, SORT, MORE, FAST, UP, DOWN, LEFT and RIGHT.
 //
 // With "--commands -" it instead reads commands from standard input:
 //   run N [BUTTONS]          runs N frames with the buttons held
+//   keys [CODE]...           holds these keys of the keyboard from now on
 //   view wide|normal         turns the wide map view on or off
 //   interface small|large    sets the scale of text and menus in the wide map view
 //   size WxH                 sets the size of the imaginary window
 //   mouse X Y                puts the mouse at a place in the frame
-//   click left|right [N]     clicks in the next frame, and holds for N frames
+//   click BUTTON [N]         clicks in the next frame, and holds for N frames. BUTTON is
+//                            left, right, middle, side1 or side2
 //   wheel N                  turns the wheel, positive for up
 //   type TEXT                types text, with < for Backspace and > for Enter
-//   menu                     presses the menu key
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -42,7 +45,8 @@ static struct HostMouse sMouse = {-1, -1};
 static int sHoldFrames;
 static int sTyping;
 static char sTyped[1024];
-static int sMenuPressed;
+static int sKeys[8];
+static int sPressedKey;
 
 struct Event
 {
@@ -136,6 +140,15 @@ void HostWriteSetting(const char *name, int value)
 {
 }
 
+void HostReadText(const char *section, const char *name, char *text, int size)
+{
+    text[0] = '\0';
+}
+
+void HostWriteText(const char *section, const char *name, const char *text)
+{
+}
+
 void HostGetFrameSize(int *width, int *height)
 {
     FrameSizeForWindow(sWindowW, sWindowH, width, height);
@@ -159,17 +172,17 @@ void HostSetWindowSize(int width, int height)
     sWindowH = height;
 }
 
-#define KEY_RUN 0x400 // not a GBA button
-
 static uint16_t ParseKeys(char *list)
 {
-    static const char *const sNames[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "RUN"};
+    // In the order of the bits of HostGetGamepad
+    static const char *const sNames[] = {"A", "B", "RUN", "SELECT", "L", "R", "SORT", "FAST", "MORE", "START",
+                                         "LSTICK", "RSTICK", "UP", "DOWN", "LEFT", "RIGHT"};
     uint16_t keys = 0;
     char *state, *name;
     int i;
 
     for (name = strtok_r(list, ",", &state); name != NULL; name = strtok_r(NULL, ",", &state))
-        for (i = 0; i < 11; i++)
+        for (i = 0; i < 16; i++)
             if (strcmp(name, sNames[i]) == 0)
                 keys |= 1 << i;
     return keys;
@@ -244,19 +257,22 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
         }
         else if (strcmp(words[0], "click") == 0 && count >= 2)
         {
-            if (strcmp(words[1], "left") == 0)
-                sMouse.leftClicked = sMouse.leftHeld = 1;
-            else
-                sMouse.rightClicked = sMouse.rightHeld = 1;
+            static const char *const sNames[] = {"left", "right", "middle", "side1", "side2"};
+
+            for (i = 0; i < 5; i++)
+                if (strcmp(words[1], sNames[i]) == 0)
+                    sMouse.clicked = sMouse.held = 1 << i;
             sHoldFrames = count > 2 ? atoi(words[2]) : 4;
         }
         else if (strcmp(words[0], "wheel") == 0 && count == 2)
         {
             sMouse.wheel = atoi(words[1]);
         }
-        else if (strcmp(words[0], "menu") == 0)
+        else if (strcmp(words[0], "keys") == 0)
         {
-            sMenuPressed = 1;
+            for (i = 0; i < 8; i++)
+                sKeys[i] = i + 1 < count ? strtoul(words[i + 1], NULL, 0) : 0;
+            sPressedKey = sKeys[0];
         }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
@@ -336,14 +352,40 @@ static uint16_t GetKeys(void)
     return keys;
 }
 
-uint16_t HostGetKeys(int useKeyboard)
+int HostGetGamepad(void)
 {
-    return useKeyboard ? GetKeys() & ~KEY_RUN : 0;
+    return GetKeys();
 }
 
-int HostRunHeld(void)
+int HostKeyHeld(int key)
 {
-    return (GetKeys() & KEY_RUN) != 0;
+    int i;
+
+    for (i = 0; i < 8; i++)
+        if (sKeys[i] == key)
+            return 1;
+    return 0;
+}
+
+int HostKeyTypes(int key)
+{
+    return key == 0x08 || key == 0x0D || key == 0xA0 || key == 0xA1 || key == ' ' || (key >= '0' && key <= 'Z') || key >= 0xBA;
+}
+
+int HostGetPressedKey(void)
+{
+    int key = sPressedKey;
+
+    sPressedKey = 0;
+    return key;
+}
+
+void HostSetFastForward(int on)
+{
+}
+
+void HostToggleMute(void)
+{
 }
 
 void HostSetTyping(int on)
@@ -362,20 +404,12 @@ int HostGetTypedChar(void)
     return c == '<' ? '\b' : c == '>' ? '\r' : c;
 }
 
-int HostMenuPressed(void)
-{
-    int pressed = sMenuPressed;
-
-    sMenuPressed = 0;
-    return pressed;
-}
-
 void HostGetMouse(struct HostMouse *mouse)
 {
     *mouse = sMouse;
-    sMouse.leftClicked = sMouse.rightClicked = sMouse.wheel = 0;
+    sMouse.clicked = sMouse.wheel = 0;
     if (sHoldFrames != 0 && --sHoldFrames == 0)
-        sMouse.leftHeld = sMouse.rightHeld = 0;
+        sMouse.held = 0;
 }
 
 void HostQueueAudio(const int16_t *samples, int numFrames)

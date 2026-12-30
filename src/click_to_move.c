@@ -734,8 +734,6 @@ static void HandleClick(u16 *newKeys)
             return;
         }
         *newKeys |= A_BUTTON;
-        if (gMapHeader.mapType == MAP_TYPE_UNDERWATER)
-            *newKeys |= B_BUTTON; // to come up
         return;
     }
 
