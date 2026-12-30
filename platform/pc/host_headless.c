@@ -14,6 +14,7 @@
 //   mouse X Y                puts the mouse at a place in the frame
 //   click left|right [N]     clicks in the next frame, and holds for N frames
 //   wheel N                  turns the wheel, positive for up
+//   menu                     presses the menu key
 //   shot NAME                saves DIR/NAME.ppm
 //   call FUNCTION [ARG]...   calls a game function between frames
 //   peek SYMBOL OFFSET [LEN] prints memory. "*SYMBOL" follows a pointer first
@@ -38,6 +39,7 @@ static int sWindowW = 960;
 static int sWindowH = 640;
 static struct HostMouse sMouse = {-1, -1};
 static int sHoldFrames;
+static int sMenuPressed;
 
 struct Event
 {
@@ -242,6 +244,10 @@ static void RunCommands(const uint32_t *pixels, int width, int height)
         {
             sMouse.wheel = atoi(words[1]);
         }
+        else if (strcmp(words[0], "menu") == 0)
+        {
+            sMenuPressed = 1;
+        }
         else if (strcmp(words[0], "shot") == 0 && count == 2)
         {
             SaveShot(words[1], pixels, width, height);
@@ -328,6 +334,14 @@ uint16_t HostGetKeys(int useKeyboard)
 int HostRunHeld(void)
 {
     return (GetKeys() & KEY_RUN) != 0;
+}
+
+int HostMenuPressed(void)
+{
+    int pressed = sMenuPressed;
+
+    sMenuPressed = 0;
+    return pressed;
 }
 
 void HostGetMouse(struct HostMouse *mouse)

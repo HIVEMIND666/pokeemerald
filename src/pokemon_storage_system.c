@@ -22,6 +22,7 @@
 #include "naming_screen.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pause_menu.h"
 #include "pc_screen_effect.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
@@ -7090,7 +7091,7 @@ static u8 InBoxInput_Normal(void)
             }
             break;
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (IsStartButtonPressed())
         {
             retVal = INPUT_MOVE_CURSOR;
             cursorArea = CURSOR_AREA_BOX_TITLE;

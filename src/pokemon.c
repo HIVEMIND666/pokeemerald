@@ -7136,6 +7136,12 @@ struct MonSpritesGfxManager *CreateMonSpritesGfxManager(u8 managerId, u8 mode)
     return sMonSpritesGfxManagers[managerId];
 }
 
+// For when the heap was cleared, so there is nothing to free.
+void ForgetMonSpritesGfxManagers(void)
+{
+    memset(sMonSpritesGfxManagers, 0, sizeof(sMonSpritesGfxManagers));
+}
+
 void DestroyMonSpritesGfxManager(u8 managerId)
 {
     struct MonSpritesGfxManager *gfx;

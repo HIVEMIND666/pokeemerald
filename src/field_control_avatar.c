@@ -19,6 +19,7 @@
 #include "match_call.h"
 #include "metatile_behavior.h"
 #include "overworld.h"
+#include "pause_menu.h"
 #include "pokemon.h"
 #include "safari_zone.h"
 #include "script.h"
@@ -91,6 +92,7 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
     u8 tileTransitionState = gPlayerAvatar.tileTransitionState;
     u8 runningState = gPlayerAvatar.runningState;
     bool8 forcedMove = MetatileBehavior_IsForcedMovementTile(GetPlayerCurMetatileBehavior(runningState));
+    bool32 canOpenMenu;
 
     if ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
     {
@@ -113,11 +115,11 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         }
     }
 
-    // A right click opens the menu, once the player has finished their step. In a
-    // menu or a message it is the B Button.
-    if (!ArePlayerFieldControlsLocked()
-     && PcMouseRightClicked(((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
-                          && GetPlayerSpeed() != PLAYER_SPEED_FASTEST))
+    // A right click or the Start Button opens the menu, once the player has finished
+    // their step. In a menu or a message, a right click is the B Button instead.
+    canOpenMenu = ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
+               && GetPlayerSpeed() != PLAYER_SPEED_FASTEST;
+    if ((!ArePlayerFieldControlsLocked() && PcMouseRightClicked(canOpenMenu)) || (canOpenMenu && PauseMenu_IsStartMenuRequested()))
         input->pressedStartButton = TRUE;
 
     if (forcedMove == FALSE)

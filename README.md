@@ -10,8 +10,9 @@ GBA's hardware rewritten for PC, so it doesn't use an emulator.
 ## Features
 
 - **Wide map view:** the map fills the window and shows much more than a GBA screen.
-- **Resolution setting** on the in-game option page, up to the size of your monitor.
-- **Mouse control** in most menus.
+- **More options in the game:** resolution, volume, controls, running, autosave and more.
+- **Mouse control** in most menus. You can also play with only the mouse: click a place
+  to walk there.
 - **Running on its own key**, separate from the B Button.
 - **Fast text** by default.
 - **Keyboard and gamepad**, with keys you can change.
@@ -57,10 +58,24 @@ creates `pokeemerald.sav` (your save) and `pokeemerald.ini` (settings) beside it
 | F7 | Wide map view on or off |
 | F8 | Small or large text and menus on the map |
 | F11 or Alt+Enter | Fullscreen |
+| Esc or middle click | Start menu, on any screen |
 
 With the mouse, left click chooses menu items, continues text and talks to the
 person you're facing. Right click goes back, or opens the start menu on the map. The
 wheel scrolls. To change the keys, edit `pokeemerald.ini`.
+
+To play without the keyboard, open OPTION, go to the CONTROLS page and set PLAY WITH to
+MOUSE. Then:
+
+| Mouse | What it does on the map |
+| --- | --- |
+| Click a place | Walk there |
+| Click a person, sign, door or water | Walk there and use it |
+| Click twice | Run there |
+| Hold | Keep walking towards the pointer, which also pushes boulders |
+| Click yourself | The A Button, such as to pick up a hidden item in front of you |
+
+The Acro Bike's tricks still need the keyboard.
 
 ## Development
 

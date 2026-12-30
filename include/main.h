@@ -58,6 +58,7 @@ extern s8 gPcmDmaCounter;
 
 void AgbMain(void);
 void SetMainCallback2(MainCallback callback);
+void RunPausedFrame(void);
 void InitKeys(void);
 void SetVBlankCallback(IntrCallback callback);
 void SetHBlankCallback(IntrCallback callback);
