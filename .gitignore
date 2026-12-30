@@ -33,3 +33,4 @@ prefabs.json
 *.js
 /pokeemerald-*.png
 .porydaw/
+__pycache__/

@@ -9,6 +9,10 @@
 #define INGAME_TRADE_PLUSLE 1
 #define INGAME_TRADE_HORSEA 2
 #define INGAME_TRADE_MEOWTH 3
+#define INGAME_TRADE_FARFETCHD 4
+#define INGAME_TRADE_NIDORAN_F 5
+#define INGAME_TRADE_NIDORINA 6
+#define INGAME_TRADE_JYNX 7
 
 // Return values for CanTradeSelectedMon and CanSpinTradeMon
 #define CAN_TRADE_MON              0

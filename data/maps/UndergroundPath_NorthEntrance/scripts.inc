@@ -1,0 +1,36 @@
+UndergroundPath_NorthEntrance_MapScripts::
+	.byte 0
+
+UndergroundPath_NorthEntrance_EventScript_Saige::
+	lock
+	faceplayer
+	setvar VAR_0x8008, INGAME_TRADE_NIDORAN_F
+	call Kanto_EventScript_GetInGameTradeSpeciesInfo
+	goto_if_set FLAG_KANTO_TRADED_NIDORAN_F, UndergroundPath_NorthEntrance_EventScript_AlreadyTraded
+	msgbox Trade_Text_DoYouHaveMonWantToTradeForMon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, UndergroundPath_NorthEntrance_EventScript_DeclineTrade
+	call Kanto_EventScript_ChooseMonForInGameTrade
+	goto_if_ge VAR_0x8004, PARTY_SIZE, UndergroundPath_NorthEntrance_EventScript_DeclineTrade
+	call Kanto_EventScript_GetInGameTradeSpecies
+	goto_if_ne VAR_RESULT, VAR_0x8009, UndergroundPath_NorthEntrance_EventScript_NotRequestedMon
+	call Kanto_EventScript_DoInGameTrade
+	msgbox Trade_Text_ThanksYoureAPal, MSGBOX_DEFAULT
+	setflag FLAG_KANTO_TRADED_NIDORAN_F
+	release
+	end
+
+UndergroundPath_NorthEntrance_EventScript_DeclineTrade::
+	msgbox Trade_Text_ThatsTooBad, MSGBOX_DEFAULT
+	release
+	end
+
+UndergroundPath_NorthEntrance_EventScript_NotRequestedMon::
+	bufferspeciesname STR_VAR_1, VAR_0x8009
+	msgbox Trade_Text_ThisIsNoMon, MSGBOX_DEFAULT
+	release
+	end
+
+UndergroundPath_NorthEntrance_EventScript_AlreadyTraded::
+	msgbox Trade_Text_HowIsMyOldMon, MSGBOX_DEFAULT
+	release
+	end

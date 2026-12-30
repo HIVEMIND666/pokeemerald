@@ -35,7 +35,9 @@
     "gMapGroup_IndoorRoute119",
     "gMapGroup_IndoorRoute124",
     "gMapGroup_KantoTownsAndRoutes",
-    "gMapGroup_IndoorVermilion"
+    "gMapGroup_IndoorVermilion",
+    "gMapGroup_IndoorCerulean",
+    "gMapGroup_IndoorKantoRoutes"
   ],
   "gMapGroup_TownsAndRoutes": [
     "PetalburgCity",
@@ -626,10 +628,14 @@
   "gMapGroup_KantoTownsAndRoutes": [
     "VermilionCity",
     "Route6",
-    "Route11"
+    "Route11",
+    "Route5",
+    "CeruleanCity",
+    "Route24",
+    "Route25"
   ],
   "gMapGroup_IndoorVermilion": [
-    "VermilionCity_Harbor",
+    "SSAnne_Exterior",
     "VermilionCity_Gym",
     "VermilionCity_House1",
     "VermilionCity_House2",
@@ -638,6 +644,29 @@
     "VermilionCity_Mart",
     "VermilionCity_PokemonCenter_1F",
     "VermilionCity_PokemonCenter_2F"
+  ],
+  "gMapGroup_IndoorCerulean": [
+    "CeruleanCity_House1",
+    "CeruleanCity_House2",
+    "CeruleanCity_House3",
+    "CeruleanCity_House4",
+    "CeruleanCity_House5",
+    "CeruleanCity_BikeShop",
+    "CeruleanCity_Gym",
+    "CeruleanCity_Mart",
+    "CeruleanCity_PokemonCenter_1F",
+    "CeruleanCity_PokemonCenter_2F"
+  ],
+  "gMapGroup_IndoorKantoRoutes": [
+    "Route6_NorthEntrance",
+    "Route11_EastEntrance_1F",
+    "Route11_EastEntrance_2F",
+    "UndergroundPath_NorthEntrance",
+    "UndergroundPath_SouthEntrance",
+    "UndergroundPath_NorthSouthTunnel",
+    "Route5_SouthEntrance",
+    "Route5_PokemonDayCare",
+    "Route25_SeaCottage"
   ],
   "connections_include_order": [
     "LittlerootTown",
@@ -707,6 +736,10 @@
     "BattleFrontier_OutsideEast",
     "VermilionCity",
     "Route6",
-    "Route11"
+    "Route11",
+    "Route5",
+    "CeruleanCity",
+    "Route24",
+    "Route25"
   ]
 }

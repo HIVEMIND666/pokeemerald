@@ -17,6 +17,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "random.h"
+#include "region_map.h"
 #include "sprite.h"
 #include "task.h"
 #include "trainer_see.h"
@@ -466,7 +467,7 @@ const u8 gInitialMovementTypeFacingDirections[] = {
 #define OBJ_EVENT_PAL_TAG_BIRTH_ISLAND_STONE      0x111F
 #define OBJ_EVENT_PAL_TAG_HO_OH                   0x1120
 #define OBJ_EVENT_PAL_TAG_LUGIA                   0x1121
-#define OBJ_EVENT_PAL_TAG_LT_SURGE                0x1124
+#define OBJ_EVENT_PAL_TAG_SS_ANNE                 0x1124
 #define OBJ_EVENT_PAL_TAG_RS_BRENDAN              0x1122
 #define OBJ_EVENT_PAL_TAG_RS_MAY                  0x1123
 #define OBJ_EVENT_PAL_TAG_NONE                    0x11FF
@@ -478,6 +479,8 @@ const u8 gInitialMovementTypeFacingDirections[] = {
 #include "data/object_events/base_oam.h"
 #include "data/object_events/object_event_subsprites.h"
 #include "data/object_events/object_event_graphics_info.h"
+
+#include "data/object_events/kanto_object_events.h"
 
 static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_Npc1,                  OBJ_EVENT_PAL_TAG_NPC_1},
@@ -508,7 +511,7 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_GroudonReflection,     OBJ_EVENT_PAL_TAG_GROUDON_REFLECTION},
     {gObjectEventPal_SubmarineShadow,       OBJ_EVENT_PAL_TAG_SUBMARINE_SHADOW},
     {gObjectEventPal_Poochyena,             OBJ_EVENT_PAL_TAG_POOCHYENA},
-    {gObjectEventPal_LtSurge,               OBJ_EVENT_PAL_TAG_LT_SURGE},
+    {gObjectEventPal_SSAnne,                OBJ_EVENT_PAL_TAG_SS_ANNE},
     {gObjectEventPal_RedLeaf,               OBJ_EVENT_PAL_TAG_RED_LEAF},
     {gObjectEventPal_Deoxys,                OBJ_EVENT_PAL_TAG_DEOXYS},
     {gObjectEventPal_BirthIslandStone,      OBJ_EVENT_PAL_TAG_BIRTH_ISLAND_STONE},
@@ -516,6 +519,7 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_Lugia,                 OBJ_EVENT_PAL_TAG_LUGIA},
     {gObjectEventPal_RubySapphireBrendan,   OBJ_EVENT_PAL_TAG_RS_BRENDAN},
     {gObjectEventPal_RubySapphireMay,       OBJ_EVENT_PAL_TAG_RS_MAY},
+    KANTO_OBJECT_EVENT_PALETTES
 #ifdef BUGFIX
     {NULL,                                  OBJ_EVENT_PAL_TAG_NONE},
 #else
@@ -629,11 +633,11 @@ static const u16 sReflectionPaletteTags_RedLeaf[] = {
     OBJ_EVENT_PAL_TAG_RED_LEAF,
 };
 
-static const u16 sReflectionPaletteTags_LtSurge[] = {
-    OBJ_EVENT_PAL_TAG_LT_SURGE,
-    OBJ_EVENT_PAL_TAG_LT_SURGE,
-    OBJ_EVENT_PAL_TAG_LT_SURGE,
-    OBJ_EVENT_PAL_TAG_LT_SURGE,
+static const u16 sReflectionPaletteTags_SSAnne[] = {
+    OBJ_EVENT_PAL_TAG_SS_ANNE,
+    OBJ_EVENT_PAL_TAG_SS_ANNE,
+    OBJ_EVENT_PAL_TAG_SS_ANNE,
+    OBJ_EVENT_PAL_TAG_SS_ANNE,
 };
 
 static const struct PairedPalettes sSpecialObjectReflectionPaletteSets[] = {
@@ -650,7 +654,7 @@ static const struct PairedPalettes sSpecialObjectReflectionPaletteSets[] = {
     {OBJ_EVENT_PAL_TAG_NPC_3,            sReflectionPaletteTags_Npc3},
     {OBJ_EVENT_PAL_TAG_SUBMARINE_SHADOW, sReflectionPaletteTags_SubmarineShadow},
     {OBJ_EVENT_PAL_TAG_RED_LEAF,         sReflectionPaletteTags_RedLeaf},
-    {OBJ_EVENT_PAL_TAG_LT_SURGE,         sReflectionPaletteTags_LtSurge},
+    {OBJ_EVENT_PAL_TAG_SS_ANNE,         sReflectionPaletteTags_SSAnne},
     {OBJ_EVENT_PAL_TAG_NONE,             NULL},
 };
 
@@ -706,12 +710,33 @@ static const u16 sObjectPaletteTags3[] = {
     [PALSLOT_NPC_4_REFLECTION]  = OBJ_EVENT_PAL_TAG_NPC_4_REFLECTION,
 };
 
+// FireRed's characters have their own four palettes
+static const u16 sObjectPaletteTagsKanto[] = {
+    [PALSLOT_PLAYER]            = OBJ_EVENT_PAL_TAG_BRENDAN,
+    [PALSLOT_PLAYER_REFLECTION] = OBJ_EVENT_PAL_TAG_BRENDAN_REFLECTION,
+    [PALSLOT_NPC_1]             = OBJ_EVENT_PAL_TAG_KANTO_NPC_BLUE,
+    [PALSLOT_NPC_2]             = OBJ_EVENT_PAL_TAG_KANTO_NPC_PINK,
+    [PALSLOT_NPC_3]             = OBJ_EVENT_PAL_TAG_KANTO_NPC_GREEN,
+    [PALSLOT_NPC_4]             = OBJ_EVENT_PAL_TAG_KANTO_NPC_WHITE,
+    [PALSLOT_NPC_1_REFLECTION]  = OBJ_EVENT_PAL_TAG_KANTO_NPC_BLUE_REFLECTION,
+    [PALSLOT_NPC_2_REFLECTION]  = OBJ_EVENT_PAL_TAG_KANTO_NPC_PINK_REFLECTION,
+    [PALSLOT_NPC_3_REFLECTION]  = OBJ_EVENT_PAL_TAG_KANTO_NPC_GREEN_REFLECTION,
+    [PALSLOT_NPC_4_REFLECTION]  = OBJ_EVENT_PAL_TAG_KANTO_NPC_WHITE_REFLECTION,
+};
+
 static const u16 *const sObjectPaletteTagSets[] = {
     sObjectPaletteTags0,
     sObjectPaletteTags1,
     sObjectPaletteTags2,
     sObjectPaletteTags3,
 };
+
+static const u16 *GetObjectPaletteTagSet(void)
+{
+    if (IsPlayerInKanto())
+        return sObjectPaletteTagsKanto;
+    return sObjectPaletteTagSets[sCurrentReflectionType];
+}
 
 #include "data/object_events/berry_tree_graphics_tables.h"
 #include "data/field_effects/field_effect_objects.h"
@@ -1973,6 +1998,10 @@ const struct ObjectEventGraphicsInfo *GetObjectEventGraphicsInfo(u8 graphicsId)
     if (graphicsId >= OBJ_EVENT_GFX_VARS)
         graphicsId = VarGetObjectEventGraphicsId(graphicsId - OBJ_EVENT_GFX_VARS);
 
+    // See tools/import_kanto/objects.py
+    if (graphicsId < NUM_OBJ_EVENT_GFX && sKantoGraphicsInfoPointers[graphicsId] != NULL && IsPlayerInKanto())
+        return sKantoGraphicsInfoPointers[graphicsId];
+
     if (graphicsId == OBJ_EVENT_GFX_BARD)
     {
         bard = GetCurrentMauvilleOldMan();
@@ -2583,12 +2612,12 @@ void InitObjectEventPalettes(u8 reflectionType)
     sCurrentReflectionType = reflectionType;
     if (reflectionType == 1)
     {
-        PatchObjectPaletteRange(sObjectPaletteTagSets[sCurrentReflectionType], PALSLOT_PLAYER, PALSLOT_NPC_4 + 1);
+        PatchObjectPaletteRange(GetObjectPaletteTagSet(), PALSLOT_PLAYER, PALSLOT_NPC_4 + 1);
         gReservedSpritePaletteCount = 8;
     }
     else
     {
-        PatchObjectPaletteRange(sObjectPaletteTagSets[sCurrentReflectionType], PALSLOT_PLAYER, PALSLOT_NPC_4_REFLECTION + 1);
+        PatchObjectPaletteRange(GetObjectPaletteTagSet(), PALSLOT_PLAYER, PALSLOT_NPC_4_REFLECTION + 1);
     }
 }
 
@@ -2597,7 +2626,7 @@ u16 GetObjectPaletteTag(u8 palSlot)
     u8 i;
 
     if (palSlot < PALSLOT_NPC_SPECIAL)
-        return sObjectPaletteTagSets[sCurrentReflectionType][palSlot];
+        return GetObjectPaletteTagSet()[palSlot];
 
     for (i = 0; sSpecialObjectReflectionPaletteSets[i].tag != OBJ_EVENT_PAL_TAG_NONE; i++)
     {

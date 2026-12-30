@@ -202,28 +202,39 @@ the option menu, FAST by default, and holding A or B doesn't change it.
 
 ## Kanto
 
-FireRed's story is being added to this game, one place at a time. So far there is Vermilion City with
-Lt. Surge's Gym. The plan is to go back and forth between the regions: Surge, Misty and Brock after
-Hoenn's 4th badge, then Erika, Koga, Sabrina and Team Rocket after the 6th, and Blaine and Giovanni
-after the 8th. The end game comes after all 16.
+FireRed's story is being added to this game, one place at a time. So far there are Vermilion City with
+Lt. Surge, the Underground Path, Cerulean City with Misty, and Bill's cottage. The plan is to go back and
+forth between the regions: Surge, Misty and Brock after Hoenn's 4th badge, then Erika, Koga, Sabrina and
+Team Rocket after the 6th, and Blaine and Giovanni after the 8th. The end game comes after all 16.
 
-- **Everything looks like Emerald.** Menus, characters, battles and maps all use Emerald's art. Don't
-  import FireRed's tiles or sprites. The one exception is a battle portrait of somebody Emerald doesn't
-  have, such as Lt. Surge, whose sprite on the map is Emerald's `man_5` in green.
-- **Maps** follow FireRed's layout and are drawn with Emerald's tilesets by
-  `tools/kanto/build_layouts.py`. It cuts buildings out of Emerald's maps and draws shores, roads and
-  quays from simple shapes. Change the script and run it again, because it overwrites the `.bin` files of
-  the `Kanto_*` layouts. Interiors use Emerald's own layouts where one fits.
-- **The ship.** The S.S. Anne from Kanto docks in Slateport's harbor and takes the player to Vermilion
-  from the fourth badge on. She uses the S.S. Tidal's sprite. The S.S. Tidal and its destinations still wait for the
-  Hall of Fame, after which the same attendant offers both. The dock is only closed while
-  `VAR_SLATEPORT_HARBOR_STATE` is 1, when Team Aqua's stolen submarine is there.
+- **Art.** Kanto's maps, people and buildings keep FireRed's art. Don't redraw them. The player, the
+  menus, the Pokédex, the battle screens and everything else that belongs to the interface are Emerald's.
+- **Importing.** `python3 tools/import_kanto/import_kanto.py PATH_TO_POKEFIRERED` converts layouts,
+  tilesets, characters and trainers from a copy of [pokefirered](https://github.com/pret/pokefirered).
+  List the maps in `maps.txt` and the trainers and their levels in `trainers.txt`. Running it again is
+  safe, because `data/maps` isn't touched. `new_map.py` makes a map's `map.json` and `scripts.inc` once, and
+  after that they are changed by hand to fit the story. Changes to a FireRed team go in `TEAM_CHANGES`
+  in `trainers.py`.
+- **Graphics ids.** There are only 256 ids for people on the map, and Emerald uses most of them. In Kanto,
+  the ids that Kanto's maps don't need stand for FireRed's sprites instead. If something from
+  Emerald has to appear there, such as the S.S. Anne, add it to `KEEP` in `objects.py`.
+- **Pokémon.** FireRed's Pokémon live in Kanto and Emerald's in Hoenn. Species that neither
+  game has in the wild can go on either side, in the grass or on a trainer's team. Legendary Pokémon are
+  left out of this.
+- **The ship.** The S.S. Anne docks in Slateport's harbor and sails to Vermilion from the
+  fourth badge on. The S.S. Tidal and its destinations still wait for the Hall of Fame, after which the
+  same attendant offers both. The dock is only closed while `VAR_SLATEPORT_HARBOR_STATE` is 1, when Team
+  Aqua's stolen submarine is there.
+- **What opens what.** Vermilion's Gym needs Cut, which only the Cutter in Rustboro gives. The Underground Path
+  needs the Thunder Badge. The robbed house in Cerulean opens after helping Bill. Saffron, Route 9,
+  Route 12, Diglett's Cave and Mt. Moon are closed by people in the way, until those places are added.
+- **The Pokédex** gets its National Mode from the captain of the S.S. Anne on the first visit. Its area screen
+  shows an "In Kanto" sign for Pokémon that live there, because the map only shows Hoenn.
 - **Flags** for Kanto start at `KANTO_FLAGS_START` and are kept in `kantoFlags` in `SaveBlock1`, in space
   that was unused. Older saves still load, with all of these flags clear. Trainers from
   `TRAINER_KANTO_START` on keep their flags there too: use `TRAINER_FLAG(id)` and not
-  `TRAINER_FLAGS_START + id`.
+  `TRAINER_FLAGS_START + id`. A save made in Vermilion before its FireRed maps
+  existed continues at the Pokémon Center there (`FLAG_KANTO_HAS_FIRERED_MAPS`).
 - `IsPlayerInKanto()` goes by the map's region map section. In Kanto the trainer card shows Kanto's
-  badges, Fly doesn't work, and the region map opens at Slateport without the player's icon, because the
-  map only shows Hoenn.
-- The roads out of Vermilion are closed by `coord_events` in `data/maps/VermilionCity`. `Route6` and
-  `Route11` are only there to be seen in the distance.
+  badges, battles have FireRed's music, Fly doesn't work, and the region map opens at Slateport
+  without the player's icon.

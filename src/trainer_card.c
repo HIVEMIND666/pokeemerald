@@ -849,6 +849,7 @@ static void SetDataFromTrainerCard(void)
 
     if (ShowsKantoBadges())
     {
+        sData->badgeCount[1] = FlagGet(FLAG_KANTO_BADGE_CASCADE);
         sData->badgeCount[2] = FlagGet(FLAG_KANTO_BADGE_THUNDER);
         return;
     }

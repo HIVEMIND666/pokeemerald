@@ -17,6 +17,7 @@
 #include "link.h"
 #include "main.h"
 #include "overworld.h"
+#include "region_map.h"
 #include "m4a.h"
 #include "party_menu.h"
 #include "pokedex.h"
@@ -6440,6 +6441,14 @@ u16 GetBattleBGM(void)
         else
             trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
 
+        // Kanto has FireRed's battle music
+        if (IsPlayerInKanto())
+        {
+            if (trainerClass == TRAINER_CLASS_LEADER)
+                return MUS_RG_VS_GYM_LEADER;
+            return MUS_RG_VS_TRAINER;
+        }
+
         switch (trainerClass)
         {
         case TRAINER_CLASS_AQUA_LEADER:
@@ -6473,6 +6482,10 @@ u16 GetBattleBGM(void)
         default:
             return MUS_VS_TRAINER;
         }
+    }
+    else if (IsPlayerInKanto())
+    {
+        return MUS_RG_VS_WILD;
     }
     else
     {

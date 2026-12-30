@@ -1186,3 +1186,5 @@ static void BlendAnimPalette_BattleDome_FloorLightsNoBlend(u16 timer)
             sSecondaryTilesetAnimCallback = NULL;
     }
 }
+
+#include "data/tilesets/kanto_anims.h"

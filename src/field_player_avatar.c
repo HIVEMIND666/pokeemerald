@@ -27,6 +27,7 @@
 #include "constants/event_object_movement.h"
 #include "constants/field_effects.h"
 #include "constants/items.h"
+#include "constants/metatile_behaviors.h"
 #include "constants/moves.h"
 #include "constants/songs.h"
 #include "constants/trainer_types.h"
@@ -1455,6 +1456,13 @@ static void HideShowWarpArrow(struct ObjectEvent *objectEvent)
     s16 y;
     u8 direction;
     u8 metatileBehavior = objectEvent->currentMetatileBehavior;
+
+    // Kanto's stairs work like arrow warps, but it's plain to see where they go
+    if (metatileBehavior == MB_EAST_STAIR_WARP || metatileBehavior == MB_WEST_STAIR_WARP)
+    {
+        SetSpriteInvisible(objectEvent->warpArrowSpriteId);
+        return;
+    }
 
     for (x = 0, direction = DIR_SOUTH; x < 4; x++, direction++)
     {

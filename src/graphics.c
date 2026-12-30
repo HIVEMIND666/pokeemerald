@@ -1260,6 +1260,7 @@ const u32 gIntroCopyright_Tilemap[] = INCGFX_U32("graphics/intro/copyright.bin",
 
 const u16 gPokedexAreaScreenAreaUnknown_Pal[] = INCGFX_U16("graphics/pokedex/area_unknown.png", ".gbapal");
 const u32 gPokedexAreaScreenAreaUnknown_Gfx[] = INCGFX_U32("graphics/pokedex/area_unknown.png", ".4bpp.lz");
+const u32 gPokedexAreaScreenAreaKanto_Gfx[] = INCGFX_U32("graphics/pokedex/area_kanto.png", ".4bpp.lz");
 
 const u16 gMenuInfoElements1_Pal[] = INCGFX_U16("graphics/interface/menu_info1.pal", ".gbapal");
 const u16 gMenuInfoElements2_Pal[] = INCGFX_U16("graphics/interface/menu_info2.pal", ".gbapal");

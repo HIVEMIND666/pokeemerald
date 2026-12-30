@@ -1,4 +1,4 @@
-.set SPOKE_TO_POKEFAN_F_LAST, FLAG_TEMP_2
+.set SPOKE_TO_WOMAN_LAST,   FLAG_TEMP_2
 .set SPOKE_TO_FAT_MAN_LAST, FLAG_TEMP_3
 
 VermilionCity_PokemonFanClub_MapScripts::
@@ -28,43 +28,58 @@ VermilionCity_PokemonFanClub_EventScript_HeardStory::
 	release
 	end
 
-VermilionCity_PokemonFanClub_EventScript_Woman4::
-	msgbox VermilionCity_PokemonFanClub_Text_ChairmanVeryVocal, MSGBOX_NPC
+VermilionCity_PokemonFanClub_EventScript_WorkerF::
+	lock
+	faceplayer
+	goto_if_set FLAG_SYS_GAME_CLEAR, VermilionCity_PokemonFanClub_EventScript_WorkerFGameClear
+	msgbox VermilionCity_PokemonFanClub_Text_ChairmanVeryVocalAboutPokemon, MSGBOX_DEFAULT
+	release
+	end
+
+VermilionCity_PokemonFanClub_EventScript_WorkerFGameClear::
+	msgbox VermilionCity_PokemonFanClub_Text_ChairmanReallyAdoresHisMons, MSGBOX_DEFAULT
+	release
+	end
+
+VermilionCity_PokemonFanClub_EventScript_Woman::
+	lock
+	faceplayer
+	goto_if_set SPOKE_TO_FAT_MAN_LAST, VermilionCity_PokemonFanClub_EventScript_WomanSpokeToFatMan
+	msgbox VermilionCity_PokemonFanClub_Text_AdoreMySeel, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_POKEMON_FAN_CLUB_WOMAN, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	setflag SPOKE_TO_WOMAN_LAST
+	release
+	end
+
+VermilionCity_PokemonFanClub_EventScript_WomanSpokeToFatMan::
+	msgbox VermilionCity_PokemonFanClub_Text_SeelFarMoreAttractive, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_POKEMON_FAN_CLUB_WOMAN, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	clearflag SPOKE_TO_FAT_MAN_LAST
+	release
 	end
 
 VermilionCity_PokemonFanClub_EventScript_FatMan::
 	lock
 	faceplayer
-	goto_if_set SPOKE_TO_POKEFAN_F_LAST, VermilionCity_PokemonFanClub_EventScript_FatManBrags
+	goto_if_set SPOKE_TO_WOMAN_LAST, VermilionCity_PokemonFanClub_EventScript_FatManSpokeToWoman
 	msgbox VermilionCity_PokemonFanClub_Text_AdmirePikachusTail, MSGBOX_DEFAULT
-	setflag SPOKE_TO_FAT_MAN_LAST
-	goto VermilionCity_PokemonFanClub_EventScript_TurnBack
-	end
-
-VermilionCity_PokemonFanClub_EventScript_FatManBrags::
-	msgbox VermilionCity_PokemonFanClub_Text_PikachuTwiceAsCute, MSGBOX_DEFAULT
-	clearflag SPOKE_TO_POKEFAN_F_LAST
-	goto VermilionCity_PokemonFanClub_EventScript_TurnBack
-	end
-
-VermilionCity_PokemonFanClub_EventScript_PokefanF::
-	lock
-	faceplayer
-	goto_if_set SPOKE_TO_FAT_MAN_LAST, VermilionCity_PokemonFanClub_EventScript_PokefanFBrags
-	msgbox VermilionCity_PokemonFanClub_Text_AdoreMyAzumarill, MSGBOX_DEFAULT
-	setflag SPOKE_TO_POKEFAN_F_LAST
-	goto VermilionCity_PokemonFanClub_EventScript_TurnBack
-	end
-
-VermilionCity_PokemonFanClub_EventScript_PokefanFBrags::
-	msgbox VermilionCity_PokemonFanClub_Text_AzumarillFarMoreAttractive, MSGBOX_DEFAULT
-	clearflag SPOKE_TO_FAT_MAN_LAST
-	goto VermilionCity_PokemonFanClub_EventScript_TurnBack
-	end
-
-VermilionCity_PokemonFanClub_EventScript_TurnBack::
 	closemessage
-	applywaitmovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
+	applymovement LOCALID_POKEMON_FAN_CLUB_FAT_MAN, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	setflag SPOKE_TO_FAT_MAN_LAST
+	release
+	end
+
+VermilionCity_PokemonFanClub_EventScript_FatManSpokeToWoman::
+	msgbox VermilionCity_PokemonFanClub_Text_PikachuTwiceAsCute, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_POKEMON_FAN_CLUB_FAT_MAN, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	clearflag SPOKE_TO_WOMAN_LAST
 	release
 	end
 
@@ -78,14 +93,22 @@ VermilionCity_PokemonFanClub_EventScript_Pikachu::
 	release
 	end
 
-VermilionCity_PokemonFanClub_EventScript_Azumarill::
+VermilionCity_PokemonFanClub_EventScript_Seel::
 	lock
 	faceplayer
 	waitse
-	playmoncry SPECIES_AZUMARILL, CRY_MODE_NORMAL
-	msgbox VermilionCity_PokemonFanClub_Text_Azumarill, MSGBOX_DEFAULT
+	playmoncry SPECIES_SEEL, CRY_MODE_NORMAL
+	msgbox VermilionCity_PokemonFanClub_Text_Seel, MSGBOX_DEFAULT
 	waitmoncry
 	release
+	end
+
+VermilionCity_PokemonFanClub_EventScript_RulesSign1::
+	msgbox VermilionCity_PokemonFanClub_Text_ListenPolitelyToOtherTrainers, MSGBOX_SIGN
+	end
+
+VermilionCity_PokemonFanClub_EventScript_RulesSign2::
+	msgbox VermilionCity_PokemonFanClub_Text_SomeoneBragsBragBack, MSGBOX_SIGN
 	end
 
 VermilionCity_PokemonFanClub_Text_DidYouComeToHear:
@@ -117,10 +140,26 @@ VermilionCity_PokemonFanClub_Text_ComeBackToHearStory:
 	.string "Oh. Come back when you want to hear\n"
 	.string "my story!$"
 
-VermilionCity_PokemonFanClub_Text_ChairmanVeryVocal:
+VermilionCity_PokemonFanClub_Text_ChairmanVeryVocalAboutPokemon:
 	.string "Our CHAIRMAN is very vocal about\n"
+	.string "POKéMON.$"
+
+VermilionCity_PokemonFanClub_Text_ChairmanReallyAdoresHisMons:
+	.string "Our CHAIRMAN really does adore his\n"
 	.string "POKéMON.\p"
-	.string "I hope you have a free afternoon.$"
+	.string "But the person who is most liked by\n"
+	.string "POKéMON is DAISY, I think.$"
+
+VermilionCity_PokemonFanClub_Text_AdoreMySeel:
+	.string "I just adore my SEEL!\n"
+	.string "It's so lovable!\p"
+	.string "It squeals, “Kyuuuh,” when I\n"
+	.string "hug it!$"
+
+VermilionCity_PokemonFanClub_Text_SeelFarMoreAttractive:
+	.string "Oh, dear!\p"
+	.string "My SEEL is far more attractive.\n"
+	.string "By double, I would say.$"
 
 VermilionCity_PokemonFanClub_Text_AdmirePikachusTail:
 	.string "Won't you admire my PIKACHU's\n"
@@ -128,20 +167,18 @@ VermilionCity_PokemonFanClub_Text_AdmirePikachusTail:
 
 VermilionCity_PokemonFanClub_Text_PikachuTwiceAsCute:
 	.string "Humph!\p"
-	.string "My PIKACHU is twice as cute as that\n"
-	.string "one!$"
-
-VermilionCity_PokemonFanClub_Text_AdoreMyAzumarill:
-	.string "I just adore my AZUMARILL! It's so\n"
-	.string "round and bouncy!$"
-
-VermilionCity_PokemonFanClub_Text_AzumarillFarMoreAttractive:
-	.string "Oh, dear!\p"
-	.string "My AZUMARILL is far more attractive.\n"
-	.string "By double, I would say.$"
+	.string "My PIKACHU is twice as cute as\n"
+	.string "that one!$"
 
 VermilionCity_PokemonFanClub_Text_Pikachu:
-	.string "PIKACHU: Pikka!$"
+	.string "PIKACHU: Chu! Pikachu!$"
 
-VermilionCity_PokemonFanClub_Text_Azumarill:
-	.string "AZUMARILL: Marurii!$"
+VermilionCity_PokemonFanClub_Text_Seel:
+	.string "SEEL: Kyuoo!$"
+
+VermilionCity_PokemonFanClub_Text_ListenPolitelyToOtherTrainers:
+	.string "Let's all listen politely to other\n"
+	.string "TRAINERS!$"
+
+VermilionCity_PokemonFanClub_Text_SomeoneBragsBragBack:
+	.string "If someone brags, brag right back!$"

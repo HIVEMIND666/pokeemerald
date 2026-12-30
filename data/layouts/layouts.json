@@ -4416,40 +4416,260 @@
       "name": "Kanto_VermilionCity_Layout",
       "width": 48,
       "height": 40,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Slateport",
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoVermilionCity",
       "border_filepath": "data/layouts/Kanto_VermilionCity/border.bin",
       "blockdata_filepath": "data/layouts/Kanto_VermilionCity/map.bin"
     },
     {
       "id": "LAYOUT_KANTO_ROUTE6",
       "name": "Kanto_Route6_Layout",
-      "width": 48,
-      "height": 20,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Slateport",
+      "width": 24,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoVermilionCity",
       "border_filepath": "data/layouts/Kanto_Route6/border.bin",
       "blockdata_filepath": "data/layouts/Kanto_Route6/map.bin"
     },
     {
+      "id": "LAYOUT_KANTO_SAFFRON_CITY_NORTH_SOUTH_ENTRANCE",
+      "name": "Kanto_SaffronCity_NorthSouthEntrance_Layout",
+      "width": 9,
+      "height": 11,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_SaffronCity_NorthSouthEntrance/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_SaffronCity_NorthSouthEntrance/map.bin"
+    },
+    {
       "id": "LAYOUT_KANTO_ROUTE11",
       "name": "Kanto_Route11_Layout",
-      "width": 30,
-      "height": 40,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Slateport",
+      "width": 72,
+      "height": 20,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoVermilionCity",
       "border_filepath": "data/layouts/Kanto_Route11/border.bin",
       "blockdata_filepath": "data/layouts/Kanto_Route11/map.bin"
     },
     {
+      "id": "LAYOUT_KANTO_ENTRANCE_1F",
+      "name": "Kanto_Entrance_1F_Layout",
+      "width": 13,
+      "height": 12,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_Entrance_1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Entrance_1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ENTRANCE_2F",
+      "name": "Kanto_Entrance_2F_Layout",
+      "width": 13,
+      "height": 11,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_Entrance_2F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Entrance_2F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_SSANNE_EXTERIOR",
+      "name": "Kanto_SSAnne_Exterior_Layout",
+      "width": 70,
+      "height": 32,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoVermilionCity",
+      "border_filepath": "data/layouts/Kanto_SSAnne_Exterior/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_SSAnne_Exterior/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_POKEMON_CENTER_1F",
+      "name": "Kanto_PokemonCenter_1F_Layout",
+      "width": 15,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoPokemonCenter",
+      "border_filepath": "data/layouts/Kanto_PokemonCenter_1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PokemonCenter_1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_POKEMON_CENTER_2F",
+      "name": "Kanto_PokemonCenter_2F_Layout",
+      "width": 15,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoPokemonCenter",
+      "border_filepath": "data/layouts/Kanto_PokemonCenter_2F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PokemonCenter_2F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_MART",
+      "name": "Kanto_Mart_Layout",
+      "width": 11,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoMart",
+      "border_filepath": "data/layouts/Kanto_Mart/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Mart/map.bin"
+    },
+    {
       "id": "LAYOUT_KANTO_VERMILION_CITY_GYM",
       "name": "Kanto_VermilionCity_Gym_Layout",
-      "width": 10,
-      "height": 22,
-      "primary_tileset": "gTileset_Building",
-      "secondary_tileset": "gTileset_MauvilleGym",
+      "width": 11,
+      "height": 21,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoVermilionGym",
       "border_filepath": "data/layouts/Kanto_VermilionCity_Gym/border.bin",
       "blockdata_filepath": "data/layouts/Kanto_VermilionCity_Gym/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_HOUSE1",
+      "name": "Kanto_House1_Layout",
+      "width": 11,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding1",
+      "border_filepath": "data/layouts/Kanto_House1/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_House1/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_VERMILION_CITY_POKEMON_FAN_CLUB",
+      "name": "Kanto_VermilionCity_PokemonFanClub_Layout",
+      "width": 12,
+      "height": 12,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoFanClubDaycare",
+      "border_filepath": "data/layouts/Kanto_VermilionCity_PokemonFanClub/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_VermilionCity_PokemonFanClub/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_UNDERGROUND_PATH_ENTRANCE",
+      "name": "Kanto_UndergroundPath_Entrance_Layout",
+      "width": 13,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_UndergroundPath_Entrance/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_UndergroundPath_Entrance/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_UNDERGROUND_PATH_NORTH_SOUTH_TUNNEL",
+      "name": "Kanto_UndergroundPath_NorthSouthTunnel_Layout",
+      "width": 8,
+      "height": 63,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoUndergroundPath",
+      "border_filepath": "data/layouts/Kanto_UndergroundPath_NorthSouthTunnel/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_UndergroundPath_NorthSouthTunnel/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE5",
+      "name": "Kanto_Route5_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCeruleanCity",
+      "border_filepath": "data/layouts/Kanto_Route5/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route5/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE5_POKEMON_DAY_CARE",
+      "name": "Kanto_Route5_PokemonDayCare_Layout",
+      "width": 12,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoFanClubDaycare",
+      "border_filepath": "data/layouts/Kanto_Route5_PokemonDayCare/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route5_PokemonDayCare/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY",
+      "name": "Kanto_CeruleanCity_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCeruleanCity",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY_HOUSE1",
+      "name": "Kanto_CeruleanCity_House1_Layout",
+      "width": 10,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity_House1/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity_House1/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY_HOUSE2",
+      "name": "Kanto_CeruleanCity_House2_Layout",
+      "width": 10,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoBurgledHouse",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity_House2/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity_House2/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY_HOUSE5",
+      "name": "Kanto_CeruleanCity_House5_Layout",
+      "width": 11,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity_House5/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity_House5/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY_BIKE_SHOP",
+      "name": "Kanto_CeruleanCity_BikeShop_Layout",
+      "width": 11,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoBikeShop",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity_BikeShop/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity_BikeShop/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_CERULEAN_CITY_GYM",
+      "name": "Kanto_CeruleanCity_Gym_Layout",
+      "width": 17,
+      "height": 20,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoCeruleanGym",
+      "border_filepath": "data/layouts/Kanto_CeruleanCity_Gym/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_CeruleanCity_Gym/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE24",
+      "name": "Kanto_Route24_Layout",
+      "width": 24,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCeruleanCity",
+      "border_filepath": "data/layouts/Kanto_Route24/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route24/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE25",
+      "name": "Kanto_Route25_Layout",
+      "width": 72,
+      "height": 20,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCeruleanCity",
+      "border_filepath": "data/layouts/Kanto_Route25/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route25/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE25_SEA_COTTAGE",
+      "name": "Kanto_Route25_SeaCottage_Layout",
+      "width": 15,
+      "height": 11,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoSeaCottage",
+      "border_filepath": "data/layouts/Kanto_Route25_SeaCottage/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route25_SeaCottage/map.bin"
     }
   ]
 }

@@ -1442,22 +1442,22 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvilleOldM
     .affineAnims = gDummySpriteAffineAnimTable,
 };
 
-const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_LtSurge = {
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_SSAnne = {
     .tileTag = TAG_NONE,
-    .paletteTag = OBJ_EVENT_PAL_TAG_LT_SURGE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_SS_ANNE,
     .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
-    .size = 256,
-    .width = 16,
-    .height = 32,
+    .size = 4096,
+    .width = 128,
+    .height = 64,
     .paletteSlot = PALSLOT_NPC_SPECIAL,
     .shadowSize = SHADOW_SIZE_M,
     .inanimate = FALSE,
     .disableReflectionPaletteLoad = FALSE,
-    .tracks = TRACKS_FOOT,
-    .oam = &gObjectEventBaseOam_16x32,
-    .subspriteTables = sOamTables_16x32,
+    .tracks = TRACKS_NONE,
+    .oam = &gObjectEventBaseOam_8x8,
+    .subspriteTables = sOamTables_128x64,
     .anims = sAnimTable_Standard,
-    .images = sPicTable_LtSurge,
+    .images = sPicTable_SSAnne,
     .affineAnims = gDummySpriteAffineAnimTable,
 };
 

@@ -64,6 +64,7 @@
 #include "frontier_util.h"
 #include "constants/abilities.h"
 #include "constants/layouts.h"
+#include "constants/heal_locations.h"
 #include "constants/map_types.h"
 #include "constants/region_map_sections.h"
 #include "constants/songs.h"
@@ -1725,6 +1726,16 @@ void CB2_ContinueSavedGame(void)
 
     LoadSaveblockMapHeader();
     ClearDiveAndHoleWarps();
+    // Saves from before Kanto had FireRed's maps could be inside a wall now
+    if (!FlagGet(FLAG_KANTO_HAS_FIRERED_MAPS))
+    {
+        FlagSet(FLAG_KANTO_HAS_FIRERED_MAPS);
+        if (IsPlayerInKanto())
+        {
+            SetContinueGameWarpToHealLocation(HEAL_LOCATION_VERMILION_CITY);
+            SetContinueGameWarpStatus();
+        }
+    }
     trainerHillMapId = GetCurrentTrainerHillMapId();
     if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR)
         LoadBattlePyramidFloorObjectEventScripts();

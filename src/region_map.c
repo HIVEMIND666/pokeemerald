@@ -995,9 +995,14 @@ static mapsec_u16_t GetMapSecIdAt(u16 x, u16 y)
     return sRegionMap_MapSectionLayout[y][x];
 }
 
+bool8 IsKantoMapSec(mapsec_u16_t mapSecId)
+{
+    return mapSecId >= MAPSEC_PALLET_TOWN && mapSecId <= MAPSEC_SPECIAL_AREA;
+}
+
 bool8 IsPlayerInKanto(void)
 {
-    return gMapHeader.regionMapSectionId >= MAPSEC_PALLET_TOWN && gMapHeader.regionMapSectionId <= MAPSEC_SPECIAL_AREA;
+    return IsKantoMapSec(gMapHeader.regionMapSectionId);
 }
 
 static void InitMapBasedOnPlayerLocation(void)

@@ -3,7 +3,7 @@ VermilionCity_PokemonCenter_1F_MapScripts::
 	map_script MAP_SCRIPT_ON_RESUME, CableClub_OnResume
 	.byte 0
 
-VermilionCity_PokemonCenter_1F_OnTransition:
+VermilionCity_PokemonCenter_1F_OnTransition::
 	setrespawn HEAL_LOCATION_VERMILION_CITY
 	end
 
@@ -15,22 +15,43 @@ VermilionCity_PokemonCenter_1F_EventScript_Nurse::
 	release
 	end
 
+VermilionCity_PokemonCenter_1F_EventScript_CooltrainerF::
+	msgbox VermilionCity_PokemonCenter_1F_Text_RematchUrge, MSGBOX_NPC
+	end
+
+VermilionCity_PokemonCenter_1F_EventScript_Man::
+	msgbox VermilionCity_PokemonCenter_1F_Text_PoisonedMonFaintedWhileWalking, MSGBOX_NPC
+	end
+
 VermilionCity_PokemonCenter_1F_EventScript_Hiker::
-	msgbox VermilionCity_PokemonCenter_1F_Text_WeakToSpecificTypes, MSGBOX_NPC
+	msgbox VermilionCity_PokemonCenter_1F_Text_TrainerMonsStrongerThanWild, MSGBOX_NPC
 	end
 
 VermilionCity_PokemonCenter_1F_EventScript_Youngster::
-	msgbox VermilionCity_PokemonCenter_1F_Text_PoisonedWhileWalking, MSGBOX_NPC
+	msgbox VermilionCity_PokemonCenter_1F_Text_AllMonWeakToSpecificTypes, MSGBOX_NPC
 	end
 
-VermilionCity_PokemonCenter_1F_Text_WeakToSpecificTypes:
+VermilionCity_PokemonCenter_1F_Text_PoisonedMonFaintedWhileWalking:
+	.string "My POKéMON was poisoned!\n"
+	.string "It fainted while we were walking!$"
+
+VermilionCity_PokemonCenter_1F_Text_TrainerMonsStrongerThanWild:
+	.string "Even if they are the same level,\n"
+	.string "POKéMON can have very different\l"
+	.string "stats and abilities.\p"
+	.string "A POKéMON raised by a TRAINER is\n"
+	.string "stronger than one in the wild.$"
+
+VermilionCity_PokemonCenter_1F_Text_AllMonWeakToSpecificTypes:
 	.string "It is true that a higher-level\n"
 	.string "POKéMON will be more powerful…\p"
-	.string "But all POKéMON have weak points\n"
-	.string "against specific types.\p"
-	.string "LT. SURGE's ELECTRIC POKéMON can't do\n"
-	.string "a thing to GROUND types!$"
+	.string "But, all POKéMON will have weak\n"
+	.string "points against specific types.\p"
+	.string "So, there appears to be no\n"
+	.string "universally strong POKéMON.$"
 
-VermilionCity_PokemonCenter_1F_Text_PoisonedWhileWalking:
-	.string "My POKéMON was poisoned! It fainted\n"
-	.string "while we were walking!$"
+VermilionCity_PokemonCenter_1F_Text_RematchUrge:
+	.string "In HOENN, TRAINERS call each other on\n"
+	.string "the POKéNAV for a rematch, don't they?\p"
+	.string "Here in KANTO you just have to be in\n"
+	.string "the right place at the right time.$"

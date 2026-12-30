@@ -4,8 +4,10 @@ SlateportCity_Harbor_MapScripts::
 
 SlateportCity_Harbor_OnTransition:
 	setescapewarp MAP_SLATEPORT_CITY, 28, 13
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_SS_ANNE
+	call_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_Harbor_EventScript_ShowSSTidal
 	setvar VAR_TEMP_1, 0
-	@ The S.S. Anne from Kanto is docked here until the S.S. Tidal is finished, and looks the same.
+	@ The S.S. Anne from Kanto is docked here until the S.S. Tidal is finished.
 	@ The Aqua escape scene needs the dock for the submarine.
 	call SlateportCity_Harbor_EventScript_ShowFerry
 	call_if_eq VAR_SLATEPORT_HARBOR_STATE, 1, SlateportCity_Harbor_EventScript_ReadyAquaEscapeScene
@@ -151,6 +153,11 @@ SlateportCity_Harbor_Movement_PlayerWalkUp:
 	walk_up
 	step_end
 
+@ The S.S. Anne docks here until the S.S. Tidal is finished.
+SlateportCity_Harbor_EventScript_ShowSSTidal::
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_SS_TIDAL
+	return
+
 SlateportCity_Harbor_EventScript_FerryAttendant::
 	lock
 	faceplayer
@@ -178,7 +185,7 @@ SlateportCity_Harbor_EventScript_Vermilion::
 SlateportCity_Harbor_EventScript_SailToVermilion::
 	call SlateportCity_Harbor_EventScript_BoardFerry
 	setrespawn HEAL_LOCATION_VERMILION_CITY
-	warp MAP_VERMILION_CITY_HARBOR, 8, 11
+	warp MAP_SSANNE_EXTERIOR, 32, 9
 	waitstate
 	release
 	end

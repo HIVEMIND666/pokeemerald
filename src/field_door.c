@@ -1,6 +1,7 @@
 #include "global.h"
 #include "event_data.h"
 #include "field_door.h"
+#include "region_map.h"
 #include "field_camera.h"
 #include "fieldmap.h"
 #include "metatile_behavior.h"
@@ -280,6 +281,13 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     {},
 };
 
+#include "data/kanto_doors.h"
+
+static const struct DoorGraphics *GetDoorAnimGraphicsTable(void)
+{
+    return IsPlayerInKanto() ? sKantoDoorAnimGraphicsTable : sDoorAnimGraphicsTable;
+}
+
 // NOTE: The tiles of a door's animation must be copied to VRAM because they are not already part of any given tileset.
 //       This means that if there are any pre-existing tiles in this copied region that are visible when the door
 //       animation is played they will be overwritten.
@@ -507,19 +515,19 @@ static s8 GetDoorSoundType(const struct DoorGraphics *gfx, u32 x, u32 y)
 // Debug? Same as FieldAnimateDoorOpen but doesnt return or check if metatile is actually a door
 static void UNUSED Debug_FieldAnimateDoorOpen(u32 x, u32 y)
 {
-    StartDoorOpenAnimation(sDoorAnimGraphicsTable, x, y);
+    StartDoorOpenAnimation(GetDoorAnimGraphicsTable(), x, y);
 }
 
 void FieldSetDoorOpened(u32 x, u32 y)
 {
     if (MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))
-        DrawOpenedDoor(sDoorAnimGraphicsTable, x, y);
+        DrawOpenedDoor(GetDoorAnimGraphicsTable(), x, y);
 }
 
 void FieldSetDoorClosed(u32 x, u32 y)
 {
     if (MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))
-        DrawClosedDoor(sDoorAnimGraphicsTable, x, y);
+        DrawClosedDoor(GetDoorAnimGraphicsTable(), x, y);
 }
 
 s8 FieldAnimateDoorClose(u32 x, u32 y)
@@ -527,7 +535,7 @@ s8 FieldAnimateDoorClose(u32 x, u32 y)
     if (!MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))
         return -1;
     else
-        return StartDoorCloseAnimation(sDoorAnimGraphicsTable, x, y);
+        return StartDoorCloseAnimation(GetDoorAnimGraphicsTable(), x, y);
 }
 
 s8 FieldAnimateDoorOpen(u32 x, u32 y)
@@ -535,7 +543,7 @@ s8 FieldAnimateDoorOpen(u32 x, u32 y)
     if (!MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))
         return -1;
     else
-        return StartDoorOpenAnimation(sDoorAnimGraphicsTable, x, y);
+        return StartDoorOpenAnimation(GetDoorAnimGraphicsTable(), x, y);
 }
 
 bool8 FieldIsDoorAnimationRunning(void)
@@ -545,7 +553,7 @@ bool8 FieldIsDoorAnimationRunning(void)
 
 u32 GetDoorSoundEffect(u32 x, u32 y)
 {
-    int sound = GetDoorSoundType(sDoorAnimGraphicsTable, x, y);
+    int sound = GetDoorSoundType(GetDoorAnimGraphicsTable(), x, y);
 
     if (sound == DOOR_SOUND_NORMAL)
         return SE_DOOR;

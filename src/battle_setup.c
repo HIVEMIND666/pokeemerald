@@ -26,6 +26,7 @@
 #include "secret_base.h"
 #include "string_util.h"
 #include "overworld.h"
+#include "region_map.h"
 #include "field_weather.h"
 #include "battle_tower.h"
 #include "gym_leader_rematch.h"
@@ -1493,6 +1494,25 @@ void PlayTrainerEncounterMusic(void)
             break;
         default:
             music = MUS_ENCOUNTER_SUSPICIOUS;
+        }
+
+        // Kanto has FireRed's three encounter themes
+        if (IsPlayerInKanto())
+        {
+            switch (GetTrainerEncounterMusicId(trainerId))
+            {
+            case TRAINER_ENCOUNTER_MUSIC_FEMALE:
+            case TRAINER_ENCOUNTER_MUSIC_GIRL:
+            case TRAINER_ENCOUNTER_MUSIC_TWINS:
+                music = MUS_RG_ENCOUNTER_GIRL;
+                break;
+            case TRAINER_ENCOUNTER_MUSIC_SUSPICIOUS:
+                music = MUS_RG_ENCOUNTER_ROCKET;
+                break;
+            default:
+                music = MUS_RG_ENCOUNTER_BOY;
+                break;
+            }
         }
         PlayNewMapMusic(music);
     }

@@ -366,13 +366,11 @@ static const union AnimCmd *const sAnims_RubySapphireBrendan[] ={
     sAnim_GeneralFrame0,
 };
 
-static const union AnimCmd *const sAnims_LeaderLtSurge[] ={
-    sAnim_GeneralFrame0,
-};
-
 static const union AnimCmd *const sAnims_RubySapphireMay[] ={
     sAnim_GeneralFrame0,
 };
+
+#include "kanto_front_pics.h"
 
 const union AnimCmd *const *const gTrainerFrontAnimsPtrTable[] =
 {
@@ -469,5 +467,5 @@ const union AnimCmd *const *const gTrainerFrontAnimsPtrTable[] =
     [TRAINER_PIC_LEAF] = sAnims_Leaf,
     [TRAINER_PIC_RS_BRENDAN] = sAnims_RubySapphireBrendan,
     [TRAINER_PIC_RS_MAY] = sAnims_RubySapphireMay,
-    [TRAINER_PIC_LEADER_LT_SURGE] = sAnims_LeaderLtSurge,
+    KANTO_TRAINER_PIC_ANIMS
 };

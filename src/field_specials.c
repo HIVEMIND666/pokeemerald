@@ -4274,7 +4274,7 @@ u8 Script_TryGainNewFanFromCounter(void)
 void SetVermilionTrashCans(void)
 {
     static const s8 sDirections[][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
-    const s32 columns = 4, rows = 3;
+    const s32 columns = 5, rows = 3;
     s32 x = Random() % columns;
     s32 y = Random() % rows;
     s32 x2, y2;

@@ -1,7 +1,11 @@
 VermilionCity_PokemonCenter_2F_MapScripts::
-	map_script MAP_SCRIPT_ON_FRAME_TABLE, CableClub_OnFrame
-	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, CableClub_OnWarp
-	map_script MAP_SCRIPT_ON_LOAD, CableClub_OnLoad
-	map_script MAP_SCRIPT_ON_TRANSITION, CableClub_OnTransition
 	.byte 0
 
+VermilionCity_PokemonCenter_2F_EventScript_Attendant::
+	msgbox VermilionCity_PokemonCenter_2F_Text_LinkClosed, MSGBOX_NPC
+	end
+
+VermilionCity_PokemonCenter_2F_Text_LinkClosed:
+	.string "I'm sorry. Our link to other TRAINERS\n"
+	.string "isn't working at the moment.\p"
+	.string "Please come again!$"

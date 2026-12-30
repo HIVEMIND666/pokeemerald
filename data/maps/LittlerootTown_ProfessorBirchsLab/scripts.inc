@@ -160,6 +160,7 @@ LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex:
 LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex::
 	lockall
 	delay 30
+	goto_if_set FLAG_SYS_NATIONAL_DEX, LittlerootTown_ProfessorBirchsLab_EventScript_AlreadyHasNationalDex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational, MSGBOX_DEFAULT
 	closemessage
 	applywaitmovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchRetrievePokedexes
@@ -192,6 +193,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex::
 	waitfanfare
 	setflag FLAG_SYS_NATIONAL_DEX
 	special EnableNationalPokedex
+
+LittlerootTown_ProfessorBirchsLab_EventScript_PlayerIsChampion::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCH
@@ -200,6 +203,12 @@ LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex::
 	setvar VAR_SCOTT_BF_CALL_STEP_COUNTER, 0
 	setflag FLAG_SCOTT_CALL_BATTLE_FRONTIER
 	releaseall
+	end
+
+@ The captain of the S.S. ANNE already upgraded the POKéDEX in Kanto
+LittlerootTown_ProfessorBirchsLab_EventScript_AlreadyHasNationalDex::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_KantoResearchHelped, MSGBOX_DEFAULT
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_PlayerIsChampion
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_MayUpgradeComment::
@@ -822,6 +831,14 @@ LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational:
 	.string "me to upgrade your POKéDEX to\l"
 	.string "the NATIONAL Mode.\p"
 	.string "Here, let me see your POKéDEX units.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_KantoResearchHelped:
+	.string "PROF. BIRCH: {PLAYER}{KUN}! Ever since you\n"
+	.string "sailed to KANTO with that NATIONAL\l"
+	.string "Mode POKéDEX, new facts have been\l"
+	.string "coming to light.\p"
+	.string "The POKéMON of HOENN and KANTO have\n"
+	.string "more in common than I ever knew.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool:
 	.string "MAY: Eheheh!\p"

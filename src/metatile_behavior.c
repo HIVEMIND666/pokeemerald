@@ -287,7 +287,7 @@ bool8 MetatileBehavior_IsSurfableWaterOrUnderwater(u8 metatileBehavior)
 
 bool8 MetatileBehavior_IsEastArrowWarp(u8 metatileBehavior)
 {
-    if (metatileBehavior == MB_EAST_ARROW_WARP)
+    if (metatileBehavior == MB_EAST_ARROW_WARP || metatileBehavior == MB_EAST_STAIR_WARP)
         return TRUE;
     else
         return FALSE;
@@ -295,7 +295,7 @@ bool8 MetatileBehavior_IsEastArrowWarp(u8 metatileBehavior)
 
 bool8 MetatileBehavior_IsWestArrowWarp(u8 metatileBehavior)
 {
-    if (metatileBehavior == MB_WEST_ARROW_WARP)
+    if (metatileBehavior == MB_WEST_ARROW_WARP || metatileBehavior == MB_WEST_STAIR_WARP)
         return TRUE;
     else
         return FALSE;

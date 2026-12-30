@@ -687,7 +687,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Austina[] = {
     {
     .iv = 0,
     .lvl = 26,
-    .species = SPECIES_MARILL,
+    .species = SPECIES_SLOWPOKE,
     }
 };
 
@@ -1358,7 +1358,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Kindra[] = {
     {
     .iv = 0,
     .lvl = 30,
-    .species = SPECIES_SHUPPET,
+    .species = SPECIES_MISDREAVUS,
     }
 };
 
@@ -1371,7 +1371,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Tammy[] = {
     {
     .iv = 0,
     .lvl = 29,
-    .species = SPECIES_SHUPPET,
+    .species = SPECIES_MISDREAVUS,
     }
 };
 
@@ -1925,7 +1925,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Matthew[] = {
     {
     .iv = 0,
     .lvl = 26,
-    .species = SPECIES_CARVANHA,
+    .species = SPECIES_MANTINE,
     }
 };
 
@@ -2164,7 +2164,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Hitoshi[] = {
     {
     .iv = 50,
     .lvl = 32,
-    .species = SPECIES_MACHOP,
+    .species = SPECIES_TYROGUE,
     },
     {
     .iv = 200,
@@ -2185,7 +2185,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Koichi[] = {
     {
     .iv = 100,
     .lvl = 24,
-    .species = SPECIES_MACHOP,
+    .species = SPECIES_TYROGUE,
     },
     {
     .iv = 150,
@@ -2461,7 +2461,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Jeff[] = {
     {
     .iv = 100,
     .lvl = 22,
-    .species = SPECIES_SLUGMA,
+    .species = SPECIES_QUILAVA,
     }
 };
 
@@ -2485,7 +2485,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Keegan[] = {
     {
     .iv = 120,
     .lvl = 23,
-    .species = SPECIES_SLUGMA,
+    .species = SPECIES_MAGBY,
     }
 };
 
@@ -3037,7 +3037,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Kayla[] = {
     {
     .iv = 0,
     .lvl = 26,
-    .species = SPECIES_NATU,
+    .species = SPECIES_SMOOCHUM,
     },
     {
     .iv = 0,
@@ -4939,7 +4939,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Camden[] = {
     {
     .iv = 0,
     .lvl = 33,
-    .species = SPECIES_STARYU,
+    .species = SPECIES_MANTINE,
     }
 };
 
@@ -5439,7 +5439,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Jani[] = {
     {
     .iv = 0,
     .lvl = 26,
-    .species = SPECIES_MARILL,
+    .species = SPECIES_TOTODILE,
     }
 };
 
@@ -5866,7 +5866,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Grace[] = {
     {
     .iv = 0,
     .lvl = 34,
-    .species = SPECIES_MARILL,
+    .species = SPECIES_CROCONAW,
     }
 };
 
@@ -6008,7 +6008,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Carlee[] = {
     {
     .iv = 0,
     .lvl = 35,
-    .species = SPECIES_SEAKING,
+    .species = SPECIES_FERALIGATR,
     }
 };
 
@@ -7275,7 +7275,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Halle[] = {
     {
     .iv = 0,
     .lvl = 43,
-    .species = SPECIES_ABSOL,
+    .species = SPECIES_SNEASEL,
     }
 };
 
@@ -7507,7 +7507,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Jenna[] = {
     {
     .iv = 50,
     .lvl = 28,
-    .species = SPECIES_LOTAD,
+    .species = SPECIES_BAYLEEF,
     },
     {
     .iv = 50,
@@ -7530,7 +7530,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Sophia[] = {
     {
     .iv = 50,
     .lvl = 38,
-    .species = SPECIES_ROSELIA,
+    .species = SPECIES_MEGANIUM,
     }
 };
 
@@ -8739,7 +8739,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Ashley[] = {
     {
     .iv = 100,
     .lvl = 27,
-    .species = SPECIES_SWABLU,
+    .species = SPECIES_TOGEPI,
     }
 };
 
@@ -9862,7 +9862,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Andres1[] = {
     {
     .iv = 50,
     .lvl = 25,
-    .species = SPECIES_SANDSHREW,
+    .species = SPECIES_SUDOWOODO,
     }
 };
 
@@ -10141,7 +10141,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Dayton[] = {
     {
     .iv = 0,
     .lvl = 25,
-    .species = SPECIES_SLUGMA,
+    .species = SPECIES_QUILAVA,
     },
     {
     .iv = 0,
@@ -12435,7 +12435,7 @@ static const struct TrainerMonNoItemDefaultMoves sParty_MayLinkPlaceholder[] = {
     }
 };
 
-// Kanto
+// Kanto. The rest are made by tools/import_kanto.
 
 static const struct TrainerMonItemCustomMoves sParty_KantoLtSurge[] = {
     {
@@ -12468,36 +12468,58 @@ static const struct TrainerMonItemCustomMoves sParty_KantoLtSurge[] = {
     }
 };
 
-static const struct TrainerMonNoItemDefaultMoves sParty_KantoDwayne[] = {
+static const struct TrainerMonItemCustomMoves sParty_KantoMisty[] = {
     {
-    .iv = 50,
-    .lvl = 28,
-    .species = SPECIES_PIKACHU,
-    },
-    {
-    .iv = 50,
-    .lvl = 28,
-    .species = SPECIES_PIKACHU,
-    }
-};
-
-static const struct TrainerMonNoItemDefaultMoves sParty_KantoBaily[] = {
-    {
-    .iv = 50,
-    .lvl = 28,
-    .species = SPECIES_VOLTORB,
-    },
-    {
-    .iv = 50,
-    .lvl = 28,
-    .species = SPECIES_MAGNEMITE,
-    }
-};
-
-static const struct TrainerMonNoItemDefaultMoves sParty_KantoTucker[] = {
-    {
-    .iv = 100,
+    .iv = 200,
     .lvl = 30,
-    .species = SPECIES_PIKACHU,
+    .species = SPECIES_GOLDUCK,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_WATER_PULSE, MOVE_CONFUSION, MOVE_DISABLE, MOVE_SCRATCH}
+    },
+    {
+    .iv = 200,
+    .lvl = 31,
+    .species = SPECIES_STARYU,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_WATER_PULSE, MOVE_SWIFT, MOVE_RECOVER, MOVE_COSMIC_POWER}
+    },
+    {
+    .iv = 220,
+    .lvl = 31,
+    .species = SPECIES_SEADRA,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_WATER_PULSE, MOVE_TWISTER, MOVE_SMOKESCREEN, MOVE_AGILITY}
+    },
+    {
+    .iv = 250,
+    .lvl = 34,
+    .species = SPECIES_STARMIE,
+    .heldItem = ITEM_SITRUS_BERRY,
+    .moves = {MOVE_WATER_PULSE, MOVE_PSYCHIC, MOVE_ICE_BEAM, MOVE_RECOVER}
     }
 };
+
+static const struct TrainerMonNoItemDefaultMoves sParty_KantoBlue1[] = {
+    {
+    .iv = 150,
+    .lvl = 31,
+    .species = SPECIES_PIDGEOTTO,
+    },
+    {
+    .iv = 150,
+    .lvl = 30,
+    .species = SPECIES_KADABRA,
+    },
+    {
+    .iv = 150,
+    .lvl = 30,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 200,
+    .lvl = 33,
+    .species = SPECIES_WARTORTLE,
+    }
+};
+
+#include "kanto_trainer_parties.h"
