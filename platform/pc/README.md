@@ -44,6 +44,13 @@ middle of the frame.
 
 - `field_view.c` finds the map tiles outside that area, including those of
   neighboring maps. People in a neighboring map appear once the player enters it.
+- The land and sea beyond the maps is drawn in advance, one picture for each group of
+  connected maps, so it stays the same whichever map the player is on.
+  `tools/scenery/make_scenery.py` (needs numpy, scipy and Pillow) continues the terrain at
+  the maps' edges and adds shores, tree lines and cliffs. Run it again after changing the
+  edge of an outdoor map or connecting a new one; `--pictures FOLDER` shows the whole
+  region. `src/scenery.c` looks the result up. Spots that need a hand go in `cerulean` and
+  the like in that script. Places without scenery repeat their map's border.
 - Sprites that belong to the map must be made with `CreateWorldSprite`, or have
   `coordOffsetEnabled` set. Weather uses `SetWeatherSprite`.
   Others are treated as interface and doubled.

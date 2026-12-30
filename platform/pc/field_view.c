@@ -13,12 +13,13 @@
 #include "main.h"
 #include "overworld.h"
 #include "palette.h"
+#include "scenery.h"
 #include "constants/field_effects.h"
 #include "field_view.h"
 #include "host.h"
 #include "pc_internal.h"
 
-#define MAX_TILESETS 16
+#define MAX_TILESETS 24
 #define TILESET_BYTES 0x4000
 
 struct FieldView gPcFieldView;
@@ -275,7 +276,8 @@ static void UseTilemap(int col, int row)
 
 void PcUpdateFieldView(void)
 {
-    s32 mapWidth, mapHeight;
+    const struct SceneryRegion *scenery;
+    s32 mapWidth, mapHeight, sceneryX, sceneryY;
     int col, row, firstCol, lastCol, firstRow, lastRow, margin;
 
     // The pause menu looks like the start menu on the map, if that is behind it.
@@ -297,6 +299,7 @@ void PcUpdateFieldView(void)
     mapWidth = gBackupMapLayout.width - MAP_OFFSET_W;
     mapHeight = gBackupMapLayout.height - MAP_OFFSET_H;
     sNumLayouts = 0;
+    scenery = FindScenery(&sceneryX, &sceneryY);
     gPcFieldView.fillInterface = IsBattleTransitionActive()
                               || FieldEffectActiveListContains(FLDEFF_FIELD_MOVE_SHOW_MON);
 
@@ -332,10 +335,17 @@ void PcUpdateFieldView(void)
                 continue;
             }
 
-            layout = FindConnectedBlock(&gMapHeader, x, y, 2, &block);
+            layout = FindConnectedBlock(&gMapHeader, x, y, scenery != NULL ? 1 : 2, &block);
+            if (layout == NULL && scenery != NULL)
+                layout = FindSceneryBlock(scenery, sceneryX + x, sceneryY + y, &block);
             if (layout != NULL)
             {
-                SetMetatile(col, row, layout, UNPACK_METATILE(block), GetLayoutSource(layout));
+                block = UNPACK_METATILE(block);
+                // Most of the scenery only needs the tiles that all of a region's maps share.
+                if (block < NUM_METATILES_IN_PRIMARY && layout->primaryTileset == gMapHeader.mapLayout->primaryTileset)
+                    SetMetatile(col, row, layout, block, FIELD_SOURCE_VRAM);
+                else
+                    SetMetatile(col, row, layout, block, GetLayoutSource(layout));
             }
             else
             {

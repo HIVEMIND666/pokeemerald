@@ -17,7 +17,7 @@ enum
     FIELD_SOURCE_OTHER,   // the first of the neighboring maps' tilesets
 };
 
-#define MAX_OTHER_LAYOUTS 8
+#define MAX_OTHER_LAYOUTS 16
 
 struct FieldTile
 {
