@@ -32,6 +32,7 @@
 #include <unistd.h>
 
 static int sWideView = 1;
+static int sAutosave = 1;
 static int sSmallInterface = 1;
 static int sWindowW = 960;
 static int sWindowH = 640;
@@ -367,6 +368,21 @@ void HostLockSave(void)
 
 void HostUnlockSave(void)
 {
+}
+
+int HostMoveFile(const char *from, const char *to)
+{
+    return rename(from, to) == 0;
+}
+
+int HostGetAutosave(void)
+{
+    return sAutosave;
+}
+
+void HostSetAutosave(int on)
+{
+    sAutosave = on;
 }
 
 static void OnFault(int sig, siginfo_t *info, void *context)

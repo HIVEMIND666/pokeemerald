@@ -12,6 +12,7 @@
 #include "graphics.h"
 #include "international_string_util.h"
 #include "link.h"
+#include "m4a.h"
 #include "main.h"
 #include "menu.h"
 #include "list_menu.h"
@@ -240,6 +241,7 @@ static void Task_NewGameBirchSpeech_Cleanup(u8);
 static void SpriteCB_Null(struct Sprite *);
 static void Task_NewGameBirchSpeech_ReturnFromNamingScreenShowTextbox(u8);
 static void MainMenu_FormatSavegamePlayer(void);
+static void MainMenu_PrintSaveName(void);
 static void MainMenu_FormatSavegamePokedex(void);
 static void MainMenu_FormatSavegameTime(void);
 static void MainMenu_FormatSavegameBadges(void);
@@ -737,6 +739,15 @@ static void Task_WaitForBatteryDryErrorWindow(u8 taskId)
     }
 }
 
+static void LoadGenderTextColor(void)
+{
+    // Note: If there is no save file, the save block is zeroed out,
+    // so the default gender is MALE.
+    u16 palette = gSaveBlock2Ptr->playerGender == MALE ? RGB(4, 16, 31) : RGB(31, 3, 21);
+
+    LoadPalette(&palette, BG_PLTT_ID(15) + 1, PLTT_SIZEOF(1));
+}
+
 static void Task_DisplayMainMenu(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
@@ -764,18 +775,7 @@ static void Task_DisplayMainMenu(u8 taskId)
         palette = RGB(26, 26, 25);
         LoadPalette(&palette, BG_PLTT_ID(15) + 12, PLTT_SIZEOF(1));
 
-        // Note: If there is no save file, the save block is zeroed out,
-        // so the default gender is MALE.
-        if (gSaveBlock2Ptr->playerGender == MALE)
-        {
-            palette = RGB(4, 16, 31);
-            LoadPalette(&palette, BG_PLTT_ID(15) + 1, PLTT_SIZEOF(1));
-        }
-        else
-        {
-            palette = RGB(31, 3, 21);
-            LoadPalette(&palette, BG_PLTT_ID(15) + 1, PLTT_SIZEOF(1));
-        }
+        LoadGenderTextColor();
 
         switch (gTasks[taskId].tMenuType)
         {
@@ -881,6 +881,64 @@ static void Task_HighlightSelectedMainMenuItem(u8 taskId)
     gTasks[taskId].func = Task_HandleMainMenuInput;
 }
 
+// Beside CONTINUE: which save it continues from, with arrows if the player can choose.
+#define SAVE_NAME_LEFT  96
+#define SAVE_NAME_WIDTH (MENU_WIDTH * 8 - SAVE_NAME_LEFT)
+#define SAVE_ARROW_WIDTH 16
+
+static void MainMenu_PrintSaveName(void)
+{
+    static const u8 sText_Autosave[] = _("AUTOSAVE");
+    static const u8 sText_ManualSave[] = _("MANUAL SAVE");
+    static const u8 sText_LeftArrow[] = _("{LEFT_ARROW}");
+    static const u8 sText_RightArrow[] = _("{RIGHT_ARROW}");
+    const u8 *name = IsAutosaveLoaded() ? sText_Autosave : sText_ManualSave;
+
+    if (HasOtherSave())
+    {
+        AddTextPrinterParameterized3(2, FONT_NORMAL, SAVE_NAME_LEFT + 4, 1, sTextColor_Headers, TEXT_SKIP_DRAW, sText_LeftArrow);
+        AddTextPrinterParameterized3(2, FONT_NORMAL, MENU_WIDTH * 8 - 12, 1, sTextColor_Headers, TEXT_SKIP_DRAW, sText_RightArrow);
+        AddTextPrinterParameterized3(2, FONT_NORMAL, SAVE_NAME_LEFT + GetStringCenterAlignXOffset(FONT_NORMAL, name, SAVE_NAME_WIDTH), 1, sTextColor_Headers, TEXT_SKIP_DRAW, name);
+    }
+    else if (IsAutosaveLoaded())
+    {
+        AddTextPrinterParameterized3(2, FONT_NORMAL, GetStringRightAlignXOffset(FONT_NORMAL, name, MENU_WIDTH * 8), 1, sTextColor_Headers, TEXT_SKIP_DRAW, name);
+    }
+}
+
+// Left and right switch between the autosave and the save.
+static void MainMenuChooseSave(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s32 menuType;
+
+    if (tMenuType == HAS_NO_SAVED_GAME || !HasOtherSave())
+        return;
+    if (!tIsScrolled)
+    {
+        PcMouseAddButton(MENU_LEFT * 8 + SAVE_NAME_LEFT, MENU_TOP_WIN2 * 8, SAVE_ARROW_WIDTH, 16, DPAD_LEFT);
+        PcMouseAddButton((MENU_LEFT + MENU_WIDTH) * 8 - SAVE_ARROW_WIDTH, MENU_TOP_WIN2 * 8, SAVE_ARROW_WIDTH, 16, DPAD_RIGHT);
+    }
+    if (tCurrItem != 0 || !JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+        return;
+
+    PlaySE(SE_SELECT);
+    LoadOtherSave();
+    SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);
+    menuType = IsMysteryGiftEnabled() ? HAS_MYSTERY_GIFT : HAS_SAVED_GAME;
+    if (menuType != tMenuType)
+    {
+        SetMainCallback2(CB2_ReinitMainMenu);
+        return;
+    }
+    LoadGenderTextColor();
+    LoadMainMenuWindowFrameTiles(0, MAIN_MENU_BORDER_TILE);
+    FillWindowPixelBuffer(2, PIXEL_FILL(0xA));
+    AddTextPrinterParameterized3(2, FONT_NORMAL, 0, 1, sTextColor_Headers, TEXT_SKIP_DRAW, gText_MainMenuContinue);
+    MainMenu_FormatSavegameText();
+    CopyWindowToVram(2, COPYWIN_GFX);
+}
+
 static void MainMenuFollowMouse(u8 taskId)
 {
     static const u8 sTops[] = {MENU_TOP_WIN2, MENU_TOP_WIN3, MENU_TOP_WIN4, MENU_TOP_WIN5, MENU_TOP_WIN6};
@@ -912,6 +970,7 @@ static bool8 HandleMainMenuInput(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     MainMenuFollowMouse(taskId);
+    MainMenuChooseSave(taskId);
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -2153,6 +2212,7 @@ static void CreateMainMenuErrorWindow(const u8 *str)
 
 static void MainMenu_FormatSavegameText(void)
 {
+    MainMenu_PrintSaveName();
     MainMenu_FormatSavegamePlayer();
     MainMenu_FormatSavegamePokedex();
     MainMenu_FormatSavegameTime();

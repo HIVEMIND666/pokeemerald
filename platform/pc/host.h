@@ -66,6 +66,11 @@ const char *HostSavePath(void);
 // Held while the save file is written, so closing the window can't cut it short.
 void HostLockSave(void);
 void HostUnlockSave(void);
+// Renames a file, replacing any that has the new name. Returns 0 if it can't.
+int HostMoveFile(const char *from, const char *to);
+// Whether the player wants autosaves.
+int HostGetAutosave(void);
+void HostSetAutosave(int on);
 
 // Boots the game. Never returns.
 void PcGameMain(void);

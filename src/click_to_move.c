@@ -800,6 +800,9 @@ static bool32 ShouldBrake(s32 step)
     // From a standstill, the first tile is slow again.
     if (gPlayerAvatar.bikeSpeed == PLAYER_SPEED_STANDING)
         return gPlayerAvatar.bikeFrameCounter != 0;
+    // Too fast to stop there. Roll past, and then come back slowly.
+    if (gPlayerAvatar.bikeSpeed > left)
+        return TRUE;
     for (i = step; i < sWalk.numSteps && i < step + gPlayerAvatar.bikeSpeed; i++)
         if (sWalk.steps[i].direction != GetPlayerMovementDirection())
             return FALSE;

@@ -40,6 +40,7 @@ enum
     OPTION_BATTLE_SCENE,
     OPTION_BATTLE_STYLE,
     OPTION_FAST_FORWARD,
+    OPTION_AUTOSAVE,
     OPTION_FRAME,
     OPTION_CONTROLS,
     OPTION_RUNNING,
@@ -124,6 +125,8 @@ static const struct Option sOptions[OPTION_COUNT] =
         {COMPOUND_STRING("SHIFT"), COMPOUND_STRING("SET")}},
     [OPTION_FAST_FORWARD] = {PAGE_GAME, STYLE_CHOICES, COMPOUND_STRING("FAST FORWARD"),
         {COMPOUND_STRING("×2"), COMPOUND_STRING("×4"), COMPOUND_STRING("×8")}},
+    [OPTION_AUTOSAVE] = {PAGE_GAME, STYLE_CHOICES, COMPOUND_STRING("AUTOSAVE"),
+        {COMPOUND_STRING("ON"), COMPOUND_STRING("OFF")}},
     [OPTION_FRAME] = {PAGE_GAME, STYLE_LIST, gText_Frame},
     [OPTION_CONTROLS] = {PAGE_CONTROLS, STYLE_LIST, COMPOUND_STRING("PLAY WITH"),
         {COMPOUND_STRING("KEYBOARD"), COMPOUND_STRING("KEYS & MOUSE"), COMPOUND_STRING("MOUSE")}},
@@ -307,6 +310,7 @@ static void LoadValues(void)
     sMenu.values[OPTION_BATTLE_SCENE] = gSaveBlock2Ptr->optionsBattleSceneOff;
     sMenu.values[OPTION_BATTLE_STYLE] = gSaveBlock2Ptr->optionsBattleStyle;
     sMenu.values[OPTION_FAST_FORWARD] = PcGetSetting(PC_SETTING_FAST_FORWARD);
+    sMenu.values[OPTION_AUTOSAVE] = !PcGetAutosave();
     sMenu.values[OPTION_FRAME] = gSaveBlock2Ptr->optionsWindowFrameType;
     sMenu.values[OPTION_CONTROLS] = PcGetSetting(PC_SETTING_CONTROLS);
     sMenu.values[OPTION_RUNNING] = PcGetSetting(PC_SETTING_ALWAYS_RUN);
@@ -358,6 +362,9 @@ static void ApplyValue(u8 option)
         break;
     case OPTION_FAST_FORWARD:
         PcSetSetting(PC_SETTING_FAST_FORWARD, value);
+        break;
+    case OPTION_AUTOSAVE:
+        PcSetAutosave(!value);
         break;
     case OPTION_FRAME:
         gSaveBlock2Ptr->optionsWindowFrameType = value;
