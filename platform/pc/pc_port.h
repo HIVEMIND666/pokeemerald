@@ -82,6 +82,12 @@ void PcSetNotice(const unsigned short *pixels, int width, int height, int rows);
 // Whether the key for running is held. It isn't one of the GBA's buttons.
 int PcRunHeld(void);
 
+// Call these each frame that a screen takes typed text. While it does, the keys that
+// type are not the GBA's buttons. PcGetTypedChar returns the next character: ASCII,
+// '\b' for Backspace or '\r' for Enter. 0 if there is none.
+void PcKeepTyping(void);
+int PcGetTypedChar(void);
+
 // Whether the menu key was pressed since the last call. It isn't one of the GBA's
 // buttons, so it works on screens where the Start Button does something else.
 int PcMenuKeyPressed(void);

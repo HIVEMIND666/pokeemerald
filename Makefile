@@ -132,7 +132,7 @@ MID_SRCS := $(wildcard $(MID_SUBDIR)/*.mid)
 MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 
 # The rest of "the GBA": its variables are reset by a soft reset, like the game's.
-PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o mouse.o field_view.o resolutions.o \
+PC_GAME_OBJS := $(addprefix $(PC_BUILDDIR)/, gba_memory.o gba_bios.o gba_ppu.o mouse.o typing.o field_view.o resolutions.o \
   gba_audio.o m4a_engine.o game_devices.o)
 # The program around it, which keeps running through a soft reset.
 PC_HOST_OBJS := $(addprefix $(PC_BUILDDIR)/, boot_state.o gba_faults.o settings.o $(HOST).o)

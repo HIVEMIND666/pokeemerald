@@ -30,6 +30,11 @@ uint16_t HostGetKeys(int useKeyboard);
 // Whether the key for running is held.
 int HostRunHeld(void);
 
+// While typing is on, the keys that type text are not buttons.
+void HostSetTyping(int on);
+// Returns the next typed character: ASCII, '\b' or '\r'. 0 if there is none.
+int HostGetTypedChar(void);
+
 // Whether the menu key was pressed since the last call.
 int HostMenuPressed(void);
 

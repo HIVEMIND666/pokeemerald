@@ -120,6 +120,7 @@ separately (`BUS_MUSIC` and `BUS_SOUND`), so that each can have its own volume.
 | `game_devices.c` | Save file and clock. There is no link cable or wireless support |
 | `settings.c` | The port's own settings, kept in `pokeemerald.ini` |
 | `mouse.c` | Mouse pointer, clicks and wheel, for the menus in `src/` |
+| `typing.c` | Typed text, for the screens that ask for a name |
 | `host_win32.c` | Window, keyboard, mouse, gamepad and sound on Windows |
 | `host_headless.c` | Test backend; its commands are listed at the top of the file |
 | `convert_asm.py`, `align_structs.py` | Build steps that adapt ARM assembly data and structs |
@@ -147,6 +148,21 @@ item was clicked.
 - Not done yet: the easy chat, trade, Battle Factory, Battle Dome and Frontier Pass
   screens, the Game Corner, the wall clock and the berry minigames. A click is
   still A there.
+
+## Typing
+
+The naming screen (`src/naming_screen.c`) also takes typed text. A screen that does calls
+`PcKeepTyping` each frame and reads `PcGetTypedChar`. Meanwhile the keys that type
+text are not buttons, so X types an x. The arrows, the gamepad and the mouse
+still work.
+
+- The cursor moves to each typed key, and the page changes without its animation.
+- Enter moves to OK, then confirms. If the arrows moved the cursor since the last typed key,
+  Enter presses the key under it instead.
+- Typing works with every setting of PLAY WITH, including MOUSE.
+- Characters that aren't on the on-screen keyboard are ignored, because the game can't
+  store most of them.
+- The easy chat screens choose from lists of words and don't take typing.
 
 ## Controls
 

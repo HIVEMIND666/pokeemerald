@@ -28,6 +28,10 @@ void PpuFrameToScreen(int frameX, int frameY, int *x, int *y);
 int PpuFrameToMap(int frameX, int frameY, int *x, int *y);
 
 uint16_t PcMouseRunFrame(uint16_t keys);
+// Keeps the mouse from moving cursors until it is used again.
+void PcMouseRest(void);
+void PcTypingRunFrame(void);
+
 // Whether the keyboard's game buttons work, for the chosen controls.
 int PcMouseAllowsKeyboard(void);
 
