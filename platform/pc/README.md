@@ -199,3 +199,31 @@ reads actions as buttons. Before using a button for something new, check that it
 
 Text prints at the speed set in
 the option menu, FAST by default, and holding A or B doesn't change it.
+
+## Kanto
+
+FireRed's story is being added to this game, one place at a time. So far there is Vermilion City with
+Lt. Surge's Gym. The plan is to go back and forth between the regions: Surge, Misty and Brock after
+Hoenn's 4th badge, then Erika, Koga, Sabrina and Team Rocket after the 6th, and Blaine and Giovanni
+after the 8th. The end game comes after all 16.
+
+- **Everything looks like Emerald.** Menus, characters, battles and maps all use Emerald's art. Don't
+  import FireRed's tiles or sprites. The one exception is a battle portrait of somebody Emerald doesn't
+  have, such as Lt. Surge, whose sprite on the map is Emerald's `man_5` in green.
+- **Maps** follow FireRed's layout and are drawn with Emerald's tilesets by
+  `tools/kanto/build_layouts.py`. It cuts buildings out of Emerald's maps and draws shores, roads and
+  quays from simple shapes. Change the script and run it again, because it overwrites the `.bin` files of
+  the `Kanto_*` layouts. Interiors use Emerald's own layouts where one fits.
+- **The ship.** The S.S. Anne from Kanto docks in Slateport's harbor and takes the player to Vermilion
+  from the fourth badge on. She uses the S.S. Tidal's sprite. The S.S. Tidal and its destinations still wait for the
+  Hall of Fame, after which the same attendant offers both. The dock is only closed while
+  `VAR_SLATEPORT_HARBOR_STATE` is 1, when Team Aqua's stolen submarine is there.
+- **Flags** for Kanto start at `KANTO_FLAGS_START` and are kept in `kantoFlags` in `SaveBlock1`, in space
+  that was unused. Older saves still load, with all of these flags clear. Trainers from
+  `TRAINER_KANTO_START` on keep their flags there too: use `TRAINER_FLAG(id)` and not
+  `TRAINER_FLAGS_START + id`.
+- `IsPlayerInKanto()` goes by the map's region map section. In Kanto the trainer card shows Kanto's
+  badges, Fly doesn't work, and the region map opens at Slateport without the player's icon, because the
+  map only shows Hoenn.
+- The roads out of Vermilion are closed by `coord_events` in `data/maps/VermilionCity`. `Route6` and
+  `Route11` are only there to be seen in the distance.

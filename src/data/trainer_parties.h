@@ -12434,3 +12434,70 @@ static const struct TrainerMonNoItemDefaultMoves sParty_MayLinkPlaceholder[] = {
     .species = SPECIES_KYOGRE,
     }
 };
+
+// Kanto
+
+static const struct TrainerMonItemCustomMoves sParty_KantoLtSurge[] = {
+    {
+    .iv = 200,
+    .lvl = 28,
+    .species = SPECIES_PIKACHU,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_SHOCK_WAVE, MOVE_THUNDER_WAVE, MOVE_QUICK_ATTACK, MOVE_DOUBLE_TEAM}
+    },
+    {
+    .iv = 200,
+    .lvl = 29,
+    .species = SPECIES_MAGNETON,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_SHOCK_WAVE, MOVE_THUNDER_WAVE, MOVE_SUPERSONIC, MOVE_SONIC_BOOM}
+    },
+    {
+    .iv = 220,
+    .lvl = 30,
+    .species = SPECIES_ELECTRODE,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_SHOCK_WAVE, MOVE_ROLLOUT, MOVE_SCREECH, MOVE_SONIC_BOOM}
+    },
+    {
+    .iv = 250,
+    .lvl = 32,
+    .species = SPECIES_RAICHU,
+    .heldItem = ITEM_SITRUS_BERRY,
+    .moves = {MOVE_THUNDERBOLT, MOVE_THUNDER_WAVE, MOVE_QUICK_ATTACK, MOVE_BRICK_BREAK}
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_KantoDwayne[] = {
+    {
+    .iv = 50,
+    .lvl = 28,
+    .species = SPECIES_PIKACHU,
+    },
+    {
+    .iv = 50,
+    .lvl = 28,
+    .species = SPECIES_PIKACHU,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_KantoBaily[] = {
+    {
+    .iv = 50,
+    .lvl = 28,
+    .species = SPECIES_VOLTORB,
+    },
+    {
+    .iv = 50,
+    .lvl = 28,
+    .species = SPECIES_MAGNEMITE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_KantoTucker[] = {
+    {
+    .iv = 100,
+    .lvl = 30,
+    .species = SPECIES_PIKACHU,
+    }
+};

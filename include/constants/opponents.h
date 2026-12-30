@@ -861,7 +861,15 @@
 //       More space can be made by shifting flags around in constants/flags.h or changing how trainer flags are handled
 //       MAX_TRAINERS_COUNT can be increased but will take up additional saveblock space
 
-#define TRAINERS_COUNT                      855
+// Trainers in Kanto. Their flags are kept apart, so they don't count for the limit above.
+// The numbers from TRAINER_MAY_PLACEHOLDER to here are unused.
+#define TRAINER_KANTO_START                 864
+#define TRAINER_KANTO_LT_SURGE              864
+#define TRAINER_KANTO_DWAYNE                865
+#define TRAINER_KANTO_BAILY                 866
+#define TRAINER_KANTO_TUCKER                867
+
+#define TRAINERS_COUNT                      868
 #define MAX_TRAINERS_COUNT                  864
 
 #endif  // GUARD_CONSTANTS_OPPONENTS_H

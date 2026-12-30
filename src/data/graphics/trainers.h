@@ -274,6 +274,9 @@ const u32 gTrainerPalette_Leaf[] = INCGFX_U32("graphics/trainers/front_pics/leaf
 const u32 gTrainerFrontPic_RubySapphireBrendan[] = INCGFX_U32("graphics/trainers/front_pics/brendan_rs.png", ".4bpp.lz");
 const u32 gTrainerPalette_RubySapphireBrendan[] = INCGFX_U32("graphics/trainers/palettes/brendan_rs.pal", ".gbapal.lz");
 
+const u32 gTrainerFrontPic_LeaderLtSurge[] = INCGFX_U32("graphics/trainers/front_pics/leader_lt_surge.png", ".4bpp.lz");
+const u32 gTrainerPalette_LeaderLtSurge[] = INCGFX_U32("graphics/trainers/palettes/leader_lt_surge.pal", ".gbapal.lz");
+
 const u32 gTrainerFrontPic_RubySapphireMay[] = INCGFX_U32("graphics/trainers/front_pics/may_rs.png", ".4bpp.lz");
 const u32 gTrainerPalette_RubySapphireMay[] = INCGFX_U32("graphics/trainers/palettes/may_rs.pal", ".gbapal.lz");
 

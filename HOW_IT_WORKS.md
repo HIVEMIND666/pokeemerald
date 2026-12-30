@@ -413,6 +413,11 @@ emulator.
 - **The mouse in some screens,** which are listed in the
   [developer notes](platform/pc/README.md#mouse).
 
+## Kanto
+
+The game is also growing a second region with FireRed's story. That is ordinary game code and data rather than part of
+the port, and the rules for it are under "Kanto" in `platform/pc/README.md`.
+
 ## Where to go next
 
 - [`README.md`](README.md) explains how to build and play the game.

@@ -199,6 +199,8 @@ u8 *GetFlagPointer(u16 id)
         return NULL;
     else if (id < SPECIAL_FLAGS_START)
         return &gSaveBlock1Ptr->flags[id / 8];
+    else if (id >= KANTO_FLAGS_START && id <= KANTO_FLAGS_END)
+        return &gSaveBlock1Ptr->kantoFlags[(id - KANTO_FLAGS_START) / 8];
     else
         return &sSpecialFlags[(id - SPECIAL_FLAGS_START) / 8];
 }

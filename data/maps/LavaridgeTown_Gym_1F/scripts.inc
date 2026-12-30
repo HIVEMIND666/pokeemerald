@@ -354,7 +354,11 @@ LavaridgeTown_Gym_1F_Text_RegisteredFlannery:
 LavaridgeTown_Gym_1F_Text_FlanneryPostBattle:
 	.string "Your power reminds me of someone…\p"
 	.string "Oh! I know! You battle like NORMAN,\n"
-	.string "the GYM LEADER of PETALBURG.$"
+	.string "the GYM LEADER of PETALBURG.\p"
+	.string "Oh, and there's a ship from KANTO in\n"
+	.string "SLATEPORT's harbor.\p"
+	.string "Its CAPTAIN is looking for TRAINERS\n"
+	.string "with four GYM BADGES, like you!$"
 
 LavaridgeTown_Gym_1F_Text_GymStatue:
 	.string "LAVARIDGE TOWN POKéMON GYM$"

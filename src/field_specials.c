@@ -4268,3 +4268,24 @@ u8 Script_TryGainNewFanFromCounter(void)
 {
     return TryGainNewFanFromCounter(gSpecialVar_0x8004);
 }
+
+// Hides the two switches of Vermilion's Gym in neighboring trash cans.
+// The cans are numbered from 1, left to right and top to bottom.
+void SetVermilionTrashCans(void)
+{
+    static const s8 sDirections[][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+    const s32 columns = 4, rows = 3;
+    s32 x = Random() % columns;
+    s32 y = Random() % rows;
+    s32 x2, y2;
+
+    do
+    {
+        u32 dir = Random() % ARRAY_COUNT(sDirections);
+        x2 = x + sDirections[dir][0];
+        y2 = y + sDirections[dir][1];
+    } while (x2 < 0 || x2 >= columns || y2 < 0 || y2 >= rows);
+
+    gSpecialVar_0x8004 = y * columns + x + 1;
+    gSpecialVar_0x8005 = y2 * columns + x2 + 1;
+}

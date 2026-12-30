@@ -4410,6 +4410,46 @@
       "secondary_tileset": "gTileset_MysteryEventsHouse",
       "border_filepath": "data/layouts/SootopolisCity_MysteryEventsHouse_1F_StairsUnblocked/border.bin",
       "blockdata_filepath": "data/layouts/SootopolisCity_MysteryEventsHouse_1F_StairsUnblocked/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_VERMILION_CITY",
+      "name": "Kanto_VermilionCity_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Slateport",
+      "border_filepath": "data/layouts/Kanto_VermilionCity/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_VermilionCity/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE6",
+      "name": "Kanto_Route6_Layout",
+      "width": 48,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Slateport",
+      "border_filepath": "data/layouts/Kanto_Route6/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route6/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE11",
+      "name": "Kanto_Route11_Layout",
+      "width": 30,
+      "height": 40,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Slateport",
+      "border_filepath": "data/layouts/Kanto_Route11/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route11/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_VERMILION_CITY_GYM",
+      "name": "Kanto_VermilionCity_Gym_Layout",
+      "width": 10,
+      "height": 22,
+      "primary_tileset": "gTileset_Building",
+      "secondary_tileset": "gTileset_MauvilleGym",
+      "border_filepath": "data/layouts/Kanto_VermilionCity_Gym/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_VermilionCity_Gym/map.bin"
     }
   ]
 }

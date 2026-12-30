@@ -995,6 +995,11 @@ static mapsec_u16_t GetMapSecIdAt(u16 x, u16 y)
     return sRegionMap_MapSectionLayout[y][x];
 }
 
+bool8 IsPlayerInKanto(void)
+{
+    return gMapHeader.regionMapSectionId >= MAPSEC_PALLET_TOWN && gMapHeader.regionMapSectionId <= MAPSEC_SPECIAL_AREA;
+}
+
 static void InitMapBasedOnPlayerLocation(void)
 {
     const struct MapHeader *mapHeader;
@@ -1012,6 +1017,16 @@ static void InitMapBasedOnPlayerLocation(void)
             || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_SS_TIDAL_ROOMS)))
     {
         RegionMap_InitializeStateBasedOnSSTidalLocation();
+        return;
+    }
+
+    // The map only shows Hoenn. In Kanto it opens at Slateport City, where the S.S. Anne docks.
+    if (IsPlayerInKanto())
+    {
+        sRegionMap->mapSecId = MAPSEC_SLATEPORT_CITY;
+        sRegionMap->playerIsInCave = FALSE;
+        sRegionMap->cursorPosX = gRegionMapEntries[MAPSEC_SLATEPORT_CITY].x + MAPCURSOR_X_MIN;
+        sRegionMap->cursorPosY = gRegionMapEntries[MAPSEC_SLATEPORT_CITY].y + MAPCURSOR_Y_MIN;
         return;
     }
 
@@ -1481,7 +1496,7 @@ void CreateRegionMapPlayerIcon(u16 tileTag, u16 paletteTag)
     struct SpritePalette palette = {sRegionMapPlayerIcon_BrendanPal, paletteTag};
     struct SpriteTemplate template = {tileTag, paletteTag, &sRegionMapPlayerIconOam, sRegionMapPlayerIconAnimTable, NULL, gDummySpriteAffineAnimTable, SpriteCallbackDummy};
 
-    if (IsEventIslandMapSecId(gMapHeader.regionMapSectionId))
+    if (IsEventIslandMapSecId(gMapHeader.regionMapSectionId) || IsPlayerInKanto())
     {
         sRegionMap->playerIconSprite = NULL;
         return;

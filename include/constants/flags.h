@@ -1657,4 +1657,26 @@
 #define FLAG_TEMP_REGICE_PUZZLE_FAILED          FLAG_TEMP_3
 #define FLAG_TEMP_HIDE_MIRAGE_ISLAND_BERRY_TREE FLAG_TEMP_11
 
+// Kanto's flags are kept apart, in kantoFlags in SaveBlock1.
+#define KANTO_FLAGS_START                                           0x5000
+#define FLAG_KANTO_BADGE_THUNDER                     (KANTO_FLAGS_START + 0x0)
+// Seven more for the other badges, in any order
+#define FLAG_VISITED_VERMILION_CITY                  (KANTO_FLAGS_START + 0x10)
+#define FLAG_MET_SS_ANNE_CREW                        (KANTO_FLAGS_START + 0x11)
+#define FLAG_FOUND_BOTH_VERMILION_GYM_SWITCHES       (KANTO_FLAGS_START + 0x12)
+#define FLAG_RECEIVED_TM_FROM_LT_SURGE               (KANTO_FLAGS_START + 0x13)
+#define FLAG_RECEIVED_VERMILION_NET_BALLS            (KANTO_FLAGS_START + 0x14)
+#define FLAG_RECEIVED_VERMILION_FAN_CLUB_GIFT        (KANTO_FLAGS_START + 0x15)
+#define FLAG_HIDE_SLATEPORT_CITY_HARBOR_ATTENDANT    (KANTO_FLAGS_START + 0x16)
+
+// Trainers from TRAINER_KANTO_START on. They end where trainer numbers have to end, before
+// TRAINER_FRONTIER_BRAIN.
+#define KANTO_TRAINER_FLAGS_START                    (KANTO_FLAGS_START + 0x600)
+#define KANTO_FLAGS_COUNT                            0x800
+#define KANTO_FLAGS_END                              (KANTO_FLAGS_START + KANTO_FLAGS_COUNT - 1)
+
+#define TRAINER_FLAG(trainerId) ((trainerId) >= TRAINER_KANTO_START \
+                               ? KANTO_TRAINER_FLAGS_START + (trainerId) - TRAINER_KANTO_START \
+                               : TRAINER_FLAGS_START + (trainerId))
+
 #endif // GUARD_CONSTANTS_FLAGS_H

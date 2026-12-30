@@ -1209,7 +1209,9 @@ SlateportCity_Text_HarborFerryUnderConstruction:
 	.string "“The ferry S.S. TIDAL is under\n"
 	.string "construction in the SHIPYARD.\p"
 	.string "“Service is scheduled to begin\n"
-	.string "shortly.”$"
+	.string "shortly.\p"
+	.string "“Now in port: the S.S. ANNE from\n"
+	.string "VERMILION CITY, KANTO.”$"
 
 SlateportCity_Text_HarborSign:
 	.string "SLATEPORT HARBOR\p"

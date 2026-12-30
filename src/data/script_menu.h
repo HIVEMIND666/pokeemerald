@@ -292,6 +292,7 @@ static const struct MenuAction MultichoiceList_SSTidalSlateportWithBF[] =
 {
     {gText_LilycoveCity},
     {gText_BattleFrontier},
+    {gText_VermilionCity},
     {gText_Exit},
 };
 
@@ -311,6 +312,7 @@ static const struct MenuAction MultichoiceList_RightLeft[] =
 static const struct MenuAction MultichoiceList_SSTidalSlateportNoBF[] =
 {
     {gText_LilycoveCity},
+    {gText_VermilionCity},
     {gText_Exit},
 };
 

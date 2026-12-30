@@ -5,12 +5,15 @@ SlateportCity_Harbor_MapScripts::
 SlateportCity_Harbor_OnTransition:
 	setescapewarp MAP_SLATEPORT_CITY, 28, 13
 	setvar VAR_TEMP_1, 0
+	@ The S.S. Anne from Kanto is docked here until the S.S. Tidal is finished, and looks the same.
+	@ The Aqua escape scene needs the dock for the submarine.
+	call SlateportCity_Harbor_EventScript_ShowFerry
 	call_if_eq VAR_SLATEPORT_HARBOR_STATE, 1, SlateportCity_Harbor_EventScript_ReadyAquaEscapeScene
-	call_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_Harbor_EventScript_ShowSSTidal
 	end
 
-SlateportCity_Harbor_EventScript_ShowSSTidal::
+SlateportCity_Harbor_EventScript_ShowFerry::
 	clearflag FLAG_HIDE_SLATEPORT_CITY_HARBOR_SS_TIDAL
+	clearflag FLAG_HIDE_SLATEPORT_CITY_HARBOR_ATTENDANT
 	return
 
 SlateportCity_Harbor_EventScript_ReadyAquaEscapeScene::
@@ -18,6 +21,8 @@ SlateportCity_Harbor_EventScript_ReadyAquaEscapeScene::
 	setobjectxyperm LOCALID_SLATEPORT_HARBOR_CAPT_STERN, 12, 13
 	setobjectmovementtype LOCALID_SLATEPORT_HARBOR_CAPT_STERN, MOVEMENT_TYPE_FACE_LEFT
 	setflag FLAG_HIDE_SLATEPORT_CITY_HARBOR_PATRONS
+	setflag FLAG_HIDE_SLATEPORT_CITY_HARBOR_SS_TIDAL
+	setflag FLAG_HIDE_SLATEPORT_CITY_HARBOR_ATTENDANT
 	return
 
 SlateportCity_Harbor_EventScript_AquaEscapeTrigger0::
@@ -150,7 +155,31 @@ SlateportCity_Harbor_EventScript_FerryAttendant::
 	lock
 	faceplayer
 	goto_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_Harbor_EventScript_AskForTicket
-	msgbox SlateportCity_Harbor_Text_FerryServiceUnavailable, MSGBOX_DEFAULT
+	goto_if_set FLAG_BADGE04_GET, SlateportCity_Harbor_EventScript_OfferSSAnne
+	msgbox SlateportCity_Harbor_Text_SSAnneNeedsFourBadges, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_Harbor_EventScript_OfferSSAnne::
+	call_if_unset FLAG_MET_SS_ANNE_CREW, SlateportCity_Harbor_EventScript_ExplainSSAnne
+	setflag FLAG_MET_SS_ANNE_CREW
+	msgbox SlateportCity_Harbor_Text_SailToVermilion, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_Harbor_EventScript_CancelDestinationSelect
+	goto SlateportCity_Harbor_EventScript_SailToVermilion
+	end
+
+SlateportCity_Harbor_EventScript_ExplainSSAnne::
+	msgbox SlateportCity_Harbor_Text_ExplainSSAnne, MSGBOX_DEFAULT
+	return
+
+SlateportCity_Harbor_EventScript_Vermilion::
+	msgbox SlateportCity_Harbor_Text_VermilionItIs, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_Harbor_EventScript_ChooseNewDestination
+SlateportCity_Harbor_EventScript_SailToVermilion::
+	call SlateportCity_Harbor_EventScript_BoardFerry
+	setrespawn HEAL_LOCATION_VERMILION_CITY
+	warp MAP_VERMILION_CITY_HARBOR, 8, 11
+	waitstate
 	release
 	end
 
@@ -163,19 +192,21 @@ SlateportCity_Harbor_EventScript_AskForTicket::
 
 SlateportCity_Harbor_EventScript_ChooseDestination::
 	goto_if_set FLAG_MET_SCOTT_ON_SS_TIDAL, SlateportCity_Harbor_EventScript_ChooseDestinationWithBattleFrontier
-	multichoicedefault 18, 8, MULTI_SSTIDAL_SLATEPORT_NO_BF, 2, FALSE
+	multichoicedefault 17, 6, MULTI_SSTIDAL_SLATEPORT_NO_BF, 2, FALSE
 	switch VAR_RESULT
 	case 0, SlateportCity_Harbor_EventScript_Lilycove
-	case 1, SlateportCity_Harbor_EventScript_CancelDestinationSelect
+	case 1, SlateportCity_Harbor_EventScript_Vermilion
+	case 2, SlateportCity_Harbor_EventScript_CancelDestinationSelect
 	case MULTI_B_PRESSED, SlateportCity_Harbor_EventScript_CancelDestinationSelect
 	end
 
 SlateportCity_Harbor_EventScript_ChooseDestinationWithBattleFrontier::
-	multichoicedefault 17, 6, MULTI_SSTIDAL_SLATEPORT_WITH_BF, 2, FALSE
+	multichoicedefault 17, 4, MULTI_SSTIDAL_SLATEPORT_WITH_BF, 3, FALSE
 	switch VAR_RESULT
 	case 0, SlateportCity_Harbor_EventScript_Lilycove
 	case 1, SlateportCity_Harbor_EventScript_BattleFrontier
-	case 2, SlateportCity_Harbor_EventScript_CancelDestinationSelect
+	case 2, SlateportCity_Harbor_EventScript_Vermilion
+	case 3, SlateportCity_Harbor_EventScript_CancelDestinationSelect
 	case MULTI_B_PRESSED, SlateportCity_Harbor_EventScript_CancelDestinationSelect
 	end
 
@@ -368,11 +399,35 @@ SlateportCity_Harbor_EventScript_TradedScanner::
 	release
 	end
 
-SlateportCity_Harbor_Text_FerryServiceUnavailable:
-	.string "I beg your pardon?\n"
-	.string "You're looking for a ship?\p"
-	.string "I'm sorry, the ferry service isn't\n"
-	.string "available at present…$"
+SlateportCity_Harbor_Text_SSAnneNeedsFourBadges:
+	.string "Hello! That is the S.S. ANNE, all the\n"
+	.string "way from the KANTO region.\p"
+	.string "Her CAPTAIN is looking for strong\n"
+	.string "TRAINERS to take back to KANTO with\l"
+	.string "him.\p"
+	.string "He only invites TRAINERS with four\n"
+	.string "GYM BADGES, I'm afraid. Please come\l"
+	.string "back when you have them!$"
+
+SlateportCity_Harbor_Text_ExplainSSAnne:
+	.string "Hello! That is the S.S. ANNE, all the\n"
+	.string "way from the KANTO region.\p"
+	.string "Oh! You have four GYM BADGES? Then\n"
+	.string "the CAPTAIN would love to have you\l"
+	.string "aboard, free of charge!\p"
+	.string "A GYM LEADER in VERMILION CITY called\n"
+	.string "LT. SURGE has asked him for strong\l"
+	.string "challengers.\p"
+	.string "Our own ferry is still being built,\n"
+	.string "so the S.S. ANNE is the only ship\l"
+	.string "sailing from here.$"
+
+SlateportCity_Harbor_Text_SailToVermilion:
+	.string "Would you like to sail to VERMILION\n"
+	.string "CITY on the S.S. ANNE?$"
+
+SlateportCity_Harbor_Text_VermilionItIs:
+	.string "VERMILION CITY in KANTO it is, then!$"
 
 SlateportCity_Harbor_Text_MayISeeYourTicket:
 	.string "Hello, are you here for the ferry?\n"
