@@ -37,7 +37,9 @@
     "gMapGroup_KantoTownsAndRoutes",
     "gMapGroup_IndoorVermilion",
     "gMapGroup_IndoorCerulean",
-    "gMapGroup_IndoorKantoRoutes"
+    "gMapGroup_IndoorKantoRoutes",
+    "gMapGroup_IndoorPewter",
+    "gMapGroup_KantoDungeons"
   ],
   "gMapGroup_TownsAndRoutes": [
     "PetalburgCity",
@@ -632,7 +634,11 @@
     "Route5",
     "CeruleanCity",
     "Route24",
-    "Route25"
+    "Route25",
+    "Route4",
+    "Route3",
+    "PewterCity",
+    "Route2"
   ],
   "gMapGroup_IndoorVermilion": [
     "SSAnne_Exterior",
@@ -666,7 +672,14 @@
     "UndergroundPath_NorthSouthTunnel",
     "Route5_SouthEntrance",
     "Route5_PokemonDayCare",
-    "Route25_SeaCottage"
+    "Route25_SeaCottage",
+    "Route4_PokemonCenter_1F",
+    "Route4_PokemonCenter_2F",
+    "Route2_House",
+    "Route2_EastBuilding",
+    "DiglettsCave_NorthEntrance",
+    "DiglettsCave_SouthEntrance",
+    "Route2_ViridianForest_NorthEntrance"
   ],
   "connections_include_order": [
     "LittlerootTown",
@@ -741,5 +754,21 @@
     "CeruleanCity",
     "Route24",
     "Route25"
+  ],
+  "gMapGroup_IndoorPewter": [
+    "PewterCity_Gym",
+    "PewterCity_Mart",
+    "PewterCity_House1",
+    "PewterCity_House2",
+    "PewterCity_Museum_1F",
+    "PewterCity_Museum_2F",
+    "PewterCity_PokemonCenter_1F",
+    "PewterCity_PokemonCenter_2F"
+  ],
+  "gMapGroup_KantoDungeons": [
+    "MtMoon_1F",
+    "MtMoon_B1F",
+    "MtMoon_B2F",
+    "DiglettsCave_B1F"
   ]
 }

@@ -147,14 +147,6 @@ def draw(cfg,P,O,own,x0,y0,box=None,lay=None):
         l=layout(MAPS[k]['layout'])
         for (b,a),v in np.ndenumerate(l['m']): yy,xx=(y-y0+b)*16,(x-x0+a)*16; img[yy:yy+16,xx:xx+16]=meta(l,int(v))
     return Image.fromarray(img)
-def cerulean(G,own,x0,y0):
-    # west of Cerulean: the mountain, and trees from where the road leaves
-    v=~own
-    for y in range(-4,34):
-        for x in range(-16,0):
-            i=y-y0,x-x0
-            if v[i]: G[i]=T if y>=19+(x<-6)*2 else M
-KANTO['fix']={'MAP_CERULEAN_CITY':cerulean}
 def cliffs(G,own,x0,y0):
     # the cliffs at the north edge of two sea maps go on behind them
     P=place('MAP_LITTLEROOT_TOWN')
@@ -173,7 +165,7 @@ def main():
     regions=[]; out=[]
     for cfg in (HOENN,KANTO):
         for r in cfg['roots']:
-            P=place(r); G,own,x0,y0=build(cfg,P,override=cfg['fix'].get(r)); O=tile(cfg,G,own)
+            P=place(r); G,own,x0,y0=build(cfg,P,override=cfg.get('fix',{}).get(r)); O=tile(cfg,G,own)
             if pics: draw(cfg,P,O,own,x0,y0).save('%s/%s.png'%(pics,r[4:].lower()))
             near=maximum_filter(own.astype(np.uint8),size=(MARGIN_Y*2+1,MARGIN_X*2+1))>0
             O[own|~near]=0

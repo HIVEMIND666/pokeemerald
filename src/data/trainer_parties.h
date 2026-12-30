@@ -12468,6 +12468,37 @@ static const struct TrainerMonItemCustomMoves sParty_KantoLtSurge[] = {
     }
 };
 
+static const struct TrainerMonItemCustomMoves sParty_KantoBrock[] = {
+    {
+    .iv = 200,
+    .lvl = 32,
+    .species = SPECIES_GRAVELER,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_ROCK_TOMB, MOVE_MAGNITUDE, MOVE_ROLLOUT, MOVE_DEFENSE_CURL}
+    },
+    {
+    .iv = 200,
+    .lvl = 33,
+    .species = SPECIES_OMASTAR,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_WATER_GUN, MOVE_ANCIENT_POWER, MOVE_BITE, MOVE_PROTECT}
+    },
+    {
+    .iv = 200,
+    .lvl = 33,
+    .species = SPECIES_KABUTOPS,
+    .heldItem = ITEM_NONE,
+    .moves = {MOVE_ANCIENT_POWER, MOVE_MEGA_DRAIN, MOVE_SLASH, MOVE_SAND_ATTACK}
+    },
+    {
+    .iv = 250,
+    .lvl = 36,
+    .species = SPECIES_ONIX,
+    .heldItem = ITEM_SITRUS_BERRY,
+    .moves = {MOVE_ROCK_TOMB, MOVE_DIG, MOVE_IRON_TAIL, MOVE_SANDSTORM}
+    }
+};
+
 static const struct TrainerMonItemCustomMoves sParty_KantoMisty[] = {
     {
     .iv = 200,

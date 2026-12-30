@@ -541,3 +541,5 @@ gSpecials::
 	def_special CloseDeptStoreElevatorWindow
 	def_special TrySetBattleTowerLinkType
 	def_special SetVermilionTrashCans
+	def_special OpenMuseumFossilPic
+	def_special CloseMuseumFossilPic

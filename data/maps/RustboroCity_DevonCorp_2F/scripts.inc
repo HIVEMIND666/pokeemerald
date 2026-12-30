@@ -64,8 +64,39 @@ RustboroCity_DevonCorp_2F_EventScript_FossilScientist::
 	goto_if_eq VAR_RESULT, TRUE, RustboroCity_DevonCorp_2F_EventScript_NoticeRootFossil
 	checkitem ITEM_CLAW_FOSSIL
 	goto_if_eq VAR_RESULT, TRUE, RustboroCity_DevonCorp_2F_EventScript_NoticeClawFossil
+	call RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossils
 	release
 	end
+
+@ Fossils from KANTO. Each one is offered on its own.
+RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossils::
+	setvar VAR_0x8008, ITEM_DOME_FOSSIL
+	setvar VAR_0x8009, 3
+	call RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossil
+	setvar VAR_0x8008, ITEM_HELIX_FOSSIL
+	setvar VAR_0x8009, 4
+	call RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossil
+	setvar VAR_0x8008, ITEM_OLD_AMBER
+	setvar VAR_0x8009, 5
+	call RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossil
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossil::
+	goto_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_KantoFossilDone
+	checkitem VAR_0x8008
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_DevonCorp_2F_EventScript_KantoFossilDone
+	bufferitemname STR_VAR_1, VAR_0x8008
+	msgbox RustboroCity_DevonCorp_2F_Text_BringKantoFossilBackToLife, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RustboroCity_DevonCorp_2F_EventScript_KantoFossilDone
+	bufferitemname STR_VAR_1, VAR_0x8008
+	msgbox RustboroCity_DevonCorp_2F_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
+	removeitem VAR_0x8008
+	setvar VAR_FOSSIL_RESURRECTION_STATE, 1
+	copyvar VAR_WHICH_FOSSIL_REVIVED, VAR_0x8009
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_KantoFossilDone::
+	return
 
 @ This whole section has needless duplication and could be condensed considerably
 RustboroCity_DevonCorp_2F_EventScript_NoticeRootFossil::
@@ -111,6 +142,8 @@ RustboroCity_DevonCorp_2F_EventScript_GiveClawFossil::
 	end
 
 RustboroCity_DevonCorp_2F_EventScript_DeclineGiveFossil::
+	call RustboroCity_DevonCorp_2F_EventScript_OfferKantoFossils
+	goto_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_CancelFossilSelect
 	msgbox RustboroCity_DevonCorp_2F_Text_OhIsThatSo, MSGBOX_DEFAULT
 	release
 	end
@@ -123,6 +156,58 @@ RustboroCity_DevonCorp_2F_EventScript_StillRegenerating::
 RustboroCity_DevonCorp_2F_EventScript_FossilMonReady::
 	goto_if_eq VAR_WHICH_FOSSIL_REVIVED, 1, RustboroCity_DevonCorp_2F_EventScript_LileepReady
 	goto_if_eq VAR_WHICH_FOSSIL_REVIVED, 2, RustboroCity_DevonCorp_2F_EventScript_AnorithReady
+	call_if_eq VAR_WHICH_FOSSIL_REVIVED, 3, RustboroCity_DevonCorp_2F_EventScript_SetKabuto
+	call_if_eq VAR_WHICH_FOSSIL_REVIVED, 4, RustboroCity_DevonCorp_2F_EventScript_SetOmanyte
+	call_if_eq VAR_WHICH_FOSSIL_REVIVED, 5, RustboroCity_DevonCorp_2F_EventScript_SetAerodactyl
+	bufferspeciesname STR_VAR_2, VAR_TEMP_TRANSFERRED_SPECIES
+	msgbox RustboroCity_DevonCorp_2F_Text_FossilizedMonBroughtBackToLife, MSGBOX_DEFAULT
+	givemon VAR_TEMP_TRANSFERRED_SPECIES, 25
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, RustboroCity_DevonCorp_2F_EventScript_ReceiveKantoMonParty
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, RustboroCity_DevonCorp_2F_EventScript_ReceiveKantoMonPC
+	goto Common_EventScript_NoMoreRoomForPokemon
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_SetKabuto::
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_KABUTO
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_SetOmanyte::
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_OMANYTE
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_SetAerodactyl::
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_AERODACTYL
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_ReceiveKantoMonParty::
+	call RustboroCity_DevonCorp_2F_EventScript_ReceivedKantoMonFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RustboroCity_DevonCorp_2F_EventScript_FinishReceivingKantoMon
+	call Common_EventScript_GetGiftMonPartySlot
+	call Common_EventScript_NameReceivedPartyMon
+	goto RustboroCity_DevonCorp_2F_EventScript_FinishReceivingKantoMon
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_ReceiveKantoMonPC::
+	call RustboroCity_DevonCorp_2F_EventScript_ReceivedKantoMonFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, Common_EventScript_NameReceivedBoxMon
+	call Common_EventScript_TransferredToPC
+	goto RustboroCity_DevonCorp_2F_EventScript_FinishReceivingKantoMon
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_ReceivedKantoMonFanfare::
+	bufferspeciesname STR_VAR_2, VAR_TEMP_TRANSFERRED_SPECIES
+	playfanfare MUS_OBTAIN_ITEM
+	message RustboroCity_DevonCorp_2F_Text_ReceivedMonFromResearcher
+	waitmessage
+	waitfanfare
+	bufferspeciesname STR_VAR_1, VAR_TEMP_TRANSFERRED_SPECIES
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_FinishReceivingKantoMon::
+	setvar VAR_FOSSIL_RESURRECTION_STATE, 0
+	release
 	end
 
 RustboroCity_DevonCorp_2F_EventScript_LileepReady::
@@ -319,6 +404,13 @@ RustboroCity_DevonCorp_2F_Text_WantToBringFossilBackToLife:
 	.string "back to life?\p"
 	.string "I can with my newly developed\n"
 	.string "FOSSIL REGENERATOR.$"
+
+RustboroCity_DevonCorp_2F_Text_BringKantoFossilBackToLife:
+	.string "Wait! Is that a {STR_VAR_1}?\n"
+	.string "I've only read about those!\p"
+	.string "Would you like to bring the POKéMON\n"
+	.string "in it back to life with my FOSSIL\l"
+	.string "REGENERATOR?$"
 
 RustboroCity_DevonCorp_2F_Text_OhIsThatSo:
 	.string "Oh, is that so?\p"

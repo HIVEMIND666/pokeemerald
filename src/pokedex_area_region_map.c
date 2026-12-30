@@ -14,7 +14,11 @@ static const u32 sPokedexAreaMap_Tilemap[] = INCGFX_U32("graphics/pokedex/region
 static const u32 sPokedexAreaMapAffine_Gfx[] = INCGFX_U32("graphics/pokedex/region_map_affine.png", ".8bpp.lz", "-num_tiles 233 -Wnum_tiles");
 static const u32 sPokedexAreaMapAffine_Tilemap[] = INCGFX_U32("graphics/pokedex/region_map_affine.bin", ".lz");
 
-void LoadPokedexAreaMapGfx(const struct PokedexAreaMapTemplate *template)
+static const u16 ALIGNED(4) sPokedexAreaMapKanto_Pal[] = INCGFX_U16("graphics/pokenav/region_map/kanto_map.pal", ".gbapal");
+static const u32 sPokedexAreaMapKanto_Gfx[] = INCGFX_U32("graphics/pokedex/kanto_region_map.png", ".8bpp.lz");
+static const u32 sPokedexAreaMapKanto_Tilemap[] = INCGFX_U32("graphics/pokedex/kanto_region_map.bin", ".lz");
+
+void LoadPokedexAreaMapGfx(const struct PokedexAreaMapTemplate *template, bool8 kanto)
 {
     u8 mode;
     void *tilemap;
@@ -24,8 +28,8 @@ void LoadPokedexAreaMapGfx(const struct PokedexAreaMapTemplate *template)
     if (mode == 0)
     {
         SetBgAttribute(template->bg, BG_ATTR_METRIC, 0);
-        DecompressAndCopyTileDataToVram(template->bg, sPokedexAreaMap_Gfx, 0, template->offset, 0);
-        tilemap = DecompressAndCopyTileDataToVram(template->bg, sPokedexAreaMap_Tilemap, 0, 0, 1);
+        DecompressAndCopyTileDataToVram(template->bg, kanto ? sPokedexAreaMapKanto_Gfx : sPokedexAreaMap_Gfx, 0, template->offset, 0);
+        tilemap = DecompressAndCopyTileDataToVram(template->bg, kanto ? sPokedexAreaMapKanto_Tilemap : sPokedexAreaMap_Tilemap, 0, 0, 1);
         AddValToTilemapBuffer(tilemap, template->offset, 32, 32, FALSE); // template->offset is always 0, so this does nothing.
     }
     else
@@ -41,7 +45,7 @@ void LoadPokedexAreaMapGfx(const struct PokedexAreaMapTemplate *template)
     ChangeBgX(template->bg, 0, BG_COORD_SET);
     ChangeBgY(template->bg, 0, BG_COORD_SET);
     SetBgAttribute(template->bg, BG_ATTR_PALETTEMODE, 1);
-    CpuCopy32(sPokedexAreaMap_Pal, &gPlttBufferUnfaded[BG_PLTT_ID(7)], sizeof(sPokedexAreaMap_Pal));
+    CpuCopy32(kanto ? sPokedexAreaMapKanto_Pal : sPokedexAreaMap_Pal, &gPlttBufferUnfaded[BG_PLTT_ID(7)], sizeof(sPokedexAreaMap_Pal));
     *sPokedexAreaMapBgNum = template->bg;
 }
 

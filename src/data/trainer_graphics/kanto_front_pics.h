@@ -30,6 +30,10 @@ static const u32 sKantoTrainerFrontPic_Lass[] = INCGFX_U32("graphics/trainers/fr
 static const u32 sKantoTrainerPalette_Lass[] = INCGFX_U32("graphics/trainers/palettes/kanto/lass.pal", ".gbapal.lz");
 static const u32 sKantoTrainerFrontPic_Hiker[] = INCGFX_U32("graphics/trainers/front_pics/kanto/hiker.png", ".4bpp.lz");
 static const u32 sKantoTrainerPalette_Hiker[] = INCGFX_U32("graphics/trainers/palettes/kanto/hiker.pal", ".gbapal.lz");
+static const u32 sKantoTrainerFrontPic_SuperNerd[] = INCGFX_U32("graphics/trainers/front_pics/kanto/super_nerd.png", ".4bpp.lz");
+static const u32 sKantoTrainerPalette_SuperNerd[] = INCGFX_U32("graphics/trainers/palettes/kanto/super_nerd.pal", ".gbapal.lz");
+static const u32 sKantoTrainerFrontPic_LeaderBrock[] = INCGFX_U32("graphics/trainers/front_pics/kanto/leader_brock.png", ".4bpp.lz");
+static const u32 sKantoTrainerPalette_LeaderBrock[] = INCGFX_U32("graphics/trainers/palettes/kanto/leader_brock.pal", ".gbapal.lz");
 
 static const union AnimCmd *const sAnims_Kanto[] = {
     sAnim_GeneralFrame0,
@@ -51,6 +55,8 @@ static const union AnimCmd *const sAnims_Kanto[] = {
     [TRAINER_PIC_KANTO_SWIMMER_M] = {.size = 8, .y_offset = 1}, \
     [TRAINER_PIC_KANTO_LASS] = {.size = 8, .y_offset = 1}, \
     [TRAINER_PIC_KANTO_HIKER] = {.size = 8, .y_offset = 1}, \
+    [TRAINER_PIC_KANTO_SUPER_NERD] = {.size = 8, .y_offset = 1}, \
+    [TRAINER_PIC_KANTO_LEADER_BROCK] = {.size = 8, .y_offset = 1}, \
 
 #define KANTO_TRAINER_PIC_SPRITES \
     TRAINER_SPRITE(KANTO_LEADER_LT_SURGE, sKantoTrainerFrontPic_LeaderLtSurge, TRAINER_PIC_SIZE), \
@@ -68,6 +74,8 @@ static const union AnimCmd *const sAnims_Kanto[] = {
     TRAINER_SPRITE(KANTO_SWIMMER_M, sKantoTrainerFrontPic_SwimmerM, TRAINER_PIC_SIZE), \
     TRAINER_SPRITE(KANTO_LASS, sKantoTrainerFrontPic_Lass, TRAINER_PIC_SIZE), \
     TRAINER_SPRITE(KANTO_HIKER, sKantoTrainerFrontPic_Hiker, TRAINER_PIC_SIZE), \
+    TRAINER_SPRITE(KANTO_SUPER_NERD, sKantoTrainerFrontPic_SuperNerd, TRAINER_PIC_SIZE), \
+    TRAINER_SPRITE(KANTO_LEADER_BROCK, sKantoTrainerFrontPic_LeaderBrock, TRAINER_PIC_SIZE), \
 
 #define KANTO_TRAINER_PIC_PALETTES \
     TRAINER_PAL(KANTO_LEADER_LT_SURGE, sKantoTrainerPalette_LeaderLtSurge), \
@@ -85,6 +93,8 @@ static const union AnimCmd *const sAnims_Kanto[] = {
     TRAINER_PAL(KANTO_SWIMMER_M, sKantoTrainerPalette_SwimmerM), \
     TRAINER_PAL(KANTO_LASS, sKantoTrainerPalette_Lass), \
     TRAINER_PAL(KANTO_HIKER, sKantoTrainerPalette_Hiker), \
+    TRAINER_PAL(KANTO_SUPER_NERD, sKantoTrainerPalette_SuperNerd), \
+    TRAINER_PAL(KANTO_LEADER_BROCK, sKantoTrainerPalette_LeaderBrock), \
 
 #define KANTO_TRAINER_PIC_ANIMS \
     [TRAINER_PIC_KANTO_LEADER_LT_SURGE] = sAnims_Kanto, \
@@ -102,4 +112,6 @@ static const union AnimCmd *const sAnims_Kanto[] = {
     [TRAINER_PIC_KANTO_SWIMMER_M] = sAnims_Kanto, \
     [TRAINER_PIC_KANTO_LASS] = sAnims_Kanto, \
     [TRAINER_PIC_KANTO_HIKER] = sAnims_Kanto, \
+    [TRAINER_PIC_KANTO_SUPER_NERD] = sAnims_Kanto, \
+    [TRAINER_PIC_KANTO_LEADER_BROCK] = sAnims_Kanto, \
 

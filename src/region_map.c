@@ -80,6 +80,7 @@ static struct {
 } *sFlyMap = NULL;
 
 static bool32 sDrawFlyDestTextWindow;
+static bool8 sShowsKanto; // which region's map is open
 
 static u8 ProcessRegionMapInput_Full(void);
 static u8 MoveRegionMapCursor_Full(void);
@@ -122,12 +123,16 @@ static const u32 sRegionMapCursorLargeGfxLZ[] = INCGFX_U32("graphics/pokenav/reg
 static const u16 sRegionMapBg_Pal[] = INCGFX_U16("graphics/pokenav/region_map/map.pal", ".gbapal");
 static const u32 sRegionMapBg_GfxLZ[] = INCGFX_U32("graphics/pokenav/region_map/map.png", ".8bpp.lz", "-num_tiles 233 -Wnum_tiles");
 static const u32 sRegionMapBg_TilemapLZ[] = INCGFX_U32("graphics/pokenav/region_map/map.bin", ".lz");
+static const u16 sRegionMapKanto_Pal[] = INCGFX_U16("graphics/pokenav/region_map/kanto_map.pal", ".gbapal");
+static const u32 sRegionMapKanto_GfxLZ[] = INCGFX_U32("graphics/pokenav/region_map/kanto_map.png", ".8bpp.lz");
+static const u32 sRegionMapKanto_TilemapLZ[] = INCGFX_U32("graphics/pokenav/region_map/kanto_map.bin", ".lz");
 static const u16 sRegionMapPlayerIcon_BrendanPal[] = INCGFX_U16("graphics/pokenav/region_map/brendan_icon.png", ".gbapal");
 static const u8 sRegionMapPlayerIcon_BrendanGfx[] = INCGFX_U8("graphics/pokenav/region_map/brendan_icon.png", ".4bpp");
 static const u16 sRegionMapPlayerIcon_MayPal[] = INCGFX_U16("graphics/pokenav/region_map/may_icon.png", ".gbapal");
 static const u8 sRegionMapPlayerIcon_MayGfx[] = INCGFX_U8("graphics/pokenav/region_map/may_icon.png", ".4bpp");
 
 #include "data/region_map/region_map_layout.h"
+#include "data/region_map/kanto_region_map_layout.h"
 #include "data/region_map/region_map_entries.h"
 
 static const mapsec_u16_t sRegionMap_SpecialPlaceLocations[][2] =
@@ -304,6 +309,9 @@ static const u8 sMapHealLocations[][3] =
     [MAPSEC_MOSSDEEP_CITY] = {MAP_GROUP(MAP_MOSSDEEP_CITY), MAP_NUM(MAP_MOSSDEEP_CITY), HEAL_LOCATION_MOSSDEEP_CITY},
     [MAPSEC_SOOTOPOLIS_CITY] = {MAP_GROUP(MAP_SOOTOPOLIS_CITY), MAP_NUM(MAP_SOOTOPOLIS_CITY), HEAL_LOCATION_SOOTOPOLIS_CITY},
     [MAPSEC_EVER_GRANDE_CITY] = {MAP_GROUP(MAP_EVER_GRANDE_CITY), MAP_NUM(MAP_EVER_GRANDE_CITY), HEAL_LOCATION_EVER_GRANDE_CITY},
+    [MAPSEC_VERMILION_CITY] = {MAP_GROUP(MAP_VERMILION_CITY), MAP_NUM(MAP_VERMILION_CITY), HEAL_LOCATION_VERMILION_CITY},
+    [MAPSEC_CERULEAN_CITY] = {MAP_GROUP(MAP_CERULEAN_CITY), MAP_NUM(MAP_CERULEAN_CITY), HEAL_LOCATION_CERULEAN_CITY},
+    [MAPSEC_PEWTER_CITY] = {MAP_GROUP(MAP_PEWTER_CITY), MAP_NUM(MAP_PEWTER_CITY), HEAL_LOCATION_PEWTER_CITY},
     [MAPSEC_ROUTE_101] = {MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), HEAL_LOCATION_NONE},
     [MAPSEC_ROUTE_102] = {MAP_GROUP(MAP_ROUTE102), MAP_NUM(MAP_ROUTE102), HEAL_LOCATION_NONE},
     [MAPSEC_ROUTE_103] = {MAP_GROUP(MAP_ROUTE103), MAP_NUM(MAP_ROUTE103), HEAL_LOCATION_NONE},
@@ -338,6 +346,22 @@ static const u8 sMapHealLocations[][3] =
     [MAPSEC_ROUTE_132] = {MAP_GROUP(MAP_ROUTE132), MAP_NUM(MAP_ROUTE132), HEAL_LOCATION_NONE},
     [MAPSEC_ROUTE_133] = {MAP_GROUP(MAP_ROUTE133), MAP_NUM(MAP_ROUTE133), HEAL_LOCATION_NONE},
     [MAPSEC_ROUTE_134] = {MAP_GROUP(MAP_ROUTE134), MAP_NUM(MAP_ROUTE134), HEAL_LOCATION_NONE},
+};
+
+// Kanto's cities, and the flags for having been there. Cities without one can't be reached yet.
+static const u16 sKantoCities[][2] =
+{
+    {MAPSEC_PALLET_TOWN},
+    {MAPSEC_VIRIDIAN_CITY},
+    {MAPSEC_PEWTER_CITY, FLAG_VISITED_PEWTER_CITY},
+    {MAPSEC_CERULEAN_CITY, FLAG_VISITED_CERULEAN_CITY},
+    {MAPSEC_LAVENDER_TOWN},
+    {MAPSEC_VERMILION_CITY, FLAG_VISITED_VERMILION_CITY},
+    {MAPSEC_CELADON_CITY},
+    {MAPSEC_FUCHSIA_CITY},
+    {MAPSEC_CINNABAR_ISLAND},
+    {MAPSEC_INDIGO_PLATEAU},
+    {MAPSEC_SAFFRON_CITY},
 };
 
 static const u8 *const sEverGrandeCityNames[] =
@@ -514,6 +538,7 @@ void InitRegionMap(struct RegionMap *regionMap, bool8 zoomed)
 void InitRegionMapData(struct RegionMap *regionMap, const struct BgTemplate *template, bool8 zoomed)
 {
     sRegionMap = regionMap;
+    sShowsKanto = IsPlayerInKanto();
     sRegionMap->initStep = 0;
     sRegionMap->zoomed = zoomed;
     sRegionMap->inputCallback = zoomed == TRUE ? ProcessRegionMapInput_Zoomed : ProcessRegionMapInput_Full;
@@ -533,6 +558,12 @@ void InitRegionMapData(struct RegionMap *regionMap, const struct BgTemplate *tem
     }
 }
 
+// Has to come before anything that asks which place is where on the map.
+void SetPokedexAreaScreenRegion(bool8 kanto)
+{
+    sShowsKanto = kanto;
+}
+
 void ShowRegionMapForPokedexAreaScreen(struct RegionMap *regionMap)
 {
     sRegionMap = regionMap;
@@ -547,24 +578,24 @@ bool8 LoadRegionMapGfx(void)
     {
     case 0:
         if (sRegionMap->bgManaged)
-            DecompressAndCopyTileDataToVram(sRegionMap->bgNum, sRegionMapBg_GfxLZ, 0, 0, 0);
+            DecompressAndCopyTileDataToVram(sRegionMap->bgNum, sShowsKanto ? sRegionMapKanto_GfxLZ : sRegionMapBg_GfxLZ, 0, 0, 0);
         else
-            LZ77UnCompVram(sRegionMapBg_GfxLZ, (u16 *)BG_CHAR_ADDR(2));
+            LZ77UnCompVram(sShowsKanto ? sRegionMapKanto_GfxLZ : sRegionMapBg_GfxLZ, (u16 *)BG_CHAR_ADDR(2));
         break;
     case 1:
         if (sRegionMap->bgManaged)
         {
             if (!FreeTempTileDataBuffersIfPossible())
-                DecompressAndCopyTileDataToVram(sRegionMap->bgNum, sRegionMapBg_TilemapLZ, 0, 0, 1);
+                DecompressAndCopyTileDataToVram(sRegionMap->bgNum, sShowsKanto ? sRegionMapKanto_TilemapLZ : sRegionMapBg_TilemapLZ, 0, 0, 1);
         }
         else
         {
-            LZ77UnCompVram(sRegionMapBg_TilemapLZ, (u16 *)BG_SCREEN_ADDR(28));
+            LZ77UnCompVram(sShowsKanto ? sRegionMapKanto_TilemapLZ : sRegionMapBg_TilemapLZ, (u16 *)BG_SCREEN_ADDR(28));
         }
         break;
     case 2:
         if (!FreeTempTileDataBuffersIfPossible())
-            LoadPalette(sRegionMapBg_Pal, BG_PLTT_ID(7), 3 * PLTT_SIZE_4BPP);
+            LoadPalette(sShowsKanto ? sRegionMapKanto_Pal : sRegionMapBg_Pal, BG_PLTT_ID(7), 3 * PLTT_SIZE_4BPP);
         break;
     case 3:
         LZ77UnCompWram(sRegionMapCursorSmallGfxLZ, sRegionMap->cursorSmallImage);
@@ -992,7 +1023,7 @@ static mapsec_u16_t GetMapSecIdAt(u16 x, u16 y)
     }
     y -= MAPCURSOR_Y_MIN;
     x -= MAPCURSOR_X_MIN;
-    return sRegionMap_MapSectionLayout[y][x];
+    return sShowsKanto ? sRegionMap_KantoLayout[y][x] : sRegionMap_MapSectionLayout[y][x];
 }
 
 bool8 IsKantoMapSec(mapsec_u16_t mapSecId)
@@ -1022,16 +1053,6 @@ static void InitMapBasedOnPlayerLocation(void)
             || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_SS_TIDAL_ROOMS)))
     {
         RegionMap_InitializeStateBasedOnSSTidalLocation();
-        return;
-    }
-
-    // The map only shows Hoenn. In Kanto it opens at Slateport City, where the S.S. Anne docks.
-    if (IsPlayerInKanto())
-    {
-        sRegionMap->mapSecId = MAPSEC_SLATEPORT_CITY;
-        sRegionMap->playerIsInCave = FALSE;
-        sRegionMap->cursorPosX = gRegionMapEntries[MAPSEC_SLATEPORT_CITY].x + MAPCURSOR_X_MIN;
-        sRegionMap->cursorPosY = gRegionMapEntries[MAPSEC_SLATEPORT_CITY].y + MAPCURSOR_Y_MIN;
         return;
     }
 
@@ -1224,6 +1245,14 @@ static void RegionMap_InitializeStateBasedOnSSTidalLocation(void)
 
 static u8 GetMapsecType(mapsec_u16_t mapSecId)
 {
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sKantoCities); i++)
+    {
+        if (sKantoCities[i][0] == mapSecId)
+            return FlagGet(sKantoCities[i][1]) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
+    }
+
     switch (mapSecId)
     {
     case MAPSEC_NONE:
@@ -1501,7 +1530,7 @@ void CreateRegionMapPlayerIcon(u16 tileTag, u16 paletteTag)
     struct SpritePalette palette = {sRegionMapPlayerIcon_BrendanPal, paletteTag};
     struct SpriteTemplate template = {tileTag, paletteTag, &sRegionMapPlayerIconOam, sRegionMapPlayerIconAnimTable, NULL, gDummySpriteAffineAnimTable, SpriteCallbackDummy};
 
-    if (IsEventIslandMapSecId(gMapHeader.regionMapSectionId) || IsPlayerInKanto())
+    if (IsEventIslandMapSecId(gMapHeader.regionMapSectionId) || sShowsKanto != IsPlayerInKanto())
     {
         sRegionMap->playerIconSprite = NULL;
         return;
@@ -1886,46 +1915,50 @@ static void LoadFlyDestIcons(void)
 #define sIconMapSec   data[0]
 #define sFlickerTimer data[1]
 
-static void CreateFlyDestIcons(void)
+static void CreateFlyDestIcon(mapsec_u16_t mapSecId, bool32 canFly)
 {
-    u16 canFlyFlag;
-    mapsec_u16_t mapSecId;
-    u16 x;
-    u16 y;
-    u16 width;
-    u16 height;
-    u16 shape;
+    u16 x, y, width, height, shape;
     u8 spriteId;
 
-    canFlyFlag = FLAG_VISITED_LITTLEROOT_TOWN;
-    for (mapSecId = MAPSEC_LITTLEROOT_TOWN; mapSecId <= MAPSEC_EVER_GRANDE_CITY; mapSecId++)
+    GetMapSecDimensions(mapSecId, &x, &y, &width, &height);
+    x = (x + MAPCURSOR_X_MIN) * 8 + 4;
+    y = (y + MAPCURSOR_Y_MIN) * 8 + 4;
+
+    if (width == 2)
+        shape = SPRITE_SHAPE(16x8);
+    else if (height == 2)
+        shape = SPRITE_SHAPE(8x16);
+    else
+        shape = SPRITE_SHAPE(8x8);
+
+    spriteId = CreateSprite(&sFlyDestIconSpriteTemplate, x, y, 10);
+    if (spriteId != MAX_SPRITES)
     {
-        GetMapSecDimensions(mapSecId, &x, &y, &width, &height);
-        x = (x + MAPCURSOR_X_MIN) * 8 + 4;
-        y = (y + MAPCURSOR_Y_MIN) * 8 + 4;
+        gSprites[spriteId].oam.shape = shape;
 
-        if (width == 2)
-            shape = SPRITE_SHAPE(16x8);
-        else if (height == 2)
-            shape = SPRITE_SHAPE(8x16);
+        if (canFly)
+            gSprites[spriteId].callback = SpriteCB_FlyDestIcon;
         else
-            shape = SPRITE_SHAPE(8x8);
+            shape += 3;
 
-        spriteId = CreateSprite(&sFlyDestIconSpriteTemplate, x, y, 10);
-        if (spriteId != MAX_SPRITES)
-        {
-            gSprites[spriteId].oam.shape = shape;
-
-            if (FlagGet(canFlyFlag))
-                gSprites[spriteId].callback = SpriteCB_FlyDestIcon;
-            else
-                shape += 3;
-
-            StartSpriteAnim(&gSprites[spriteId], shape);
-            gSprites[spriteId].sIconMapSec = mapSecId;
-        }
-        canFlyFlag++;
+        StartSpriteAnim(&gSprites[spriteId], shape);
+        gSprites[spriteId].sIconMapSec = mapSecId;
     }
+}
+
+static void CreateFlyDestIcons(void)
+{
+    mapsec_u16_t mapSecId;
+    u32 i;
+
+    if (sShowsKanto)
+    {
+        for (i = 0; i < ARRAY_COUNT(sKantoCities); i++)
+            CreateFlyDestIcon(sKantoCities[i][0], FlagGet(sKantoCities[i][1]));
+        return;
+    }
+    for (mapSecId = MAPSEC_LITTLEROOT_TOWN; mapSecId <= MAPSEC_EVER_GRANDE_CITY; mapSecId++)
+        CreateFlyDestIcon(mapSecId, FlagGet(FLAG_VISITED_LITTLEROOT_TOWN + mapSecId - MAPSEC_LITTLEROOT_TOWN));
 }
 
 // Draw a red outline box on the mapsec if its corresponding flag has been set
@@ -1940,7 +1973,7 @@ static void TryCreateRedOutlineFlyDestIcons(void)
     mapsec_u16_t mapSecId;
     u8 spriteId;
 
-    for (i = 0; sRedOutlineFlyDestinations[i][1] != MAPSEC_NONE; i++)
+    for (i = 0; !sShowsKanto && sRedOutlineFlyDestinations[i][1] != MAPSEC_NONE; i++)
     {
         if (FlagGet(sRedOutlineFlyDestinations[i][0]))
         {

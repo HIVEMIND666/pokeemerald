@@ -77,17 +77,17 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherKeigo[] 
     {
     .iv = 50,
     .lvl = 27,
-    .species = SPECIES_WEEDLE,
+    .species = SPECIES_BEEDRILL,
     },
     {
     .iv = 50,
     .lvl = 27,
-    .species = SPECIES_CATERPIE,
+    .species = SPECIES_BUTTERFREE,
     },
     {
     .iv = 50,
     .lvl = 27,
-    .species = SPECIES_WEEDLE,
+    .species = SPECIES_BEEDRILL,
     }
 };
 
@@ -311,12 +311,12 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherCale[] =
     {
     .iv = 50,
     .lvl = 27,
-    .species = SPECIES_CATERPIE,
+    .species = SPECIES_BUTTERFREE,
     },
     {
     .iv = 50,
     .lvl = 27,
-    .species = SPECIES_WEEDLE,
+    .species = SPECIES_BEEDRILL,
     },
     {
     .iv = 50,
@@ -496,5 +496,321 @@ static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_HikerWayne[] = {
     .iv = 50,
     .lvl = 31,
     .species = SPECIES_ONIX,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassCrissy[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_PARASECT,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_PARASECT,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_PARASECT,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassIris[] = {
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_CLEFAIRY,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherRobby[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BUTTERFREE,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BUTTERFREE,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BUTTERFREE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_SuperNerdJovan[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_MAGNETON,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_ELECTRODE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassMiriam[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_GLOOM,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_WEEPINBELL,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherKent[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BEEDRILL,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BEEDRILL,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_YoungsterJosh[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_GOLBAT,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_HikerMarcos[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_GRAVELER,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_GRAVELER,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_ONIX,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_SuperNerdMiguel[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_GRIMER,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_ELECTRODE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_KOFFING,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_TeamRocketGrunt4[] = {
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_SANDSLASH,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_TeamRocketGrunt[] = {
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_GOLBAT,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_TeamRocketGrunt3[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_GOLBAT,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_ARBOK,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_TeamRocketGrunt2[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_SANDSLASH,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_GOLBAT,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassRobin[] = {
+    {
+    .iv = 50,
+    .lvl = 33,
+    .species = SPECIES_JIGGLYPUFF,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherJames[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_BUTTERFREE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_BUTTERFREE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassSally[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_NIDORINA,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherGreg[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BEEDRILL,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BEEDRILL,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BUTTERFREE,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_BUTTERFREE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_YoungsterCalvin[] = {
+    {
+    .iv = 50,
+    .lvl = 33,
+    .species = SPECIES_FEAROW,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_LassJanice[] = {
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_PIDGEOTTO,
+    },
+    {
+    .iv = 50,
+    .lvl = 30,
+    .species = SPECIES_PIDGEOTTO,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_BugCatcherColton[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_BUTTERFREE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_BEEDRILL,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_BUTTERFREE,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_YoungsterBen[] = {
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_RATICATE,
+    },
+    {
+    .iv = 50,
+    .lvl = 31,
+    .species = SPECIES_ARBOK,
+    }
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Kanto_CamperLiam[] = {
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_GRAVELER,
+    },
+    {
+    .iv = 50,
+    .lvl = 32,
+    .species = SPECIES_SANDSLASH,
     }
 };

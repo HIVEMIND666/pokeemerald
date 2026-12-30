@@ -82,17 +82,21 @@ static const u8 sSceneryCeruleanCity[] = INCBIN_U8("graphics/scenery/cerulean_ci
 
 static const u16 sSceneryMetatilesCeruleanCity[] =
 {
-    0x0000, 0x0014, 0x0015, 0x0016, 0x0017, 0x001C, 0x001D, 0x001E, 0x001F, 0x0025, 0x0026, 0x0069,
-    0x006A, 0x0070, 0x0071, 0x0072, 0x0078, 0x0079, 0x007A, 0x00B4, 0x00B5, 0x00FA, 0x00FB, 0x010A,
-    0x010B, 0x0122, 0x0123, 0x0124, 0x012A, 0x012C, 0x0130, 0x0131, 0x01D9,
+    0x0000, 0x0014, 0x0015, 0x0016, 0x0017, 0x001C, 0x001D, 0x001E, 0x001F, 0x0024, 0x0025, 0x0027,
+    0x0068, 0x0069, 0x006A, 0x0070, 0x0071, 0x0072, 0x0078, 0x0079, 0x007A, 0x00B4, 0x00B5, 0x00FA,
+    0x00FB, 0x010A, 0x010B, 0x0122, 0x0123, 0x0124, 0x012A, 0x012C, 0x0130, 0x0131, 0x01D9,
 };
 
 static const struct SceneryMap sSceneryMapsCeruleanCity[] =
 {
-    {MAP_GROUP(MAP_CERULEAN_CITY), MAP_NUM(MAP_CERULEAN_CITY), 46, 66},
-    {MAP_GROUP(MAP_ROUTE24), MAP_NUM(MAP_ROUTE24), 58, 26},
-    {MAP_GROUP(MAP_ROUTE5), MAP_NUM(MAP_ROUTE5), 46, 106},
-    {MAP_GROUP(MAP_ROUTE25), MAP_NUM(MAP_ROUTE25), 82, 26},
+    {MAP_GROUP(MAP_CERULEAN_CITY), MAP_NUM(MAP_CERULEAN_CITY), 262, 66},
+    {MAP_GROUP(MAP_ROUTE4), MAP_NUM(MAP_ROUTE4), 154, 76},
+    {MAP_GROUP(MAP_ROUTE24), MAP_NUM(MAP_ROUTE24), 274, 26},
+    {MAP_GROUP(MAP_ROUTE5), MAP_NUM(MAP_ROUTE5), 262, 106},
+    {MAP_GROUP(MAP_ROUTE3), MAP_NUM(MAP_ROUTE3), 94, 96},
+    {MAP_GROUP(MAP_ROUTE25), MAP_NUM(MAP_ROUTE25), 298, 26},
+    {MAP_GROUP(MAP_PEWTER_CITY), MAP_NUM(MAP_PEWTER_CITY), 46, 86},
+    {MAP_GROUP(MAP_ROUTE2), MAP_NUM(MAP_ROUTE2), 58, 126},
 };
 
 static const struct SceneryRegion sSceneryRegions[] =
@@ -116,8 +120,8 @@ static const struct SceneryRegion sSceneryRegions[] =
         .sources = {LAYOUT_KANTO_VERMILION_CITY},
     },
     {
-        .width = 200,
-        .height = 172,
+        .width = 416,
+        .height = 232,
         .numMaps = ARRAY_COUNT(sSceneryMapsCeruleanCity),
         .maps = sSceneryMapsCeruleanCity,
         .cells = sSceneryCeruleanCity,

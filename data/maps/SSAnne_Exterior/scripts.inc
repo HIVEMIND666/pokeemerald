@@ -85,6 +85,7 @@ SSAnne_Exterior_Movement_PlayerBoards:
 SSAnne_Exterior_EventScript_Captain::
 	lock
 	faceplayer
+	goto_if_set FLAG_KANTO_BADGE_BOULDER, SSAnne_Exterior_EventScript_CaptainBeatBrock
 	goto_if_set FLAG_KANTO_BADGE_CASCADE, SSAnne_Exterior_EventScript_CaptainBeatMisty
 	goto_if_set FLAG_KANTO_BADGE_THUNDER, SSAnne_Exterior_EventScript_CaptainBeatSurge
 	msgbox SSAnne_Exterior_Text_CaptainGoodLuck, MSGBOX_DEFAULT
@@ -93,6 +94,11 @@ SSAnne_Exterior_EventScript_Captain::
 
 SSAnne_Exterior_EventScript_CaptainBeatSurge::
 	msgbox SSAnne_Exterior_Text_CaptainBeatSurge, MSGBOX_DEFAULT
+	release
+	end
+
+SSAnne_Exterior_EventScript_CaptainBeatBrock::
+	msgbox SSAnne_Exterior_Text_CaptainBeatBrock, MSGBOX_DEFAULT
 	release
 	end
 
@@ -151,9 +157,17 @@ SSAnne_Exterior_Text_CaptainBeatSurge:
 SSAnne_Exterior_Text_CaptainBeatMisty:
 	.string "CAPTAIN: MISTY, too? KANTO is talking\n"
 	.string "about you, {PLAYER}!\p"
-	.string "There's trouble on the other roads.\n"
-	.string "Why not see how HOENN is doing while\l"
-	.string "they clear them?$"
+	.string "The next GYM is BROCK's, in PEWTER\n"
+	.string "CITY. It's west of CERULEAN, on the\l"
+	.string "other side of MT. MOON.$"
+
+SSAnne_Exterior_Text_CaptainBeatBrock:
+	.string "CAPTAIN: BROCK as well? Three KANTO\n"
+	.string "BADGES! You make an old sailor proud.\p"
+	.string "The guards at SAFFRON still won't let\n"
+	.string "anyone through, though.\p"
+	.string "Why not sail home and win some more\n"
+	.string "BADGES in HOENN until they do?$"
 
 SSAnne_Exterior_Text_BeautyHoennIsWarm:
 	.string "I'm off to HOENN on holiday. I want\n"

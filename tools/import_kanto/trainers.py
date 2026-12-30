@@ -24,7 +24,7 @@ def main(fr, root):
     wanted = [(name, place.strip()) for name, place in lines("trainers.txt")]
     trainers, parties = read("src/data/trainers.h"), read("src/data/trainer_parties.h")
     evolutions = {a: (int(level), b) for a, level, b in re.findall(
-        r"\[SPECIES_(\w+)\]\s*= \{\{EVO_LEVEL(?:_\w+)?, (\d+), SPECIES_(\w+)\}", read("src/data/pokemon/evolution.h"))}
+        r"\[SPECIES_(\w+)\]\s*= \{\{EVO_LEVEL(?:_\w+)?,\s*(\d+), SPECIES_(\w+)\}", read("src/data/pokemon/evolution.h"))}
     emerald_classes = set(re.findall(r"#define TRAINER_CLASS_(\w+)", open(root + "/include/constants/trainers.h").read()))
 
     entries, teams = {}, {}

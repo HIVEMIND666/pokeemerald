@@ -16,6 +16,7 @@
 #include "trig.h"
 #include "pokedex_area_region_map.h"
 #include "wild_encounter.h"
+#include "constants/map_types.h"
 #include "constants/region_map_sections.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -70,7 +71,9 @@ struct
     /*0x00E*/ u16 species;
     /*0x010*/ struct OverworldArea overworldAreasWithMons[MAX_AREA_HIGHLIGHTS];
     /*0x110*/ u16 numOverworldAreas;
+              bool8 foundInHoenn;
               bool8 foundInKanto;
+              bool8 showsKanto;
     /*0x112*/ u16 numSpecialAreas;
     /*0x114*/ u16 drawAreaGlowState;
     /*0x116*/ u16 areaGlowTilemap[AREA_SCREEN_WIDTH * AREA_SCREEN_HEIGHT];
@@ -110,6 +113,11 @@ static void DestroyAreaScreenSprites(void);
 
 static const u32 sAreaGlow_Pal[] = INCGFX_U32("graphics/pokedex/area_glow.png", ".gbapal");
 static const u32 sAreaGlow_Gfx[] = INCGFX_U32("graphics/pokedex/area_glow.png", ".4bpp.lz");
+
+static const u32 sAreaKanto_Gfx[] = INCGFX_U32("graphics/pokedex/area_kanto.png", ".4bpp.lz");
+static const u32 sAreaHoenn_Gfx[] = INCGFX_U32("graphics/pokedex/area_hoenn.png", ".4bpp.lz");
+static const u32 sAreaSwitchToKanto_Gfx[] = INCGFX_U32("graphics/pokedex/area_to_kanto.png", ".4bpp.lz");
+static const u32 sAreaSwitchToHoenn_Gfx[] = INCGFX_U32("graphics/pokedex/area_to_hoenn.png", ".4bpp.lz");
 
 static const u16 sSpeciesHiddenFromAreaScreen[] = { SPECIES_WYNAUT };
 
@@ -240,6 +248,33 @@ static bool8 DrawAreaGlow(void)
     return TRUE;
 }
 
+// Opens the map of the region the player is in, unless the species only lives in the other one.
+static void ChooseRegion(u16 species)
+{
+    u32 i;
+
+    if (species == gSaveBlock1Ptr->roamer.species)
+        return; // Only in Hoenn
+
+    sPokedexAreaScreen->alteringCaveCounter = 0;
+    sPokedexAreaScreen->alteringCaveId = VarGet(VAR_ALTERING_CAVE_WILD_SET);
+    if (sPokedexAreaScreen->alteringCaveId >= NUM_ALTERING_CAVE_TABLES)
+        sPokedexAreaScreen->alteringCaveId = 0;
+    for (i = 0; gWildMonHeaders[i].mapGroup != MAP_GROUP(MAP_UNDEFINED); i++)
+    {
+        if (!MapHasSpecies(&gWildMonHeaders[i], species))
+            continue;
+        if (IsKantoMapSec(GetRegionMapSectionId(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum)))
+            sPokedexAreaScreen->foundInKanto = TRUE;
+        else
+            sPokedexAreaScreen->foundInHoenn = TRUE;
+    }
+    if (sPokedexAreaScreen->foundInKanto == sPokedexAreaScreen->foundInHoenn)
+        sPokedexAreaScreen->showsKanto = IsPlayerInKanto();
+    else
+        sPokedexAreaScreen->showsKanto = sPokedexAreaScreen->foundInKanto;
+}
+
 static void FindMapsWithMon(u16 species)
 {
     u16 i;
@@ -253,7 +288,6 @@ static void FindMapsWithMon(u16 species)
     roamer = &gSaveBlock1Ptr->roamer;
     if (species != roamer->species)
     {
-        sPokedexAreaScreen->foundInKanto = FALSE;
         sPokedexAreaScreen->numOverworldAreas = 0;
         sPokedexAreaScreen->numSpecialAreas = 0;
 
@@ -269,7 +303,7 @@ static void FindMapsWithMon(u16 species)
         // in the regular wild encounter table) to the area map.
         // This only applies to Feebas on Route 119, but it was clearly set
         // up to allow handling others.
-        for (i = 0; sFeebasData[i][0] != NUM_SPECIES; i++)
+        for (i = 0; !sPokedexAreaScreen->showsKanto && sFeebasData[i][0] != NUM_SPECIES; i++)
         {
             if (species == sFeebasData[i][0])
             {
@@ -291,10 +325,16 @@ static void FindMapsWithMon(u16 species)
         {
             if (MapHasSpecies(&gWildMonHeaders[i], species))
             {
-                // The map only shows Hoenn, so places in Kanto get a sign instead
-                if (IsKantoMapSec(Overworld_GetMapHeaderByGroupAndId(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum)->regionMapSectionId))
+                const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum);
+
+                if (IsKantoMapSec(header->regionMapSectionId) != sPokedexAreaScreen->showsKanto)
+                    continue;
+                if (sPokedexAreaScreen->showsKanto)
                 {
-                    sPokedexAreaScreen->foundInKanto = TRUE;
+                    if (header->mapType == MAP_TYPE_UNDERGROUND)
+                        SetSpecialMapHasMon(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum);
+                    else
+                        SetAreaHasMon(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum);
                     continue;
                 }
 
@@ -597,6 +637,7 @@ void ShowPokedexAreaScreen(u16 species, u8 *screenSwitchState)
     sPokedexAreaScreen->species = species;
     sPokedexAreaScreen->screenSwitchState = screenSwitchState;
     screenSwitchState[0] = 0;
+    ChooseRegion(species);
     taskId = CreateTask(Task_ShowPokedexAreaScreen, 0);
     gTasks[taskId].tState = 0;
 }
@@ -614,7 +655,8 @@ static void Task_ShowPokedexAreaScreen(u8 taskId)
         break;
     case 1:
         SetBgAttribute(3, BG_ATTR_CHARBASEINDEX, 3);
-        LoadPokedexAreaMapGfx(&sPokedexAreaMapTemplate);
+        SetPokedexAreaScreenRegion(sPokedexAreaScreen->showsKanto);
+        LoadPokedexAreaMapGfx(&sPokedexAreaMapTemplate, sPokedexAreaScreen->showsKanto);
         StringFill(sPokedexAreaScreen->charBuffer, CHAR_SPACE, 16);
         break;
     case 2:
@@ -685,6 +727,11 @@ static void Task_HandlePokedexAreaScreenInput(u8 taskId)
             gTasks[taskId].data[1] = 2;
             PlaySE(SE_DEX_PAGE);
         }
+        else if (JOY_NEW(A_BUTTON) && sPokedexAreaScreen->foundInKanto && sPokedexAreaScreen->foundInHoenn)
+        {
+            gTasks[taskId].data[1] = 3; // Show the other region
+            PlaySE(SE_DEX_PAGE);
+        }
         else
             return;
         break;
@@ -695,6 +742,15 @@ static void Task_HandlePokedexAreaScreenInput(u8 taskId)
         if (gPaletteFade.active)
             return;
         DestroyAreaScreenSprites();
+        if (gTasks[taskId].data[1] == 3)
+        {
+            ResetPokedexAreaMapBg();
+            FreePokedexAreaMapBgNum();
+            sPokedexAreaScreen->showsKanto = !sPokedexAreaScreen->showsKanto;
+            gTasks[taskId].func = Task_ShowPokedexAreaScreen;
+            gTasks[taskId].tState = 0;
+            return;
+        }
         sPokedexAreaScreen->screenSwitchState[0] = gTasks[taskId].data[1];
         ResetPokedexAreaMapBg();
         DestroyTask(taskId);
@@ -763,6 +819,18 @@ static void DestroyAreaScreenSprites(void)
     }
 }
 
+// "Area unknown", or which region this is if it isn't the player's, or which one the A Button shows
+static const u32 *GetAreaSign(void)
+{
+    if (sPokedexAreaScreen->foundInKanto && sPokedexAreaScreen->foundInHoenn)
+        return sPokedexAreaScreen->showsKanto ? sAreaSwitchToHoenn_Gfx : sAreaSwitchToKanto_Gfx;
+    if (sPokedexAreaScreen->showsKanto != IsPlayerInKanto())
+        return sPokedexAreaScreen->showsKanto ? sAreaKanto_Gfx : sAreaHoenn_Gfx;
+    if (sPokedexAreaScreen->numOverworldAreas || sPokedexAreaScreen->numSpecialAreas)
+        return NULL;
+    return gPokedexAreaScreenAreaUnknown_Gfx;
+}
+
 static void LoadAreaUnknownGraphics(void)
 {
     struct SpriteSheet spriteSheet = {
@@ -770,7 +838,8 @@ static void LoadAreaUnknownGraphics(void)
         .size = sizeof(sPokedexAreaScreen->areaUnknownGraphicsBuffer),
         .tag = TAG_AREA_UNKNOWN,
     };
-    LZ77UnCompWram(sPokedexAreaScreen->foundInKanto ? gPokedexAreaScreenAreaKanto_Gfx : gPokedexAreaScreenAreaUnknown_Gfx, sPokedexAreaScreen->areaUnknownGraphicsBuffer);
+    if (GetAreaSign() != NULL)
+        LZ77UnCompWram(GetAreaSign(), sPokedexAreaScreen->areaUnknownGraphicsBuffer);
     LoadSpriteSheet(&spriteSheet);
     LoadSpritePalette(&sAreaUnknownSpritePalette);
 }
@@ -779,15 +848,15 @@ static void CreateAreaUnknownSprites(void)
 {
     u16 i;
 
-    if (!sPokedexAreaScreen->foundInKanto && (sPokedexAreaScreen->numOverworldAreas || sPokedexAreaScreen->numSpecialAreas))
+    if (GetAreaSign() == NULL)
     {
-        // The current species is present on the map, don't create any "Area Unknown" sprites
+        // The current species is present on the map, don't create any sign
         for (i = 0; i < ARRAY_COUNT(sPokedexAreaScreen->areaUnknownSprites); i++)
             sPokedexAreaScreen->areaUnknownSprites[i] = NULL;
     }
     else
     {
-        // The current species is absent on the map, try to create "Area Unknown" sprites. If it lives in Kanto, they read "In Kanto".
+        // The current species is absent on the map, try to create "Area Unknown" sprites.
         for (i = 0; i < ARRAY_COUNT(sPokedexAreaScreen->areaUnknownSprites); i++)
         {
             u8 spriteId = CreateSprite(&sAreaUnknownSpriteTemplate, i * 32 + 160, 140, 0);

@@ -629,6 +629,78 @@ static bool8 IsPicboxClosed(void)
 #undef tWindowY
 #undef tWindowId
 
+// The skeletons in PEWTER CITY's museum.
+#define TAG_MUSEUM_FOSSIL 8300
+#define tState    data[0]
+#define tSpriteId data[1]
+#define tWindowId data[2]
+
+static const u16 sMuseumFossilGfx_Aerodactyl[] = INCGFX_U16("graphics/kanto/aerodactyl_fossil.png", ".4bpp");
+static const u16 sMuseumFossilPal_Aerodactyl[] = INCGFX_U16("graphics/kanto/aerodactyl_fossil.png", ".gbapal");
+static const u16 sMuseumFossilGfx_Kabutops[] = INCGFX_U16("graphics/kanto/kabutops_fossil.png", ".4bpp");
+static const u16 sMuseumFossilPal_Kabutops[] = INCGFX_U16("graphics/kanto/kabutops_fossil.png", ".gbapal");
+
+static const struct OamData sOamData_MuseumFossil =
+{
+    .shape = SPRITE_SHAPE(64x64),
+    .size = SPRITE_SIZE(64x64),
+};
+
+static const struct SpriteTemplate sSpriteTemplate_MuseumFossil =
+{
+    .tileTag = TAG_MUSEUM_FOSSIL,
+    .paletteTag = TAG_MUSEUM_FOSSIL,
+    .oam = &sOamData_MuseumFossil,
+    .anims = gDummySpriteAnimTable,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
+static void Task_MuseumFossilPic(u8 taskId)
+{
+    struct Task *task = &gTasks[taskId];
+
+    if (task->tState == 0)
+        return; // Wait for CloseMuseumFossilPic
+    DestroySprite(&gSprites[task->tSpriteId]);
+    FreeSpriteTilesByTag(TAG_MUSEUM_FOSSIL);
+    FreeSpritePaletteByTag(TAG_MUSEUM_FOSSIL);
+    ClearToTransparentAndRemoveWindow(task->tWindowId);
+    DestroyTask(taskId);
+}
+
+// VAR_0x8004 is SPECIES_AERODACTYL or SPECIES_KABUTOPS. VAR_0x8005 and VAR_0x8006 are the window's place.
+void OpenMuseumFossilPic(void)
+{
+    bool32 kabutops = (gSpecialVar_0x8004 == SPECIES_KABUTOPS);
+    struct SpriteSheet sheet = {kabutops ? sMuseumFossilGfx_Kabutops : sMuseumFossilGfx_Aerodactyl, 64 * 64 / 2, TAG_MUSEUM_FOSSIL};
+    struct SpritePalette palette = {kabutops ? sMuseumFossilPal_Kabutops : sMuseumFossilPal_Aerodactyl, TAG_MUSEUM_FOSSIL};
+    u8 taskId;
+
+    if (FuncIsActiveTask(Task_MuseumFossilPic))
+        return;
+    LoadSpriteSheet(&sheet);
+    LoadSpritePalette(&palette);
+    taskId = CreateTask(Task_MuseumFossilPic, 80);
+    gTasks[taskId].tSpriteId = CreateSprite(&sSpriteTemplate_MuseumFossil, gSpecialVar_0x8005 * 8 + 40, gSpecialVar_0x8006 * 8 + 40, 0);
+    gTasks[taskId].tWindowId = CreateWindowFromRect(gSpecialVar_0x8005, gSpecialVar_0x8006, 8, 8);
+    SetStandardWindowBorderStyle(gTasks[taskId].tWindowId, TRUE);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+void CloseMuseumFossilPic(void)
+{
+    u8 taskId = FindTaskIdByFunc(Task_MuseumFossilPic);
+
+    if (taskId != TASK_NONE)
+        gTasks[taskId].tState++;
+}
+
+#undef tState
+#undef tSpriteId
+#undef tWindowId
+
 u8 CreateWindowFromRect(u8 x, u8 y, u8 width, u8 height)
 {
     struct WindowTemplate template = CreateWindowTemplate(0, x + 1, y + 1, width, height, 15, 100);

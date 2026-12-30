@@ -54,6 +54,13 @@ BEHAVIORS.update({"MB_" + name: "MB_NORMAL" for name in (
     "ADVERTISING_POSTER FOOD_SMELLS_TASTY CUP PORTHOLE WINDOW BLINKING_LIGHTS "
     "NEATLY_LINED_UP_TOOLS IMPRESSIVE_MACHINE VIDEO_GAME BURGLARY TRAINER_TOWER_MONITOR").split()})
 
+# Places where this game's Kanto differs from FireRed's. Each square gets a copy of another
+# square of the same map: (x, y): (x to copy, y to copy).
+LAYOUT_CHANGES = {
+    # The road from CERULEAN to MT. MOON was one way, eastward. The gap in this ledge opens it.
+    "LAYOUT_ROUTE4": {(79, 10): (40, 9), (80, 10): (41, 9), (81, 10): (42, 9), (82, 10): (43, 9), (83, 10): (44, 9)},
+}
+
 
 def read(path, mode="r"):
     with open(path, mode) as f:
@@ -162,6 +169,12 @@ def main():
             path = ROOT + "/data/layouts/%s/%s.bin" % (name, "map" if part == "blockdata" else part)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             shutil.copyfile(fr + "/" + old[part + "_filepath"], path)
+            if part == "blockdata" and layout_id in LAYOUT_CHANGES:
+                old_blocks = read(path, "rb")
+                blocks, at = bytearray(old_blocks), lambda x, y: (y * old["width"] + x) * 2
+                for to, source_square in LAYOUT_CHANGES[layout_id].items():
+                    blocks[at(*to):at(*to) + 2] = old_blocks[at(*source_square):at(*source_square) + 2]
+                write(path, bytes(blocks))
         new = {
             "id": layout_id.replace("LAYOUT_", "LAYOUT_KANTO_"),
             "name": name + "_Layout",
@@ -221,10 +234,11 @@ def main():
     write(ROOT + "/src/data/tilesets/kanto_headers.h", note + "".join(externs) + "\n" + "\n".join(headers))
     write(layouts_path, json.dumps(layouts, indent=2) + "\n")
 
-    import objects, tilesets_extra, trainers
+    import objects, region_map, tilesets_extra, trainers
     tilesets_extra.main(fr, ROOT)
     objects.main(fr, ROOT)
     trainers.main(fr, ROOT)
+    region_map.main(fr, ROOT)
 
 
 if __name__ == "__main__":

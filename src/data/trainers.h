@@ -10285,6 +10285,18 @@ const struct Trainer gTrainers[] = {
         .party = ITEM_CUSTOM_MOVES(sParty_KantoMisty),
     },
 
+    [TRAINER_KANTO_LEADER_BROCK] =
+    {
+        .trainerClass = TRAINER_CLASS_LEADER,
+        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_MALE,
+        .trainerPic = TRAINER_PIC_KANTO_LEADER_BROCK,
+        .trainerName = _("BROCK"),
+        .items = {ITEM_HYPER_POTION, ITEM_HYPER_POTION, ITEM_NONE, ITEM_NONE},
+        .doubleBattle = FALSE,
+        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
+        .party = ITEM_CUSTOM_MOVES(sParty_KantoBrock),
+    },
+
     [TRAINER_KANTO_RIVAL_CERULEAN_SQUIRTLE] =
     {
         .trainerClass = TRAINER_CLASS_RIVAL_EARLY,

@@ -4670,6 +4670,156 @@
       "secondary_tileset": "gTileset_KantoSeaCottage",
       "border_filepath": "data/layouts/Kanto_Route25_SeaCottage/border.bin",
       "blockdata_filepath": "data/layouts/Kanto_Route25_SeaCottage/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE4",
+      "name": "Kanto_Route4_Layout",
+      "width": 108,
+      "height": 20,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCeruleanCity",
+      "border_filepath": "data/layouts/Kanto_Route4/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route4/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_MT_MOON_1F",
+      "name": "Kanto_MtMoon_1F_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCave",
+      "border_filepath": "data/layouts/Kanto_MtMoon_1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_MtMoon_1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_MT_MOON_B1F",
+      "name": "Kanto_MtMoon_B1F_Layout",
+      "width": 49,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCave",
+      "border_filepath": "data/layouts/Kanto_MtMoon_B1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_MtMoon_B1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_MT_MOON_B2F",
+      "name": "Kanto_MtMoon_B2F_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoCave",
+      "border_filepath": "data/layouts/Kanto_MtMoon_B2F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_MtMoon_B2F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE3",
+      "name": "Kanto_Route3_Layout",
+      "width": 84,
+      "height": 20,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoPewterCity",
+      "border_filepath": "data/layouts/Kanto_Route3/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route3/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_PEWTER_CITY",
+      "name": "Kanto_PewterCity_Layout",
+      "width": 48,
+      "height": 40,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoPewterCity",
+      "border_filepath": "data/layouts/Kanto_PewterCity/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PewterCity/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_PEWTER_CITY_GYM",
+      "name": "Kanto_PewterCity_Gym_Layout",
+      "width": 13,
+      "height": 16,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoPewterGym",
+      "border_filepath": "data/layouts/Kanto_PewterCity_Gym/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PewterCity_Gym/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_HOUSE2",
+      "name": "Kanto_House2_Layout",
+      "width": 11,
+      "height": 9,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_House2/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_House2/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_PEWTER_CITY_MUSEUM_1F",
+      "name": "Kanto_PewterCity_Museum_1F_Layout",
+      "width": 28,
+      "height": 11,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoMuseum",
+      "border_filepath": "data/layouts/Kanto_PewterCity_Museum_1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PewterCity_Museum_1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_PEWTER_CITY_MUSEUM_2F",
+      "name": "Kanto_PewterCity_Museum_2F_Layout",
+      "width": 19,
+      "height": 10,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoMuseum",
+      "border_filepath": "data/layouts/Kanto_PewterCity_Museum_2F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_PewterCity_Museum_2F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE2",
+      "name": "Kanto_Route2_Layout",
+      "width": 24,
+      "height": 80,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoViridianCity",
+      "border_filepath": "data/layouts/Kanto_Route2/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route2/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_ROUTE2_ENTRANCE",
+      "name": "Kanto_Route2_Entrance_Layout",
+      "width": 15,
+      "height": 12,
+      "primary_tileset": "gTileset_KantoBuilding",
+      "secondary_tileset": "gTileset_KantoGenericBuilding2",
+      "border_filepath": "data/layouts/Kanto_Route2_Entrance/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_Route2_Entrance/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_DIGLETTS_CAVE_NORTH_ENTRANCE",
+      "name": "Kanto_DiglettsCave_NorthEntrance_Layout",
+      "width": 10,
+      "height": 8,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoDiglettsCave",
+      "border_filepath": "data/layouts/Kanto_DiglettsCave_NorthEntrance/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_DiglettsCave_NorthEntrance/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_DIGLETTS_CAVE_B1F",
+      "name": "Kanto_DiglettsCave_B1F_Layout",
+      "width": 85,
+      "height": 80,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoDiglettsCave",
+      "border_filepath": "data/layouts/Kanto_DiglettsCave_B1F/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_DiglettsCave_B1F/map.bin"
+    },
+    {
+      "id": "LAYOUT_KANTO_DIGLETTS_CAVE_SOUTH_ENTRANCE",
+      "name": "Kanto_DiglettsCave_SouthEntrance_Layout",
+      "width": 10,
+      "height": 8,
+      "primary_tileset": "gTileset_KantoGeneral",
+      "secondary_tileset": "gTileset_KantoDiglettsCave",
+      "border_filepath": "data/layouts/Kanto_DiglettsCave_SouthEntrance/border.bin",
+      "blockdata_filepath": "data/layouts/Kanto_DiglettsCave_SouthEntrance/map.bin"
     }
   ]
 }

@@ -44,8 +44,31 @@
 #define TRAINER_KANTO_PICNICKER_KELSEY             902
 #define TRAINER_KANTO_HIKER_NOB                    903
 #define TRAINER_KANTO_HIKER_WAYNE                  904
+#define TRAINER_KANTO_LASS_CRISSY                  905
+#define TRAINER_KANTO_LASS_IRIS                    906
+#define TRAINER_KANTO_BUG_CATCHER_ROBBY            907
+#define TRAINER_KANTO_SUPER_NERD_JOVAN             908
+#define TRAINER_KANTO_LASS_MIRIAM                  909
+#define TRAINER_KANTO_BUG_CATCHER_KENT             910
+#define TRAINER_KANTO_YOUNGSTER_JOSH               911
+#define TRAINER_KANTO_HIKER_MARCOS                 912
+#define TRAINER_KANTO_SUPER_NERD_MIGUEL            913
+#define TRAINER_KANTO_TEAM_ROCKET_GRUNT_4          914
+#define TRAINER_KANTO_TEAM_ROCKET_GRUNT            915
+#define TRAINER_KANTO_TEAM_ROCKET_GRUNT_3          916
+#define TRAINER_KANTO_TEAM_ROCKET_GRUNT_2          917
+#define TRAINER_KANTO_LASS_ROBIN                   918
+#define TRAINER_KANTO_BUG_CATCHER_JAMES            919
+#define TRAINER_KANTO_LASS_SALLY                   920
+#define TRAINER_KANTO_BUG_CATCHER_GREG             921
+#define TRAINER_KANTO_YOUNGSTER_CALVIN             922
+#define TRAINER_KANTO_LASS_JANICE                  923
+#define TRAINER_KANTO_BUG_CATCHER_COLTON           924
+#define TRAINER_KANTO_YOUNGSTER_BEN                925
+#define TRAINER_KANTO_LEADER_BROCK                 926
+#define TRAINER_KANTO_CAMPER_LIAM                  927
 
-#define TRAINERS_COUNT 905
+#define TRAINERS_COUNT 928
 
 #define TRAINER_PIC_KANTO_LEADER_LT_SURGE            93
 #define TRAINER_PIC_KANTO_SAILOR                     94
@@ -62,10 +85,13 @@
 #define TRAINER_PIC_KANTO_SWIMMER_M                  105
 #define TRAINER_PIC_KANTO_LASS                       106
 #define TRAINER_PIC_KANTO_HIKER                      107
+#define TRAINER_PIC_KANTO_SUPER_NERD                 108
+#define TRAINER_PIC_KANTO_LEADER_BROCK               109
 
 #define TRAINER_CLASS_ENGINEER                         0x42
 #define TRAINER_CLASS_GAMER                            0x43
 #define TRAINER_CLASS_RIVAL_EARLY                      0x44
 #define TRAINER_CLASS_TEAM_ROCKET                      0x45
+#define TRAINER_CLASS_SUPER_NERD                       0x46
 
 #endif

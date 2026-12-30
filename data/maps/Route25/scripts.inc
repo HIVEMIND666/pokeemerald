@@ -121,8 +121,8 @@ Route25_Text_FranklinDefeat:
 	.string "You worked hard!$"
 
 Route25_Text_FranklinPostBattle:
-	.string "Drat! I'll have to wait until they've\n"
-	.string "cleared the rockslide.$"
+	.string "Drat! I'll do some more climbing here\n"
+	.string "before I try the big one.$"
 
 Route25_Text_HaleyIntro:
 	.string "My friend has many cute POKéMON.\n"

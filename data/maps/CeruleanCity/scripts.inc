@@ -4,9 +4,14 @@ CeruleanCity_MapScripts::
 
 CeruleanCity_OnTransition::
 	setflag FLAG_VISITED_CERULEAN_CITY
+	call_if_eq VAR_KANTO_CERULEAN_CITY_ROCKET, 1, CeruleanCity_EventScript_HideHiker
 	call_if_eq VAR_KANTO_CERULEAN_CITY_RIVAL, 0, CeruleanCity_EventScript_HideRival
 	call_if_unset FLAG_RECEIVED_GIFT_FROM_BILL, CeruleanCity_EventScript_BlockHouse
 	end
+
+CeruleanCity_EventScript_HideHiker::
+	setflag FLAG_KANTO_HIDE_CERULEAN_HIKER
+	return
 
 CeruleanCity_EventScript_HideRival::
 	setflag FLAG_KANTO_HIDE_CERULEAN_RIVAL
@@ -155,6 +160,7 @@ CeruleanCity_EventScript_Grunt::
 	waitbuttonpress
 	trainerbattle_no_intro TRAINER_KANTO_TEAM_ROCKET_GRUNT_5, CeruleanCity_Text_GruntDefeat
 	setvar VAR_KANTO_CERULEAN_CITY_ROCKET, 1
+	setflag FLAG_KANTO_HIDE_CERULEAN_HIKER
 	goto CeruleanCity_EventScript_GruntDefeated
 	end
 
@@ -202,6 +208,7 @@ CeruleanCity_EventScript_GruntTrigger::
 	setvar VAR_LAST_TALKED, LOCALID_CERULEAN_GRUNT
 	trainerbattle_no_intro TRAINER_KANTO_TEAM_ROCKET_GRUNT_5, CeruleanCity_Text_GruntDefeat
 	setvar VAR_KANTO_CERULEAN_CITY_ROCKET, 1
+	setflag FLAG_KANTO_HIDE_CERULEAN_HIKER
 	goto CeruleanCity_EventScript_GruntDefeated
 	end
 
@@ -222,6 +229,22 @@ CeruleanCity_EventScript_LittleBoy::
 CeruleanCity_EventScript_Hiker::
 	msgbox CeruleanCity_Text_MtMoonClosed, MSGBOX_NPC
 	end
+
+@ The road to ROUTE 4 is closed until the ROCKET behind the robbed house has been beaten.
+CeruleanCity_EventScript_WestRoadTrigger::
+	lockall
+	applymovement LOCALID_CERULEAN_HIKER, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox CeruleanCity_Text_MtMoonClosed, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, CeruleanCity_Movement_PlayerStepBack
+	waitmovement 0
+	releaseall
+	end
+
+CeruleanCity_Movement_PlayerStepBack:
+	walk_right
+	step_end
 
 CeruleanCity_EventScript_EastPoliceman::
 	msgbox CeruleanCity_Text_Route9Closed, MSGBOX_NPC
@@ -387,6 +410,9 @@ CeruleanCity_Text_BetterGetMovingBye:
 	.string "We sold those TEAM MAGMA and TEAM AQUA\n"
 	.string "clowns some gear, and even they never\l"
 	.string "paid us!\p"
+	.string "I'm off to MT. MOON! The others have\n"
+	.string "cleared the road by now, and there are\l"
+	.string "fossils down there worth a fortune.\p"
 	.string "…Oops. I'd better get moving! Bye!$"
 
 CeruleanCity_Text_MakeRoomForThisCantRun:
@@ -409,9 +435,11 @@ CeruleanCity_Text_YouCanCutDownSmallTrees:
 	.string "though.$"
 
 CeruleanCity_Text_MtMoonClosed:
-	.string "There's been a rockslide on MT. MOON.\p"
-	.string "Until it's cleared, nobody can get to\n"
-	.string "PEWTER CITY by this road.$"
+	.string "Hold it! There's been a rockslide on\n"
+	.string "MT. MOON.\p"
+	.string "Men in black clothes are digging\n"
+	.string "there. They say it'll be cleared soon.\p"
+	.string "They looked shady to me, though.$"
 
 CeruleanCity_Text_Route9Closed:
 	.string "The road to ROCK TUNNEL is closed.\p"

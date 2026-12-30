@@ -210,7 +210,8 @@ the option menu, FAST by default, and holding A or B doesn't change it.
 ## Kanto
 
 FireRed's story is being added to this game, one place at a time. So far there are Vermilion City with
-Lt. Surge, the Underground Path, Cerulean City with Misty, and Bill's cottage. The plan is to go back and
+Lt. Surge, the Underground Path, Cerulean City with Misty, Bill's cottage, Mt. Moon, Routes 3 and 4,
+Pewter City with the museum and Brock, the north of Route 2, and Diglett's Cave. The plan is to go back and
 forth between the regions: Surge, Misty and Brock after Hoenn's 4th badge, then Erika, Koga, Sabrina and
 Team Rocket after the 6th, and Blaine and Giovanni after the 8th. The end game comes after all 16.
 
@@ -221,7 +222,7 @@ Team Rocket after the 6th, and Blaine and Giovanni after the 8th. The end game c
   List the maps in `maps.txt` and the trainers and their levels in `trainers.txt`. Running it again is
   safe, because `data/maps` isn't touched. `new_map.py` makes a map's `map.json` and `scripts.inc` once, and
   after that they are changed by hand to fit the story. Changes to a FireRed team go in `TEAM_CHANGES`
-  in `trainers.py`.
+  in `trainers.py`, and changes to a FireRed map's tiles in `LAYOUT_CHANGES` in `import_kanto.py`.
 - **Graphics ids.** There are only 256 ids for people on the map, and Emerald uses most of them. In Kanto,
   the ids that Kanto's maps don't need stand for FireRed's sprites instead. If something from
   Emerald has to appear there, such as the S.S. Anne, add it to `KEEP` in `objects.py`.
@@ -233,15 +234,21 @@ Team Rocket after the 6th, and Blaine and Giovanni after the 8th. The end game c
   same attendant offers both. The dock is only closed while `VAR_SLATEPORT_HARBOR_STATE` is 1, when Team
   Aqua's stolen submarine is there.
 - **What opens what.** Vermilion's Gym needs Cut, which only the Cutter in Rustboro gives. The Underground Path
-  needs the Thunder Badge. The robbed house in Cerulean opens after helping Bill. Saffron, Route 9,
-  Route 12, Diglett's Cave and Mt. Moon are closed by people in the way, until those places are added.
+  needs the Thunder Badge. The robbed house in Cerulean opens after helping Bill. The road west to
+  Mt. Moon opens after beating the Rocket who robbed it, and Diglett's Cave opens on Vermilion's side after
+  Brock, or on coming out of it. Saffron, Route 9, Route 12, Viridian Forest and the south of Route 2 are
+  closed by people in the way, until those places are added. Fossils from Mt. Moon and Pewter's museum are
+  revived at the Devon Corporation in Rustboro.
 - **The Pokédex** gets its National Mode from the captain of the S.S. Anne on the first visit. Its area screen
-  shows an "In Kanto" sign for Pokémon that live there, because the map only shows Hoenn.
+  shows the region the player is in first, and A switches to the other one.
+- **The region map.** The PokéNav, the wall maps, Fly and the Pokédex show Kanto in Kanto.
+  `tools/import_kanto/region_map.py` makes Kanto's map from FireRed's, in the colors of Emerald's PokéNav, and
+  `pokenav_labels.py` makes the "KANTO MAP" labels. The small city maps of the zoomed-in view
+  come from `tools/scenery/city_maps.py`. Fly only goes to places in the same region.
 - **Flags** for Kanto start at `KANTO_FLAGS_START` and are kept in `kantoFlags` in `SaveBlock1`, in space
   that was unused. Older saves still load, with all of these flags clear. Trainers from
   `TRAINER_KANTO_START` on keep their flags there too: use `TRAINER_FLAG(id)` and not
   `TRAINER_FLAGS_START + id`. A save made in Vermilion before its FireRed maps
   existed continues at the Pokémon Center there (`FLAG_KANTO_HAS_FIRERED_MAPS`).
 - `IsPlayerInKanto()` goes by the map's region map section. In Kanto the trainer card shows Kanto's
-  badges, battles have FireRed's music, Fly doesn't work, and the region map opens at Slateport
-  without the player's icon.
+  badges, battles have FireRed's music, and the region map is Kanto's.
