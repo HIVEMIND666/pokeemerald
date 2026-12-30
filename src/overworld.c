@@ -43,6 +43,7 @@
 #include "pause_menu.h"
 #include "play_time.h"
 #include "random.h"
+#include "region_map.h"
 #include "roamer.h"
 #include "rotating_gate.h"
 #include "safari_zone.h"
